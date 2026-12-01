@@ -370,7 +370,7 @@ function handleQuit() {
   background: #003366;
   color: #e0e0e0;
   font-family: Arial, sans-serif;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   padding: 8px;
   box-sizing: border-box;
   gap: 8px;
@@ -389,7 +389,7 @@ function handleQuit() {
   flex-shrink: 0;
   border-radius: 4px;
 }
-.banner-label { color: #aaa; font-size: 11px; }
+.banner-label { color: #aaa; font-size: var(--gama-font, 13px); }
 .banner-value { color: #f39c12; font-weight: bold; }
 
 /* ── 2. Main area: 3 columns ── */
@@ -423,7 +423,7 @@ function handleQuit() {
   background: #0b2c5d;
   color: #f39c12;
   font-weight: bold;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
 }
 
 /* Col 2: controls */
@@ -435,14 +435,14 @@ function handleQuit() {
   min-width: 0;
 }
 .retro-field-row { display: flex; align-items: center; gap: 8px; }
-.retro-label { color: #aaa; font-size: 11px; white-space: nowrap; min-width: 120px; }
+.retro-label { color: #aaa; font-size: var(--gama-font, 13px); white-space: nowrap; min-width: 120px; }
 .retro-input-sm {
   width: 80px;
   background: #1c4e8c;
   border: 1px solid #3c6eac;
   color: white;
   padding: 4px 6px;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   border-radius: 3px;
   text-align: center;
 }
@@ -452,7 +452,7 @@ function handleQuit() {
   border: 1px solid #3c6eac;
   color: white;
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   border-radius: 3px;
 }
 
@@ -482,8 +482,8 @@ function handleQuit() {
   background: #001a33;
 }
 .placeholder-icon { font-size: 28px; color: #3c6eac; opacity: 0.5; }
-.placeholder-text { color: #666; font-size: 11px; }
-.placeholder-exam { color: #f39c12; font-size: 10px; font-style: italic; }
+.placeholder-text { color: #666; font-size: var(--gama-font, 13px); }
+.placeholder-exam { color: #f39c12; font-size: var(--gama-font, 13px); font-style: italic; }
 
 /* ── 3. Params section ── */
 .retro-params-section { flex-shrink: 0; }
@@ -503,7 +503,7 @@ function handleQuit() {
   border: 1px solid #3c6eac;
   color: #f39c12;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: var(--gama-font, 13px);
   font-weight: bold;
   white-space: nowrap;
   text-align: center;
@@ -525,7 +525,7 @@ function handleQuit() {
 .retro-table-header,
 .retro-table-values {
   display: grid;
-  grid-template-columns: repeat(16, minmax(72px, auto));
+  grid-template-columns: repeat(16, 78px);
   gap: 2px;
   min-width: max-content;
 }
@@ -555,15 +555,16 @@ function handleQuit() {
 .retro-th {
   background: #0b2c5d;
   color: #aaa;
-  font-size: 10px;
+  font-size: var(--gama-font, 13px);
   text-align: center;
   padding: 4px 2px;
   border: 1px solid #1a3a6a;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.15;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 24px;
+  min-height: 36px;
 }
 .retro-td {
   background: #1c4e8c;
@@ -575,6 +576,8 @@ function handleQuit() {
   min-height: 32px;
 }
 
+.retro-td .retro-btn-toggle { width: 100%; white-space: normal; line-height: 1.1; padding: 2px 4px; }
+
 /* Inputs e selects dentro da tabela */
 .retro-param-input {
   width: 100%;
@@ -582,7 +585,7 @@ function handleQuit() {
   border: none;
   color: white;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--gama-font, 13px);
   padding: 4px 2px;
   outline: none;
   font-family: Arial, sans-serif;
@@ -595,7 +598,7 @@ function handleQuit() {
   background: transparent;
   border: none;
   color: white;
-  font-size: 11px;
+  font-size: var(--gama-font, 13px);
   text-align: center;
   cursor: pointer;
   appearance: none;
@@ -604,7 +607,7 @@ function handleQuit() {
 .retro-param-select option { background: #1c4e8c; color: white; }
 
 .retro-param-text {
-  font-size: 11px;
+  font-size: var(--gama-font, 13px);
   color: #e0e0e0;
   text-align: center;
   white-space: nowrap;
@@ -619,7 +622,7 @@ function handleQuit() {
   color: white;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--gama-font, 13px);
   transition: background 0.2s, color 0.2s;
   white-space: nowrap;
 }
@@ -643,7 +646,7 @@ function handleQuit() {
   border-radius: 4px;
   font-weight: bold;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
 }
 .retro-btn-quit:hover { background: #c82333; }
 .retro-btn-action {
@@ -653,7 +656,7 @@ function handleQuit() {
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   font-weight: bold;
 }
 .retro-btn-action:hover { background: #2e5a8e; }
@@ -665,7 +668,7 @@ function handleQuit() {
   border-radius: 4px;
   font-weight: bold;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
 }
 .retro-btn-play:hover:not(:disabled) { background: #e08e0b; }
 .retro-btn-play:disabled { background: #555; color: #999; cursor: not-allowed; }
@@ -705,7 +708,7 @@ function handleQuit() {
 }
 .recon-opt-label {
   color: #aaa;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   white-space: nowrap;
   flex-shrink: 0;
   min-width: 140px;
@@ -717,7 +720,7 @@ function handleQuit() {
   color: white;
   border-radius: 3px;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   text-align: center;
   min-width: 80px;
   max-width: 120px;

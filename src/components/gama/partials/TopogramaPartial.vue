@@ -218,22 +218,22 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries })
 
 .center-table { flex: 0 0 auto; align-self: center; border-collapse: separate; border-spacing: 10px; background: rgba(255,255,255,.06); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); }
 .center-table td { width: 150px; height: 50px; padding: 0; }
-.toggle-btn { width: 100%; height: 100%; background: rgba(0,0,0,.25); border-radius: 8px; border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 11px; font-weight: bold; cursor: pointer; transition: background-color .2s; }
+.toggle-btn { width: 100%; height: 100%; background: rgba(0,0,0,.25); border-radius: 8px; border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: var(--gama-font, 13px); font-weight: bold; cursor: pointer; transition: background-color .2s; }
 .toggle-btn.active { background-color: #f39c12; color: #000; border-color: #f39c12; }
 
 .series-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-shrink: 0; }
-.series-row label { color: #fff; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
-.series-row input { width: 160px; max-width: 200px; height: 28px; border-radius: 6px; border: 1px solid #ddd; background: #fff; color: #000; padding: 4px 8px; font-size: 12px; outline: none; box-sizing: border-box; }
+.series-row label { color: #fff; font-size: var(--gama-font, 13px); white-space: nowrap; flex-shrink: 0; }
+.series-row input { width: 160px; max-width: 200px; height: 28px; border-radius: 6px; border: 1px solid #ddd; background: #fff; color: #000; padding: 4px 8px; font-size: var(--gama-font, 13px); outline: none; box-sizing: border-box; }
 
 /* Espaço reservado para 4 séries (máximo): mesa e dados do paciente não mudam de tamanho. */
 .series-grid-wrap { flex-shrink: 0; overflow: auto; min-height: calc(5 * 60px + 4px); }
 .series-grid { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
-.series-grid td { width: 68px; height: 56px; padding: 4px 6px; text-align: center; vertical-align: middle; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #fff; font-size: 11px; }
+.series-grid td { width: 68px; height: 56px; padding: 4px 6px; text-align: center; vertical-align: middle; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #fff; font-size: var(--gama-font, 13px); }
 .series-grid td.scout { white-space: nowrap; padding: 4px 6px; font-weight: bold; }
-.series-grid input, .series-grid select { appearance: none; -webkit-appearance: none; width: 100%; height: 26px; background-color: transparent; border: none; color: white; text-align: center; font-size: 11px; font-family: Arial, sans-serif; padding: 3px 4px; min-width: 40px; }
+.series-grid input, .series-grid select { appearance: none; -webkit-appearance: none; width: 100%; height: 26px; background-color: transparent; border: none; color: white; text-align: center; font-size: var(--gama-font, 13px); font-family: Arial, sans-serif; padding: 3px 4px; min-width: 40px; }
 .series-grid input:focus, .series-grid select:focus { outline: 1px solid #f39c12; background-color: #2e2e2e; }
-.voice-btn { width: 100%; height: 44px; background: transparent; border: none; color: #fff; font-size: 11px; font-family: Arial, sans-serif; cursor: pointer; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
+.voice-btn { width: 100%; height: 44px; background: transparent; border: none; color: #fff; font-size: var(--gama-font, 13px); font-family: Arial, sans-serif; cursor: pointer; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
 .voice-btn:hover { background: rgba(243,156,18,.2); }
 .voice-btn.ativo { color: #f39c12; font-weight: bold; }
-.grid-header { font-weight: bold; color: #f39c12; font-size: 10px; text-align: center; vertical-align: middle; padding: 4px 6px; white-space: nowrap; }
+.grid-header { font-weight: bold; color: #f39c12; font-size: var(--gama-font, 13px); text-align: center; vertical-align: middle; padding: 4px 6px; white-space: nowrap; }
 </style>

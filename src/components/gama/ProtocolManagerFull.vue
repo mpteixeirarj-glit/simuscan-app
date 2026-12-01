@@ -695,7 +695,7 @@ function applyThickness() {
 </script>
 
 <style scoped>
-.pm-wrapper { width: 100%; min-height: 100vh; background: #003366; color: #e0e0e0; font-family: Arial, sans-serif; box-sizing: border-box; }
+.pm-wrapper { --gama-font: 13px; width: 100%; min-height: 100vh; background: #003366; color: #e0e0e0; font-family: Arial, sans-serif; box-sizing: border-box; }
 
 /* LIST VIEW */
 .pm-list-view { display: flex; flex-direction: column; width: 100%; height: 100vh; padding: 15px; gap: 15px; background: #003366; box-sizing: border-box; }
@@ -753,7 +753,7 @@ function applyThickness() {
 .dose-info-area h4 { margin: 0 0 15px; font-size: 1.1em; color: #f39c12; }
 .dose-item { display: flex; justify-content: space-between; font-size: 1em; margin-bottom: 8px; }
 .dose-info-area p { font-size: .9em; margin: 15px 0; border-top: 1px solid #3c6eac; padding-top: 10px; }
-.dose-info-area small { font-size: .8em; color: #ccc; }
+.dose-info-area small { font-size: var(--gama-font, 13px); color: #ccc; }
 .technical-table-area { background: rgba(11,44,93,.5); padding: 8px; border-radius: 6px; overflow-x: auto; border: 1px solid #3c6eac; }
 .technical-table-area table { width: 100%; border-collapse: collapse; font-size: .9em; text-align: center; }
 .technical-table-area th { background: #0b2c5d; padding: 10px; white-space: nowrap; border: 1px solid #3c6eac; color: white; font-weight: bold; }
@@ -772,7 +772,7 @@ function applyThickness() {
 .icon-tab-pane { display: none; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
 .icon-tab-pane.active { display: grid; }
 .data-pair { text-align: center; }
-.data-pair-label { font-size: .8em; color: #ccc; }
+.data-pair-label { font-size: var(--gama-font, 13px); color: #ccc; }
 .data-pair-value { font-size: 1.1em; color: #f39c12; font-weight: bold; display: block; margin-top: 5px; }
 .icon-tab-pane input, .icon-tab-pane select { background: #1c4e8c; border: 1px solid #3c6eac; color: white; border-radius: 4px; padding: 5px; text-align: center; width: 100%; margin-top: 5px; }
 .icon-tab-pane button { background: #f39c12; border: 1px solid #3c6eac; color: black; border-radius: 4px; padding: 5px; width: 100%; margin-top: 5px; cursor: pointer; }

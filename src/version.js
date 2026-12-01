@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.16.1'
+export const APP_VERSION = 'v0.16.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.16.2', data: '2026-12-01', titulo: "Gama: letra padrão",
+    itens: [
+      { tipo: 'Visual', texto: "Gama: todas as telas usam o mesmo tamanho mínimo de letra, igual ao dos botões. Textos que estavam miúdos (Daily Prep, Scanner Util, Retro Recon, Scout, Protocol Manager e worklist) ficaram mais fáceis de ler." },
+      { tipo: 'Correção', texto: "Gama, Retro Recon: os títulos da tabela de parâmetros agora ficam exatamente acima dos valores correspondentes." }
+    ]
+  },
   {
     versao: 'v0.16.1', data: '2026-12-01', titulo: "Gama: comando de voz no Scout",
     itens: [

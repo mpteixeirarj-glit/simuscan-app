@@ -126,7 +126,7 @@ onMounted(() => generate())
 .worklist-header button { background-color: #007bff; color: white; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-size: .9em; }
 .worklist-content { display: flex; flex-grow: 1; gap: 15px; margin-top: 15px; overflow: hidden; }
 .worklist-table-container { flex: 2; background-color: #4a4a4a; border-radius: 6px; overflow-y: auto; }
-.worklist-table { width: 100%; border-collapse: collapse; font-size: .8em; }
+.worklist-table { width: 100%; border-collapse: collapse; font-size: var(--gama-font, 13px); }
 .worklist-table th, .worklist-table td { padding: 8px; border-bottom: 1px solid #555; text-align: left; white-space: nowrap; }
 .worklist-table th { background-color: #666; color: #f39c12; position: sticky; top: 0; z-index: 1; }
 .worklist-table tbody tr { cursor: pointer; transition: background-color .2s; }

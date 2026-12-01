@@ -308,7 +308,7 @@ onMounted(() => {
 .retro-list-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
 }
 
 .retro-list-table th {
@@ -319,7 +319,7 @@ onMounted(() => {
   border-bottom: 1px solid #3c6eac;
   white-space: nowrap;
   font-weight: 500;
-  font-size: 11px;
+  font-size: var(--gama-font, 13px);
   letter-spacing: 0.5px;
   position: sticky;
   top: 0;
@@ -352,7 +352,7 @@ onMounted(() => {
   width: 28px;
   height: 24px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   display: flex;
   align-items: center;
   justify-content: center;

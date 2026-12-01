@@ -370,7 +370,7 @@ const errorLog = [
 
 .su-menu-icon { font-size: 36px; color: #f39c12; }
 .su-menu-label { font-size: 15px; font-weight: bold; }
-.su-menu-desc { font-size: 11px; color: rgba(255,255,255,.55); line-height: 1.4; }
+.su-menu-desc { font-size: var(--gama-font, 13px); color: rgba(255,255,255,.55); line-height: 1.4; }
 
 /* ---- Phantom grid ---- */
 .phantom-grid {
@@ -383,7 +383,7 @@ const errorLog = [
   align-content: center;
 }
 
-.ph-header { font-size: 11px; font-weight: bold; color: #f39c12; text-align: center; }
+.ph-header { font-size: var(--gama-font, 13px); font-weight: bold; color: #f39c12; text-align: center; }
 .ph-label { font-size: 13px; font-weight: bold; text-align: right; padding-right: 8px; }
 .ph-cell { display: flex; justify-content: center; }
 
@@ -418,7 +418,7 @@ const errorLog = [
 .air-label { font-size: 13px; font-weight: bold; color: #f39c12; min-width: 90px; flex-shrink: 0; }
 .air-options { display: flex; flex-wrap: wrap; gap: 16px; }
 
-.air-radio { display: flex; align-items: center; gap: 5px; font-size: 12px; color: rgba(255,255,255,.85); cursor: pointer; }
+.air-radio { display: flex; align-items: center; gap: 5px; font-size: var(--gama-font, 13px); color: rgba(255,255,255,.85); cursor: pointer; }
 .air-radio input[type="radio"] { accent-color: #f39c12; cursor: pointer; }
 
 /* ---- Service Mode screen ---- */
@@ -432,26 +432,26 @@ const errorLog = [
 }
 
 .svc-section-title {
-  font-size: 12px; font-weight: bold; color: #e74c3c; letter-spacing: 1px;
+  font-size: var(--gama-font, 13px); font-weight: bold; color: #e74c3c; letter-spacing: 1px;
   text-transform: uppercase; margin-bottom: 10px; padding-bottom: 6px;
   border-bottom: 1px solid rgba(255,255,255,.1);
 }
 
-.svc-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 12px; }
+.svc-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: var(--gama-font, 13px); }
 .svc-label { color: rgba(255,255,255,.7); }
 .svc-value { font-weight: bold; }
 .svc-ok { color: #2ecc71; }
 .svc-fail { color: #e74c3c; }
 
 .svc-channel-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-.svc-channel { padding: 6px 0; text-align: center; border-radius: 4px; font-size: 11px; font-weight: bold; }
+.svc-channel { padding: 6px 0; text-align: center; border-radius: 4px; font-size: var(--gama-font, 13px); font-weight: bold; }
 .svc-ch-ok { background: rgba(46,204,113,.25); color: #2ecc71; border: 1px solid rgba(46,204,113,.4); }
 .svc-ch-fault { background: rgba(231,76,60,.3); color: #e74c3c; border: 1px solid rgba(231,76,60,.5); }
 
 .svc-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .svc-log::-webkit-scrollbar { width: 4px; }
 .svc-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 2px; }
-.svc-log-entry { display: flex; gap: 8px; font-size: 11px; padding: 4px 6px; border-radius: 4px; background: rgba(255,255,255,.04); }
+.svc-log-entry { display: flex; gap: 8px; font-size: var(--gama-font, 13px); padding: 4px 6px; border-radius: 4px; background: rgba(255,255,255,.04); }
 .svc-log-time { color: rgba(255,255,255,.45); white-space: nowrap; }
 .svc-log-code { font-weight: bold; min-width: 36px; text-align: center; border-radius: 3px; padding: 0 3px; }
 .svc-warn { background: rgba(243,156,18,.2); color: #f39c12; }
@@ -525,7 +525,7 @@ const errorLog = [
 }
 .su-pin-input:focus { border-color: #f39c12; background: rgba(255,255,255,.15); }
 
-.su-pin-error { font-size: 12px; color: #e74c3c; font-weight: bold; }
+.su-pin-error { font-size: var(--gama-font, 13px); color: #e74c3c; font-weight: bold; }
 
 .su-modal-actions { display: flex; justify-content: center; gap: 16px; }
 </style>

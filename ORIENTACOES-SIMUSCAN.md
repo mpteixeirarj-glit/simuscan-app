@@ -301,7 +301,7 @@ troque o ⬜ por ✅ e anote a versão.
   - O agrupamento por região do Bloco 4 deve continuar funcionando.
 - Ao clicar no nome, a área "Detalhes do Protocolo" mostra todos os parâmetros salvos.
 
-### ⬜ Bloco 13: Tamanho de fonte padrão no simulador (item 10, parte geral)
+### ✅ Bloco 13 (v0.16.2): Tamanho de fonte padrão no simulador (item 10, parte geral)
 **Tamanho sugerido:** pequena (`Visual`). Fazer **depois** dos outros blocos, porque mexe em muitas telas.
 - Crie uma variável (ex.: `--gama-font: 13px`, o tamanho dos botões da barra inferior) em `.gama-root` no
   `GamaConsoleView.vue` e no `.pm-wrapper` do Protocol Manager.

@@ -226,7 +226,7 @@ function topoDeleteSeries() { topoRef.value?.deleteSeries() }
 }
 
 /* Estilos globais do simulador Gama */
-.gama-root { margin: 0; padding: 0; overflow: hidden; height: 100vh; }
+.gama-root { --gama-font: 13px; margin: 0; padding: 0; overflow: hidden; height: 100vh; }
 body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-color: #f0f0f0; height: 100vh; overflow: hidden; }
 
 .gama-root #master-container { width: 200%; height: 100vh; display: flex; transform: none; transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
@@ -254,7 +254,7 @@ body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-col
 .gama-root .btn-accept { background: #f39c12; border-color: #c5860e; }
 .gama-root .btn-accept:hover { background: #e08e0b; }
 
-.gama-root .hdr-view-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: white; padding: 4px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background .2s; }
+.gama-root .hdr-view-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: white; padding: 4px 12px; border-radius: 5px; font-size: var(--gama-font, 13px); font-weight: bold; cursor: pointer; transition: background .2s; }
 .gama-root .hdr-view-toggle:hover { background: rgba(255,255,255,.3); }
 
 .gama-root .toggle-btn { background: rgba(0,0,0,.25) !important; border: 1px solid rgba(255,255,255,.2) !important; }
