@@ -336,7 +336,7 @@ function handleOk() {
 .date-inputs { display: flex; gap: 5px; flex-grow: 1; }
 .date-inputs input { flex-grow: 1; max-width: 54px; }
 .unit-label { flex-basis: 30px !important; }
-.tooltip-error { font-size: .75em; color: #e74c3c; margin-left: 5px; }
+.tooltip-error { font-size: var(--gama-font, 13px); color: #e74c3c; margin-left: 5px; }
 
 /* Patient view bottom actions */
 .pv-patient-actions {
@@ -379,7 +379,7 @@ function handleOk() {
   color: #aaa;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--gama-font, 13px);
   margin-bottom: 10px;
   transition: all 0.2s;
   flex-shrink: 0;
@@ -390,7 +390,7 @@ function handleOk() {
 .protocol-selection { flex: 1; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; }
 .protocol-tabs { display: flex; align-items: center; width: 100%; margin-bottom: 10px; gap: 10px; flex-shrink: 0; }
 .protocol-title { color: #f39c12; font-size: 1.1em; font-weight: bold; margin-right: 5px; }
-.protocol-tabs button { background-color: #666; color: white; border: 1px solid #888; padding: 5px 10px; cursor: pointer; font-size: .8em; border-radius: 5px; }
+.protocol-tabs button { background-color: #666; color: white; border: 1px solid #888; padding: 5px 10px; cursor: pointer; font-size: var(--gama-font, 13px); border-radius: 5px; }
 .protocol-tabs button.active { background-color: #f39c12; color: #2e2e2e; border-color: #f39c12; }
 .protocol-content-area { display: flex; flex-grow: 1; width: 100%; gap: 15px; align-items: stretch; padding-top: 5px; overflow: hidden; min-height: 0; }
 .human-body-diagram { flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; }
@@ -401,7 +401,7 @@ function handleOk() {
 .body-zone.active { background: rgba(243,156,18,.28); border-color: #f39c12; }
 .list-hint { text-align: center; color: #888; cursor: default !important; }
 .image-control-buttons { display: flex; gap: 5px; margin-bottom: 10px; }
-.image-control-buttons button { background-color: #666; color: white; border: 1px solid #888; padding: 3px 8px; cursor: pointer; font-size: .7em; border-radius: 3px; }
+.image-control-buttons button { background-color: #666; color: white; border: 1px solid #888; padding: 3px 8px; cursor: pointer; font-size: var(--gama-font, 13px); border-radius: 3px; }
 .image-control-buttons button.active { background-color: #f39c12; color: #2e2e2e; }
 .protocol-right { flex-grow: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 .service-desc { flex-shrink: 0; max-height: 45%; overflow-y: auto; background: #2e2e2e; border: 1px solid #f39c12; border-radius: 6px; padding: 12px 16px; text-align: left; }
