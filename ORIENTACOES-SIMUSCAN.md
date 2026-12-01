@@ -235,7 +235,7 @@ troque o ⬜ por ✅ e anote a versão.
 - **(10, só esta tela)** Os dados do paciente (`.topo-patient-data`, de 10 a 11px) e o rótulo da mesa passam
   para **13px**, o mesmo tamanho dos botões da barra inferior. A padronização no simulador inteiro é o Bloco 13.
 
-### ⬜ Bloco 8: Protocol Manager (lista), botão Editar e descrição de serviço (itens 11, 13)
+### ✅ Bloco 8 (v0.15.1): Protocol Manager (lista), botão Editar e descrição de serviço (itens 11, 13)
 **Tamanho sugerido:** pequena. **Arquivo:** `src/components/gama/ProtocolManagerFull.vue`. Depende do Bloco 5.
 - **(11)** Clicar no nome só **seleciona** e mostra os detalhes; hoje `selectProtocol` abre o editor direto.
   - Mostre o botão escondido ao lado de **Novo**, com o rótulo **Editar**, igual aos vizinhos Novo, Excluir e

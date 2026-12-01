@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.15.0'
+export const APP_VERSION = 'v0.15.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.15.1', data: '2026-12-01', titulo: "Gama: Protocol Manager com Editar",
+    itens: [
+      { tipo: 'Novo', texto: "Gama, Protocol Manager: clicar no nome do protocolo só mostra os detalhes. Para alterar, use o novo botão Editar, ao lado de Novo." },
+      { tipo: 'Conteúdo', texto: "Protocol Manager, aba Service: as descrições são as mesmas da seleção de protocolos, com o texto alinhado à esquerda logo depois de \"Descrição:\"." },
+      { tipo: 'Correção', texto: "Protocol Manager: criar um protocolo com Novo não substitui mais o protocolo que estava selecionado na lista." }
+    ]
+  },
   {
     versao: 'v0.15.0', data: '2026-12-01', titulo: "Gama: Scout mais estável",
     itens: [
