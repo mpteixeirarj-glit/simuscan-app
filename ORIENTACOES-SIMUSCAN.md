@@ -284,7 +284,7 @@ troque o ⬜ por ✅ e anote a versão.
 - **As frases são conteúdo técnico:** mostre ao dono a tabela pt-BR e en-US para aprovar antes do PR. Se o dono
   quiser gravações próprias depois, o arquivo de dados deve permitir trocar por mp3.
 
-### ⬜ Bloco 11: Comando de voz II, no Scout (item 21)
+### ✅ Bloco 11 (v0.16.1): Comando de voz II, no Scout (item 21)
 **Tamanho sugerido:** pequena (`Simulação`). **Arquivo:** `TopogramaPartial.vue`. Depende do Bloco 10.
 - Na coluna **Voice** da grade de séries, troque o `<select>` S/N por um botão que mostra o Pré/Pós escolhido
   ou "N" e abre o **mesmo** `VoiceCommandModal`, com a escolha guardada por série.

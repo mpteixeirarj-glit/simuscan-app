@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.16.0'
+export const APP_VERSION = 'v0.16.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.16.1', data: '2026-12-01', titulo: "Gama: comando de voz no Scout",
+    itens: [
+      { tipo: 'Simulação', texto: "Gama, Scout: na coluna Voice, cada série abre a mesma janela de comando de voz do editor de protocolos (Pre, Post, idioma e ▶ para ouvir), no lugar da opção S/N." },
+      { tipo: 'Correção', texto: "Gama, Scout: Repeat Series não duplica mais a identificação interna das séries." }
+    ]
+  },
   {
     versao: 'v0.16.0', data: '2026-12-01', titulo: "Gama: comando de voz Pré e Pós",
     itens: [

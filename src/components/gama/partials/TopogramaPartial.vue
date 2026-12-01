@@ -82,18 +82,34 @@
                 <option>0</option><option>90</option><option>180</option>
               </select>
             </td>
-            <td><select v-model="row.voice"><option value="S">S</option><option value="N">N</option></select></td>
+            <td>
+              <button class="voice-btn" :class="{ ativo: temVoz(row) }" :title="tituloVoz(row)" @click="linhaVoz = ri">
+                <template v-if="temVoz(row)">
+                  <span>{{ abrevia(row.voz.pre) }}</span><span>{{ abrevia(row.voz.pos) }}</span>
+                </template>
+                <template v-else>N</template>
+              </button>
+            </td>
             <td><select v-model="row.lights"><option value="S">S</option><option value="N">N</option></select></td>
             <td><input type="text" v-model="row.wwwl"></td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <VoiceCommandModal
+      v-if="linhaVoz !== null"
+      :model-value="seriesData[linhaVoz].voz"
+      @update:model-value="v => { seriesData[linhaVoz].voz = v }"
+      @close="linhaVoz = null"
+    />
   </div>
 </template>
 
 <script setup>
 import { reactive, ref, computed } from 'vue'
+import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
+import { nomeComando } from '@/data/gama/comandosVoz.js'
 
 defineProps({ patient: { type: Object, default: null } })
 defineEmits(['cancel', 'accept'])
@@ -138,7 +154,7 @@ function cyclePosition() {
 }
 
 let _rowId = 0
-const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: 'S150.00', endLoc: 'I100.00', kv: '120', ma: '10', scoutPlane: '90', voice: 'N', lights: 'N', wwwl: '400/50' })
+const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: 'S150.00', endLoc: 'I100.00', kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
 
 const seriesData = ref([defaultRow(), defaultRow()])
 seriesData.value[1].scoutPlane = '0'
@@ -146,14 +162,14 @@ seriesData.value[1].scoutPlane = '0'
 function createNewSeries() {
   if (seriesData.value.length >= 4) return
   const last = seriesData.value[seriesData.value.length - 1]
-  seriesData.value.push({ ...last, id: ++_rowId })
+  seriesData.value.push({ ...last, id: ++_rowId, voz: last.voz ? { ...last.voz } : null })
 }
 
 function repeatSeries() {
   if (seriesData.value.length < 2) return
   const src = { ...seriesData.value[0] }
   for (let i = 1; i < seriesData.value.length; i++) {
-    Object.assign(seriesData.value[i], src)
+    Object.assign(seriesData.value[i], src, { id: seriesData.value[i].id, voz: src.voz ? { ...src.voz } : null })
   }
 }
 
@@ -161,6 +177,14 @@ function deleteSeries() {
   if (seriesData.value.length <= 1) return
   seriesData.value.pop()
 }
+
+const linhaVoz = ref(null)
+const ABREV = { inspiration: 'Insp', expiration: 'Exp', breathe: 'Brth', freeApnea: 'Free', holdBreath: 'Hold' }
+const temVoz = (row) => !!(row.voz && (row.voz.pre || row.voz.pos))
+const abrevia = (chave) => ABREV[chave] || '—'
+const tituloVoz = (row) => temVoz(row)
+  ? `Pre: ${nomeComando(row.voz.pre) || '—'} · Post: ${nomeComando(row.voz.pos) || '—'} (clique para alterar)`
+  : 'Sem comando de voz (clique para configurar)'
 
 defineExpose({ createNewSeries, repeatSeries, deleteSeries })
 </script>
@@ -208,5 +232,8 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries })
 .series-grid td.scout { white-space: nowrap; padding: 4px 6px; font-weight: bold; }
 .series-grid input, .series-grid select { appearance: none; -webkit-appearance: none; width: 100%; height: 26px; background-color: transparent; border: none; color: white; text-align: center; font-size: 11px; font-family: Arial, sans-serif; padding: 3px 4px; min-width: 40px; }
 .series-grid input:focus, .series-grid select:focus { outline: 1px solid #f39c12; background-color: #2e2e2e; }
+.voice-btn { width: 100%; height: 44px; background: transparent; border: none; color: #fff; font-size: 11px; font-family: Arial, sans-serif; cursor: pointer; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
+.voice-btn:hover { background: rgba(243,156,18,.2); }
+.voice-btn.ativo { color: #f39c12; font-weight: bold; }
 .grid-header { font-weight: bold; color: #f39c12; font-size: 10px; text-align: center; vertical-align: middle; padding: 4px 6px; white-space: nowrap; }
 </style>
