@@ -171,7 +171,7 @@ troque o ⬜ por ✅ e anote a versão.
 - A navegação entre telas (hash) mantém a tela cheia. Recarregar a página (Restart do Sigma ON) a perde: isso é
   aceitável, só confirme que nada quebra.
 
-### ⬜ Bloco 2: Worklist, botão Start Exam ao lado do Refresh (item 2)
+### ✅ Bloco 2 (v0.12.1): Worklist, botão Start Exam ao lado do Refresh (item 2)
 **Tamanho sugerido:** pequena (`Visual`). **Arquivo:** `src/components/gama/WorklistPanel.vue`.
 - Mova o botão **Start Exam** de `.worklist-actions-bottom` para o cabeçalho (`.actions`), ao lado do
   **Refresh**. Ele continua desativado (`:disabled="!selected"`, com visual de desativado) até o clique num
