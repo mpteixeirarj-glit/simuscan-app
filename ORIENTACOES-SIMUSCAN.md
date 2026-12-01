@@ -260,7 +260,7 @@ troque o ⬜ por ✅ e anote a versão.
 - **(17)** **Priority Recon** e **Auto Scan** viram toggles iguais ao **Auto Store**: estado próprio,
   `@click` e `:class="{ active }"`. Hoje não têm clique.
 
-### ⬜ Bloco 10: Comando de voz I, idiomas, opções, Pré/Pós e áudio (itens 18, 19, 20)
+### ✅ Bloco 10 (v0.16.0): Comando de voz I, idiomas, opções, Pré/Pós e áudio (itens 18, 19, 20)
 **Tamanho sugerido:** média (`Simulação` + `Novo`). **Arquivos:** novo componente
 `src/components/gama/VoiceCommandModal.vue` (reaproveitado no Bloco 11), novo `src/data/gama/comandosVoz.js` e
 `ProtocolManagerFull.vue` (modal do botão **Configure**).
