@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.12.0'
+export const APP_VERSION = 'v0.12.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.12.1', data: '2026-12-01', titulo: "Gama: Start Exam no topo",
+    itens: [
+      { tipo: 'Visual', texto: "Gama, Patient Schedule: o botão Start Exam fica no topo, ao lado do Refresh, e só é liberado depois de clicar em um paciente." }
+    ]
+  },
   {
     versao: 'v0.12.0', data: '2026-12-01', titulo: "Modo de tela",
     itens: [

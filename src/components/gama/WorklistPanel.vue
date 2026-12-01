@@ -3,6 +3,7 @@
     <div class="worklist-header">
       <h3>Patient Worklist</h3>
       <div class="actions">
+        <button :disabled="!selected" @click="startExam" :title="selected ? 'Iniciar o exame do paciente selecionado' : 'Selecione um paciente na lista'">Start Exam</button>
         <button @click="refresh">Refresh</button>
         <button @click="$emit('close')">Close</button>
       </div>
@@ -47,9 +48,6 @@
           <p><strong>Accession Number:</strong> {{ selected.accession }}</p>
           <p><strong>Req. Proc. ID:</strong> {{ selected.reqProcId }}</p>
         </template>
-        <div class="worklist-actions-bottom">
-          <button :disabled="!selected" @click="startExam">Start Exam</button>
-        </div>
       </div>
     </div>
   </div>
@@ -138,7 +136,5 @@ onMounted(() => generate())
 .worklist-details h4 { margin-top: 0; color: #f39c12; font-size: 1.1em; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 10px; }
 .worklist-details p { margin: 5px 0; font-size: .9em; }
 .worklist-details p strong { color: #c0c0c0; margin-right: 4px; }
-.worklist-actions-bottom { display: flex; justify-content: flex-end; margin-top: 15px; }
-.worklist-actions-bottom button { background-color: #007bff; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: .9em; }
-.worklist-actions-bottom button:disabled { background-color: #555; cursor: not-allowed; color: #bbb; }
+.worklist-header button:disabled { background-color: #555; cursor: not-allowed; color: #bbb; }
 </style>
