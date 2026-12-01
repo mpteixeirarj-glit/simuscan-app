@@ -200,46 +200,46 @@ function topoDeleteSeries() { topoRef.value?.deleteSeries() }
 
 /* Tablet landscape */
 @media (max-width: 1023px) and (orientation: landscape) {
-  .bottom-bar button { font-size: 11px !important; padding: 6px 8px !important; }
-  .header { font-size: 13px !important; }
-  .screen { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  input, select, textarea { font-size: 16px !important; }
+  .gama-root .bottom-bar button { font-size: 11px !important; padding: 6px 8px !important; }
+  .gama-root .header { font-size: 13px !important; }
+  .gama-root .screen { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .gama-root input, .gama-root select, .gama-root textarea { font-size: 16px !important; }
 }
 
 /* Estilos globais do simulador Gama */
 .gama-root { margin: 0; padding: 0; overflow: hidden; height: 100vh; }
 body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-color: #f0f0f0; height: 100vh; overflow: hidden; }
 
-#master-container { width: 200%; height: 100vh; display: flex; transform: translateX(0); transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
-#master-container.viewer-active { transform: translateX(-50%); }
-.main { width: 50%; height: 100%; flex-shrink: 0; display: flex; flex-direction: column; background: #003366; }
-.header { background: #cc0000; color: white; text-align: center; padding: 0.5rem; font-weight: bold; font-size: 16px; display: flex; justify-content: center; align-items: center; gap: 5px; }
-.header .icon { width: 15px; height: 15px; fill: #87CEEB; }
-.screen { flex-grow: 1; background: linear-gradient(to bottom right, #0b2c5d, #1c4e8c); border: 1px solid #000; margin: 1rem; position: relative; display: flex; overflow: hidden; }
-#screen-viewer .screen { justify-content: center; align-items: center; }
+.gama-root #master-container { width: 200%; height: 100vh; display: flex; transform: translateX(0); transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
+.gama-root #master-container.viewer-active { transform: translateX(-50%); }
+.gama-root .main { width: 50%; height: 100%; flex-shrink: 0; display: flex; flex-direction: column; background: #003366; }
+.gama-root .header { background: #cc0000; color: white; text-align: center; padding: 0.5rem; font-weight: bold; font-size: 16px; display: flex; justify-content: center; align-items: center; gap: 5px; }
+.gama-root .header .icon { width: 15px; height: 15px; fill: #87CEEB; }
+.gama-root .screen { flex-grow: 1; background: linear-gradient(to bottom right, #0b2c5d, #1c4e8c); border: 1px solid #000; margin: 1rem; position: relative; display: flex; overflow: hidden; }
+.gama-root #screen-viewer .screen { justify-content: center; align-items: center; }
 
-.bottom-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; background: #003366; padding: .8rem; }
-.bottom-bar button { background: #ffffff10; color: white; border: 1px solid #ccc; padding: .7rem 1.2rem; border-radius: 5px; font-size: 13px; cursor: pointer; width: 150px; height: 50px; position: relative; transition: background .3s ease; display: flex; align-items: center; justify-content: center; }
-.bottom-bar button:hover { background: #ffffff30; }
-.bottom-bar button::after { content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-5px); background-color: #333; color: #fff; padding: 6px 10px; border-radius: 4px; border: 1px solid #555; font-size: 13px; white-space: nowrap; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
-.bottom-bar button:hover::after { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+.gama-root .bottom-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; background: #003366; padding: .8rem; }
+.gama-root .bottom-bar button { background: #ffffff10; color: white; border: 1px solid #ccc; padding: .7rem 1.2rem; border-radius: 5px; font-size: 13px; cursor: pointer; width: 150px; height: 50px; position: relative; transition: background .3s ease; display: flex; align-items: center; justify-content: center; }
+.gama-root .bottom-bar button:hover { background: #ffffff30; }
+.gama-root .bottom-bar button::after { content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-5px); background-color: #333; color: #fff; padding: 6px 10px; border-radius: 4px; border: 1px solid #555; font-size: 13px; white-space: nowrap; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.gama-root .bottom-bar button:hover::after { opacity: 1; transform: translateX(-50%) translateY(-10px); }
 
-.btn-disabled { background: #555 !important; color: #999 !important; cursor: not-allowed !important; border-color: #777 !important; }
-.btn-disabled:hover { background: #555 !important; }
+.gama-root .btn-disabled { background: #555 !important; color: #999 !important; cursor: not-allowed !important; border-color: #777 !important; }
+.gama-root .btn-disabled:hover { background: #555 !important; }
 
-#bottom-bar-topogram { margin: 0 12px 12px; border-radius: 6px; border-top: 1px solid rgba(255,255,255,.08); justify-content: space-between; }
-.group-left, .group-center, .group-right { display: flex; gap: 10px; }
-#bottom-bar-topogram button { min-width: 140px; height: 44px; border-radius: 8px; }
-.btn-cancel { background: #dc3545; border-color: #b73a47; }
-.btn-cancel:hover { background: #c82333; }
-.btn-accept { background: #f39c12; border-color: #c5860e; }
-.btn-accept:hover { background: #e08e0b; }
+.gama-root #bottom-bar-topogram { margin: 0 12px 12px; border-radius: 6px; border-top: 1px solid rgba(255,255,255,.08); justify-content: space-between; }
+.gama-root .group-left, .gama-root .group-center, .gama-root .group-right { display: flex; gap: 10px; }
+.gama-root #bottom-bar-topogram button { min-width: 140px; height: 44px; border-radius: 8px; }
+.gama-root .btn-cancel { background: #dc3545; border-color: #b73a47; }
+.gama-root .btn-cancel:hover { background: #c82333; }
+.gama-root .btn-accept { background: #f39c12; border-color: #c5860e; }
+.gama-root .btn-accept:hover { background: #e08e0b; }
 
-.hdr-view-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: white; padding: 4px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background .2s; }
-.hdr-view-toggle:hover { background: rgba(255,255,255,.3); }
+.gama-root .hdr-view-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); color: white; padding: 4px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background .2s; }
+.gama-root .hdr-view-toggle:hover { background: rgba(255,255,255,.3); }
 
-.toggle-btn { background: rgba(0,0,0,.25) !important; border: 1px solid rgba(255,255,255,.2) !important; }
-.toggle-btn.active { background-color: #f39c12 !important; color: #000 !important; border-color: #f39c12 !important; }
+.gama-root .toggle-btn { background: rgba(0,0,0,.25) !important; border: 1px solid rgba(255,255,255,.2) !important; }
+.gama-root .toggle-btn.active { background-color: #f39c12 !important; color: #000 !important; border-color: #f39c12 !important; }
 
-.console-version { position: absolute; left: 12px; bottom: 4px; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
+.gama-root .console-version { position: absolute; left: 12px; bottom: 4px; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
 </style>
