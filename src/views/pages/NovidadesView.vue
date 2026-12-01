@@ -40,7 +40,7 @@
       <section v-for="(v, i) in lista" :key="v.versao" class="nov-versao" :class="{ atual: v.versao === APP_VERSION }">
         <header class="nov-cab">
           <h2>{{ v.versao }}<span v-if="v.versao === APP_VERSION" class="nov-selo">atual</span></h2>
-          <time :datetime="v.data">{{ dataBR(v.data) }}</time>
+          <time :datetime="v.data">{{ dataBR(v.data) }}<span v-if="v.antiga" class="nov-antiga" title="Número no formato anterior"> · antes {{ v.antiga }}</span></time>
         </header>
         <p v-if="v.titulo" class="nov-titulo">{{ v.titulo }}</p>
         <ul>
@@ -131,6 +131,7 @@ function slug(t) {
 .tipo-correcao  { color: #ff7675; }
 .tipo-visual    { color: #c08cff; }
 
+.nov-antiga { opacity: .7; }
 .nov-vazio { opacity: .6; font-size: .9rem; }
 
 @media (max-width: 520px) {

@@ -6,8 +6,8 @@ const erros = []
 const topo = NOVIDADES[0]
 if (!topo || topo.versao !== APP_VERSION)
   erros.push(`APP_VERSION (${APP_VERSION}) é diferente da 1ª entrada de NOVIDADES (${topo && topo.versao}). Adicione a entrada da versão nova NO TOPO.`)
-if (!/^v\.\d+\.\d+\.\d+\.\d+\.\d+$/.test(APP_VERSION))
-  erros.push(`APP_VERSION fora do formato v.M.C.D.U.d: ${APP_VERSION}`)
+if (!/^v\d+\.\d+\.\d+$/.test(APP_VERSION))
+  erros.push(`APP_VERSION fora do formato vGRANDE.MÉDIA.PEQUENA (ex.: v1.1.2): ${APP_VERSION}`)
 const vistas = new Set()
 NOVIDADES.forEach((v, i) => {
   if (vistas.has(v.versao)) erros.push(`versão repetida: ${v.versao}`)

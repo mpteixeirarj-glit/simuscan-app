@@ -1,15 +1,17 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // SimuScan — versão e histórico de mudanças (FONTE ÚNICA)
 //
-// Formato da versão: v.Milhar.Centena.Dezena.Unidade.Décimos
-//   • mudança grande (recurso novo, tela nova, console novo) → sobe a Unidade
-//       v.0.0.1.0.0 → v.0.0.2.0.0   (os Décimos voltam a 0)
-//   • mudança pequena (correção, ajuste visual, texto)        → sobe os Décimos
-//       v.0.0.2.0.0 → v.0.0.2.1.0
+// Formato: vGRANDE.MÉDIA.PEQUENA   (ex.: v1.1.2)
+//   • PEQUENA → correção, ajuste visual, texto             v0.11.0 → v0.11.1
+//   • MÉDIA   → recurso ou tela nova, melhoria visível      v0.11.1 → v0.12.0  (pequena volta a 0)
+//   • GRANDE  → console/sistema novo, mudança de estrutura  v0.12.0 → v1.0.0   (média e pequena voltam a 0)
+// Os números não "viram" em 10: depois de v0.9.0 vem v0.10.0.
 //
 // REGRA: toda mudança entregue ganha versão nova E uma entrada NO TOPO de
 // NOVIDADES (o build falha se APP_VERSION ≠ NOVIDADES[0].versao — ver
 // scripts/checar-versao.mjs). Aparece em /#/novidades ("Novidades e versões").
+// `antiga` = número no formato anterior (v.Milhar.Centena.Dezena.Unidade.Décimos),
+// só nas versões publicadas antes de 01/12/2026.
 //
 // Cada item: { tipo, texto } — um item por mudança que quem usa consegue
 // perceber, em linguagem simples. Tipos:
@@ -20,21 +22,22 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v.0.0.2.0.0'
+export const APP_VERSION = 'v0.11.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
   {
-    versao: 'v.0.0.2.0.0', data: '2026-12-01', titulo: 'Histórico de versões',
+    versao: 'v0.11.0', data: '2026-12-01', titulo: 'Histórico de versões',
     itens: [
       { tipo: 'Novo', texto: 'Nova página "Novidades e versões" com tudo o que mudou em cada versão do SimuScan, desde agosto de 2026.' },
       { tipo: 'Novo', texto: 'O número da versão no rodapé (landing e login) agora é um link para essa página.' },
+      { tipo: 'Novo', texto: 'Novo formato de versão: GRANDE.MÉDIA.PEQUENA (ex.: v1.1.2). Todo o histórico foi convertido (a v.0.0.1.0.0 virou v0.10.0).' },
       { tipo: 'Conteúdo', texto: 'A página traz o aviso de uso educacional: o SimuScan não substitui a formação técnica nem o manual do equipamento real.' }
     ]
   },
   {
-    versao: 'v.0.0.1.0.0', data: '2026-09-19', titulo: 'Sigma ON: tela inicial',
+    versao: 'v0.10.0', antiga: 'v.0.0.1.0.0', data: '2026-09-19', titulo: 'Sigma ON: tela inicial',
     itens: [
       { tipo: 'Novo', texto: 'Sigma ON: nova tela Home entre a inicialização e a lista de pacientes, com cartões Exame, Verificação, Reiniciar e Bloquear.' },
       { tipo: 'Simulação', texto: 'Sigma ON: verificação do sistema (System Check) com lista animada, reiniciar, bloquear tela e desligar com 3 opções.' },
@@ -45,7 +48,7 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.9.0', data: '2026-09-18', titulo: 'Console Sigma ON',
+    versao: 'v0.9.0', antiga: 'v.0.0.0.9.0', data: '2026-09-18', titulo: 'Console Sigma ON',
     itens: [
       { tipo: 'Novo', texto: 'Console Sigma ON liberado: lista de pacientes com filtros, busca e 30 pacientes fictícios, com séries e metadados.' },
       { tipo: 'Simulação', texto: 'Console de aquisição: posição do paciente (HF/FF), kV, mAs, rotação, pitch e espessura; Scout, Scan e Pausa com progresso.' },
@@ -54,7 +57,7 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.8.0', data: '2026-09-18', titulo: 'Celular e tablet',
+    versao: 'v0.8.0', antiga: 'v.0.0.0.8.0', data: '2026-09-18', titulo: 'Celular e tablet',
     itens: [
       { tipo: 'Visual', texto: 'Landings ajustadas para celular e tablet, sem rolagem lateral.' },
       { tipo: 'Novo', texto: 'Nos consoles, aviso para girar o aparelho quando estiver na vertical.' },
@@ -62,7 +65,7 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.7.0', data: '2026-09-18', titulo: 'Novos sistemas a caminho',
+    versao: 'v0.7.0', antiga: 'v.0.0.0.7.0', data: '2026-09-18', titulo: 'Novos sistemas a caminho',
     itens: [
       { tipo: 'Novo', texto: 'Páginas "em breve" para Sigma ON, Sigma Old e Kappa.' },
       { tipo: 'Visual', texto: 'Landing reduzida a 3 temas (SimuScan, Sigma e Kappa); escolha de sistemas em 4 colunas.' },
@@ -70,13 +73,13 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.6.0', data: '2026-09-18', titulo: 'Novos temas da landing',
+    versao: 'v0.6.0', antiga: 'v.0.0.0.6.0', data: '2026-09-18', titulo: 'Novos temas da landing',
     itens: [
       { tipo: 'Visual', texto: 'Novos temas para a página inicial, entre eles Lumina e Aurora.' }
     ]
   },
   {
-    versao: 'v.0.0.0.5.9', data: '2026-09-17', titulo: 'Cartões dos sistemas',
+    versao: 'v0.5.9', antiga: 'v.0.0.0.5.9', data: '2026-09-17', titulo: 'Cartões dos sistemas',
     itens: [
       { tipo: 'Conteúdo', texto: 'Descrições completas de Sigma ON, Sigma Old e Kappa.' },
       { tipo: 'Conteúdo', texto: 'Seção "Desenvolvimento com IA" explicando como o simulador é feito.' },
@@ -84,7 +87,7 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.5.8', data: '2026-09-16', titulo: 'Ajustes no Scout',
+    versao: 'v0.5.8', antiga: 'v.0.0.0.5.8', data: '2026-09-16', titulo: 'Ajustes no Scout',
     itens: [
       { tipo: 'Visual', texto: 'Tela do Scout mais compacta: dados do paciente e grade de parâmetros cabem na tela.' },
       { tipo: 'Correção', texto: 'Apagar uma série no Scout não desloca mais as outras linhas.' },
@@ -92,56 +95,56 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.5.7', data: '2026-09-16', titulo: 'Imagens de posicionamento',
+    versao: 'v0.5.7', antiga: 'v.0.0.0.5.7', data: '2026-09-16', titulo: 'Imagens de posicionamento',
     itens: [
       { tipo: 'Correção', texto: 'Imagens de posicionamento lateral (HF/FF esquerda e direita) voltaram a aparecer no Scout.' },
       { tipo: 'Correção', texto: 'Imagens e vídeo da landing não ficam mais quebrados.' }
     ]
   },
   {
-    versao: 'v.0.0.0.5.6', data: '2026-09-10', titulo: 'Cartões Sigma ON / Sigma Old',
+    versao: 'v0.5.6', antiga: 'v.0.0.0.5.6', data: '2026-09-10', titulo: 'Cartões Sigma ON / Sigma Old',
     itens: [
       { tipo: 'Visual', texto: 'Sigma dividido em Sigma ON (verde) e Sigma Old (azul-marinho); Kappa em cor vinho.' }
     ]
   },
   {
-    versao: 'v.0.0.0.5.5', data: '2026-09-08', titulo: 'Correções da landing',
+    versao: 'v0.5.5', antiga: 'v.0.0.0.5.5', data: '2026-09-08', titulo: 'Correções da landing',
     itens: [
       { tipo: 'Correção', texto: 'Links do menu rolam até a seção certa; toda página nova abre no topo.' },
       { tipo: 'Visual', texto: 'Aviso de dispositivo mais legível; cartões de sistema uniformes com brilho na cor de cada um.' }
     ]
   },
   {
-    versao: 'v.0.0.0.5.4', data: '2026-09-08', titulo: 'Páginas institucionais',
+    versao: 'v0.5.4', antiga: 'v.0.0.0.5.4', data: '2026-09-08', titulo: 'Páginas institucionais',
     itens: [
       { tipo: 'Novo', texto: 'Páginas de Documentação, Contato, Termos de Uso e Privacidade (LGPD).' },
       { tipo: 'Novo', texto: 'Aviso de dispositivo recomendado e rodapé completo em 4 colunas.' }
     ]
   },
   {
-    versao: 'v.0.0.0.5.3', data: '2026-09-08', titulo: 'Planos e transparência',
+    versao: 'v0.5.3', antiga: 'v.0.0.0.5.3', data: '2026-09-08', titulo: 'Planos e transparência',
     itens: [
       { tipo: 'Conteúdo', texto: 'Planos corrigidos (R$ 59/mês ou R$ 49/mês no anual, economia de 17%) e aviso de uso de IA.' }
     ]
   },
   {
-    versao: 'v.0.0.0.5.2', data: '2026-09-08', titulo: 'Tema institucional',
+    versao: 'v0.5.2', antiga: 'v.0.0.0.5.2', data: '2026-09-08', titulo: 'Tema institucional',
     itens: [{ tipo: 'Visual', texto: 'Novo tema institucional da landing.' }]
   },
   {
-    versao: 'v.0.0.0.5.1', data: '2026-09-08', titulo: 'Tema claro',
+    versao: 'v0.5.1', antiga: 'v.0.0.0.5.1', data: '2026-09-08', titulo: 'Tema claro',
     itens: [{ tipo: 'Visual', texto: 'Novo tema claro da landing.' }]
   },
   {
-    versao: 'v.0.0.0.5.0', data: '2026-09-08', titulo: 'Seletor de tema',
+    versao: 'v0.5.0', antiga: 'v.0.0.0.5.0', data: '2026-09-08', titulo: 'Seletor de tema',
     itens: [{ tipo: 'Novo', texto: 'Botão flutuante para escolher o visual da página inicial (a escolha fica salva).' }]
   },
   {
-    versao: 'v.0.0.0.4.8', data: '2026-09-08', titulo: 'Login',
+    versao: 'v0.4.8', antiga: 'v.0.0.0.4.8', data: '2026-09-08', titulo: 'Login',
     itens: [{ tipo: 'Visual', texto: 'Login com rótulo flutuante no e-mail e brilho neon no campo de senha.' }]
   },
   {
-    versao: 'v.0.0.0.4.7', data: '2026-09-08', titulo: 'Fluxo do exame no Gama',
+    versao: 'v0.4.7', antiga: 'v.0.0.0.4.7', data: '2026-09-08', titulo: 'Fluxo do exame no Gama',
     itens: [
       { tipo: 'Simulação', texto: 'Gama: dados do paciente e escolha do protocolo em sequência; o protocolo só libera com nome, ID e descrição preenchidos.' },
       { tipo: 'Correção', texto: 'Gama: a versão não cobre mais o botão "Viewer".' },
@@ -149,78 +152,78 @@ export const NOVIDADES = [
     ]
   },
   {
-    versao: 'v.0.0.0.4.6', data: '2026-08-26', titulo: 'Modo de serviço',
+    versao: 'v0.4.6', antiga: 'v.0.0.0.4.6', data: '2026-08-26', titulo: 'Modo de serviço',
     itens: [
       { tipo: 'Simulação', texto: 'Gama: Service Mode protegido por PIN, com status do sistema, grade de 32 canais do detector com falhas e registro de erros.' }
     ]
   },
   {
-    versao: 'v.0.0.0.4.5', data: '2026-08-26', titulo: 'Scanner Utilities',
+    versao: 'v0.4.5', antiga: 'v.0.0.0.4.5', data: '2026-08-26', titulo: 'Scanner Utilities',
     itens: [
       { tipo: 'Simulação', texto: 'Gama: centralização do phantom (deslocamento X/Y) e calibração de ar (kV, SFOV, ponto focal, colimação) com progresso.' }
     ]
   },
   {
-    versao: 'v.0.0.0.4.4', data: '2026-08-21', titulo: 'Retro Recon: layout',
+    versao: 'v0.4.4', antiga: 'v.0.0.0.4.4', data: '2026-08-21', titulo: 'Retro Recon: layout',
     itens: [
       { tipo: 'Visual', texto: 'Retro Recon em 4 blocos sem sobreposição; vídeo em coluna própria.' },
       { tipo: 'Simulação', texto: 'Tabela de parâmetros com 16 colunas (DFOV incluído).' }
     ]
   },
   {
-    versao: 'v.0.0.0.4.3', data: '2026-08-21', titulo: 'Retro Recon: parâmetros',
+    versao: 'v0.4.3', antiga: 'v.0.0.0.4.3', data: '2026-08-21', titulo: 'Retro Recon: parâmetros',
     itens: [
       { tipo: 'Simulação', texto: 'Retro Recon com tabela de parâmetros (início/fim, espessura, intervalo, tilt, SFOV, centros, matriz) e validação no formato do console.' },
       { tipo: 'Simulação', texto: 'Número de imagens calculado automaticamente a partir de início, fim e espessura; janela de opções de reconstrução.' }
     ]
   },
   {
-    versao: 'v.0.0.0.4.2', data: '2026-08-20', titulo: '10 correções',
+    versao: 'v0.4.2', antiga: 'v.0.0.0.4.2', data: '2026-08-20', titulo: '10 correções',
     itens: [
       { tipo: 'Simulação', texto: 'Scout: clique na imagem do paciente para trocar Head/Feet First e a posição; criar, repetir e apagar séries (até 4).' },
       { tipo: 'Correção', texto: 'Confirmações próprias do simulador no lugar das janelas do navegador; ajustes de layout no Daily Prep e no Retro Recon.' }
     ]
   },
   {
-    versao: 'v.0.0.0.4.1', data: '2026-08-19', titulo: 'Retro Recon',
+    versao: 'v0.4.1', antiga: 'v.0.0.0.4.1', data: '2026-08-19', titulo: 'Retro Recon',
     itens: [
       { tipo: 'Novo', texto: 'Gama: Retro Recon com lista de 100 exames, escolha de série e visualizador com vídeo do exame.' }
     ]
   },
   {
-    versao: 'v.0.0.0.4.0', data: '2026-08-18', titulo: 'Console Sigma',
+    versao: 'v0.4.0', antiga: 'v.0.0.0.4.0', data: '2026-08-18', titulo: 'Console Sigma',
     itens: [
       { tipo: 'Novo', texto: 'Console Sigma Healthcare: bloqueio de tela, verificação do sistema, janela de tarefas com 8 abas (topograma, protocolo, paciente, parâmetros, imagens, qualidade, dose, DICOM).' }
     ]
   },
   {
-    versao: 'v.0.0.0.3.3', data: '2026-08-18', titulo: 'Som da exposição',
+    versao: 'v0.3.3', antiga: 'v.0.0.0.3.3', data: '2026-08-18', titulo: 'Som da exposição',
     itens: [{ tipo: 'Correção', texto: 'O som de raios X voltou a tocar durante a exposição (v.0.0.0.3.1 a 3.3).' }]
   },
   {
-    versao: 'v.0.0.0.3.0', data: '2026-08-18', titulo: 'Daily Prep',
+    versao: 'v0.3.0', antiga: 'v.0.0.0.3.0', data: '2026-08-18', titulo: 'Daily Prep',
     itens: [
       { tipo: 'Simulação', texto: 'Aquecimento do tubo (4 varreduras) e calibração diária (12 varreduras) com cronômetro, Start/Pause/Stop e som.' },
       { tipo: 'Simulação', texto: 'O Daily Prep só libera depois do aquecimento, como no equipamento.' }
     ]
   },
   {
-    versao: 'v.0.0.0.2.3', data: '2026-08-18', titulo: 'Visual',
+    versao: 'v0.2.3', antiga: 'v.0.0.0.2.3', data: '2026-08-18', titulo: 'Visual',
     itens: [{ tipo: 'Visual', texto: 'Ícones dos sistemas, cores (Gama azul, Sigma verde) e preços dos planos.' }]
   },
   {
-    versao: 'v.0.0.0.2.2', data: '2026-08-18', titulo: 'Imagens no site',
+    versao: 'v0.2.2', antiga: 'v.0.0.0.2.2', data: '2026-08-18', titulo: 'Imagens no site',
     itens: [{ tipo: 'Correção', texto: 'Imagens de posicionamento e vídeo da landing voltaram a aparecer no site publicado.' }]
   },
   {
-    versao: 'v.0.0.0.2.1', data: '2026-08-17', titulo: 'Número de versão',
+    versao: 'v0.2.1', antiga: 'v.0.0.0.2.1', data: '2026-08-17', titulo: 'Número de versão',
     itens: [
       { tipo: 'Novo', texto: 'Número da versão no login, no console Gama e na landing.' },
       { tipo: 'Simulação', texto: 'Gerenciador de protocolos refeito: clicar no protocolo abre o editor direto.' }
     ]
   },
   {
-    versao: 'Antes do v.0.0.0.2.1', data: '2026-08-14', titulo: 'Origem do SimuScan',
+    versao: 'Antes da v0.2.1', data: '2026-08-14', titulo: 'Origem do SimuScan',
     itens: [
       { tipo: 'Novo', texto: 'Primeira versão: landing page, login (e-mail e Google), escolha de sistemas e console Gama.' },
       { tipo: 'Novo', texto: 'Instalação como app (PWA) e reconstrução completa em Vue 3.' }

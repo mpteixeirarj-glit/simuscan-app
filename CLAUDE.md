@@ -6,9 +6,13 @@ Simulador educacional de Tomografia Computadorizada (Vue 3 + Vite, GitHub Pages 
 
 Vale para TODA alteração entregue, por menor que seja (simulação, conteúdo, correção, texto, visual):
 
-1. **Subir a versão** em `src/version.js` → `APP_VERSION` (formato `v.Milhar.Centena.Dezena.Unidade.Décimos`):
-   - recurso novo, tela nova, console novo → sobe a **Unidade** e zera os Décimos (v.0.0.2.0.0 → v.0.0.3.0.0)
-   - correção, ajuste visual, texto → sobe os **Décimos** (v.0.0.2.0.0 → v.0.0.2.1.0)
+1. **Subir a versão** em `src/version.js` → `APP_VERSION`, formato **`vGRANDE.MÉDIA.PEQUENA`** (ex.: v1.1.2):
+   - **pequena** — correção, ajuste visual, texto → sobe a 3ª casa (v0.11.0 → v0.11.1)
+   - **média** — recurso ou tela nova, melhoria visível → sobe a 2ª e zera a 3ª (v0.11.1 → v0.12.0)
+   - **grande** — console/sistema novo, mudança de estrutura → sobe a 1ª e zera as outras (v0.12.0 → v1.0.0)
+   - os números não "viram" em 10: depois de v0.9.0 vem v0.10.0. Na dúvida entre dois níveis, pergunte ao dono.
+   - versões até 19/09/2026 usavam `v.Milhar.Centena.Dezena.Unidade.Décimos`; foram convertidas
+     (Unidade → média, Décimos → pequena) e guardam o número antigo no campo `antiga`.
 2. **Nova entrada NO TOPO de `NOVIDADES`** (mesmo arquivo), com `versao`, `data` (AAAA-MM-DD), `titulo` curto
    e `itens` — um item por mudança que o estudante consegue perceber, em linguagem simples, cada um com `tipo`:
    - `Simulação` — comportamento do equipamento simulado (scan, calibração, recon, parâmetros)
