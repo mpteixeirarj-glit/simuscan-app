@@ -34,9 +34,11 @@
             <template v-if="!selectedProtocol">
               <p>Selecione um protocolo na lista para ver os detalhes.</p>
             </template>
-            <template v-else-if="currentTab === 'service'">
-              <p><strong>Descrição:</strong> {{ selectedProtocol.description }}</p>
-            </template>
+            <div v-else-if="currentTab === 'service'" class="service-desc-view">
+              <h4>{{ selectedProtocol.name }}</h4>
+              <strong>Descrição:</strong>
+              <p v-for="(t, i) in selectedProtocol.description" :key="i">{{ t }}</p>
+            </div>
             <template v-else>
               <p><strong>Images:</strong> <span>{{ selectedProtocol.images }}</span></p>
               <p><strong>Scan Type:</strong> <span>{{ selectedProtocol.scanType }}</span></p>
@@ -57,7 +59,11 @@
 
       <div class="mgmt-buttons">
         <button @click="createNewProtocol">Novo</button>
-        <button style="display:none" disabled>Editar</button>
+        <button
+          :disabled="!selectedProtocol || currentTab === 'service'"
+          :title="currentTab === 'service' ? 'Protocolos de serviço não podem ser editados' : (selectedProtocol ? 'Editar o protocolo selecionado' : 'Selecione um protocolo na lista')"
+          @click="openEditor(selectedProtocol)"
+        >Editar</button>
         <button
           class="btn-delete"
           :disabled="!selectedProtocol || currentTab === 'service'"
@@ -471,6 +477,7 @@
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
+import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 
 const router = useRouter()
 const BASE_URL = import.meta.env.BASE_URL
@@ -571,11 +578,7 @@ const protocolDatabase = reactive({
     { name: 'USER PROTOCOL 1', images: '1-20', scanType: 'Helical Full', start: 'I350.00', end: 'I150.00', noImg: '20', thick: '2.5', interval: '2.5', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '400', time: '0.8', ctdivol: '65.20', dlp: '980.50', doseEff: '75.40' },
     { name: 'USER PROTOCOL 2', images: '1-25', scanType: 'Helical Full', start: 'I300.00', end: 'I100.00', noImg: '25', thick: '1.5', interval: '1.5', tilt: '0', sfov: 'Large Body', kv: '120', ma: '350', time: '0.7', ctdivol: '58.90', dlp: '850.75', doseEff: '68.20' },
   ],
-  service: [
-    { name: 'DAILY CALIBRATION', description: 'Executa a calibração diária dos detectores e do sistema de raios-X para garantir a qualidade e a precisão da imagem.' },
-    { name: 'TUBE WARMUP', description: 'Realiza o aquecimento do tubo de raios-X, um procedimento necessário para proteger o tubo e garantir sua longevidade e performance estável.' },
-    { name: 'QA PHANTOM SCAN', description: 'Escaneia um objeto de teste (phantom) para controle de qualidade (QA), verificando parâmetros como uniformidade, ruído e resolução espacial.' },
-  ],
+  service: PROTOCOLOS_SERVICO.map(p => ({ name: p.nome, description: p.descricao })),
 })
 
 // ── Computed ───────────────────────────────────────────────────────────────
@@ -609,12 +612,10 @@ function switchTab(tab) {
 
 function selectProtocol(i) {
   selectedIndex.value = i
-  if (currentTab.value !== 'service') {
-    openEditor(currentProtocols.value[i])
-  }
 }
 
 function createNewProtocol() {
+  selectedIndex.value = -1
   openEditor({
     name: 'NOVO PROTOCOLO',
     images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00',
@@ -741,6 +742,10 @@ function applyThickness() {
 .main-panel-manager h3 { text-align: center; color: #f39c12; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid #3c6eac; font-size: 1.2em; }
 #protocol-details-view p { margin: 8px 0; font-size: .9em; display: flex; justify-content: space-between; border-bottom: 1px solid #3c6eac; padding-bottom: 4px; }
 #protocol-details-view p strong { color: #f39c12; }
+#protocol-details-view .service-desc-view { text-align: left; }
+#protocol-details-view .service-desc-view h4 { color: #f39c12; margin: 0 0 10px; font-size: 1.05em; }
+#protocol-details-view .service-desc-view strong { display: block; color: #f39c12; margin-bottom: 6px; }
+#protocol-details-view .service-desc-view p { display: block; margin: 0 0 10px; border: none; padding: 0; line-height: 1.55; text-align: left; }
 .protocol-list-container-manager { flex-grow: 1; background: #003366; border: 1px solid #3c6eac; border-radius: 5px; padding: 5px; overflow-y: auto; }
 #protocol-list-manager { list-style: none; padding: 0; margin: 0; }
 #protocol-list-manager li { padding: 12px 14px; border-bottom: 1px solid #3c6eac; cursor: pointer; transition: background .2s; font-size: 1em; color: #e0e0e0; }
