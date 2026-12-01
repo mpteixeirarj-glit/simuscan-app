@@ -28,13 +28,10 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return
   const auth = useAuthStore()
-  if (auth.loading) {
-    await new Promise(resolve => {
-      const stop = setInterval(() => { if (!auth.loading) { clearInterval(stop); resolve() } }, 50)
-    })
-  }
-  if (to.meta.requiresAuth && !auth.user) return { name: 'login' }
+  await auth.pronto
+  if (!auth.user) return { name: 'login' }
 })
 
 router.afterEach(() => {

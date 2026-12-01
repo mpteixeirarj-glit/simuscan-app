@@ -163,6 +163,7 @@ async function handleReset() {
   resetMsg.value = ''
   resetError.value = ''
   try {
+    if (!firebaseAuth) { resetError.value = 'Serviço de login indisponível no momento. Tente novamente mais tarde.'; return }
     await sendPasswordResetEmail(firebaseAuth, resetEmail.value)
     resetMsg.value = 'Link enviado! Verifique sua caixa de entrada (e o spam).'
   } catch (e) {

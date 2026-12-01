@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.11.0'
+export const APP_VERSION = 'v0.11.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.11.1', data: '2026-12-01', titulo: 'Site no ar mesmo sem login',
+    itens: [
+      { tipo: 'Correção', texto: 'A página inicial, os Termos, a Privacidade, a Documentação e as Novidades abrem mesmo quando o serviço de login está fora do ar.' },
+      { tipo: 'Correção', texto: 'Se o login estiver indisponível, a tela de login avisa "Serviço de login indisponível" em vez de ficar em branco.' },
+      { tipo: 'Correção', texto: 'As páginas públicas abrem mais rápido: não esperam mais a verificação do login.' }
+    ]
+  },
   {
     versao: 'v0.11.0', data: '2026-12-01', titulo: 'Histórico de versões',
     itens: [
