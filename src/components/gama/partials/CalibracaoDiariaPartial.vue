@@ -237,7 +237,7 @@ const currentScans = computed(() =>
 let rxAudio = null
 
 function startRxSound() {
-  rxAudio = new Audio(BASE_URL + 'sons/rx_siemens.mp3')
+  rxAudio = new Audio(BASE_URL + 'sons/rx_exposicao.mp3')
   rxAudio.loop = false
   rxAudio.play().catch(() => {})
 }

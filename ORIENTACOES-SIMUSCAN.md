@@ -80,7 +80,10 @@ npm run checar-versao
 - Colocar um tempo máximo (ex.: 8 s) na espera do `onAuthStateChanged`.
 - Tipo da mudança: `Correção` (pequena).
 
-### 3.2 🟠 Limpeza do repositório (372 MB)
+### 3.2 ✅ FEITO (v0.11.3) — Limpeza do repositório (372 MB)
+**Resultado:** saíram 101 arquivos (~61 MB): imagens e sons soltos na raiz, o site antigo de antes do Vue (`*.html`, `css/`, `js/`, `partials/`), as landings e telas Vue sem uso, `public/partials/`, imagens sem uso em `public/imagens/`, e o Sigma antigo (`SigmaConsoleView.vue` + `src/components/sigma/`; `/sigma` agora redireciona para `/escolha`). O som `rx_siemens.mp3` virou `rx_exposicao.mp3` (sem nome de fabricante).
+**Correção do diagnóstico abaixo:** as pastas `imagens/` e `sons/` da raiz **não** são duplicatas — é onde caem os uploads pelo GitHub, e várias imagens só existem lá. Elas e o passo "Copiar imagens e sons para dist" do workflow continuam.
+
 **Problema:** a maior parte do peso são imagens duplicadas na **raiz** (`FFLeft.png`, `HFsupine.png`, `Supino-FF.png`, `mesa.png`, `logopainel.png`…) que já existem em `public/imagens/`. Há também arquivos antigos sem uso:
 - `index_gama (1).html`, `index_gama.html`, `main_gama.js`, `protocolos.html`, `topograma.html`;
 - `login.*`, `escolha.*`, `css/`, `js/`, `partials/` da raiz, da versão anterior ao Vue;
@@ -98,7 +101,7 @@ Observação: apagar arquivos não reduz o histórico do git, que continua com a
 
 Tipo: `Correção` ou interno. Se nada visível mudar, use uma versão pequena com um item como "Site mais leve para carregar".
 
-### 3.3 🟡 Instalável, mas sem service worker
+### 3.3 ⏸️ ADIADO (decisão do dono em 01/12/2026: não por enquanto) — Instalável, mas sem service worker
 **Situação:** existe `public/site.webmanifest`, mas não há service worker. Hoje não há problema de cache preso em versão velha, mas o simulador **não funciona sem internet**.
 
 **Se quiser modo offline:** usar `vite-plugin-pwa` e ligar o nome do cache à `APP_VERSION`, como nos apps Vigia. Assim o celular baixa a versão nova sempre que ela sobe. Os vídeos e imagens grandes devem ficar fora do pré-cache, ou ele fica pesado demais.
@@ -110,7 +113,9 @@ Tipo: `Correção` ou interno. Se nada visível mudar, use uma versão pequena c
 
 Tipo: `Novo` (média).
 
-### 3.4 🟡 Versões sem registro
+### 3.4 ✅ FEITO — Versões sem registro
+**Resultado:** o deploy roda `node scripts/checar-versao.mjs --desde HEAD~1` e falha se algo em `src/`, `public/`, `imagens/`, `sons/` ou `index.html` mudou e a `APP_VERSION` não subiu. Mudanças só em documentação passam.
+
 Em 19/09/2026, dois commits foram publicados sem subir a versão: o boot com cartão centralizado e o boot de 6 s. Eles foram incluídos na v0.10.0.
 
 A trava nova pega quem sobe a versão e esquece o histórico, mas **não pega quem esquece de subir a versão**. Para fechar isso também, há duas opções:

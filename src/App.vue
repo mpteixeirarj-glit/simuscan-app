@@ -13,7 +13,6 @@ const themeColors = {
   '/login':   '#111113',
   '/escolha': '#1c1c1f',
   '/gama':    '#003366',
-  '/sigma':   '#2a2a2a',
 }
 
 watch(() => route.path, (path) => {

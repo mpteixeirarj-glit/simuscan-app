@@ -1,5 +1,6 @@
 // Roda antes de todo build (npm run build → prebuild). Garante a regra da casa:
 // versão nova = entrada nova no topo de NOVIDADES, com data e itens válidos.
+import { execFileSync } from 'node:child_process'
 import { APP_VERSION, NOVIDADES, TIPOS } from '../src/version.js'
 
 const erros = []
@@ -25,3 +26,25 @@ if (erros.length) {
   process.exit(1)
 }
 console.log(`✔ Versão ${APP_VERSION} registrada em NOVIDADES (${NOVIDADES.length} entradas).`)
+
+// `--desde <ref>` (usado no deploy): se o app mudou desde <ref>, a versão tem que ter subido.
+const i = process.argv.indexOf('--desde')
+if (i !== -1) {
+  const ref = process.argv[i + 1]
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+  let mudados, anterior
+  try {
+    mudados = git('diff', '--name-only', ref, 'HEAD', '--', 'src', 'public', 'imagens', 'sons', 'index.html').trim()
+    anterior = (git('show', `${ref}:src/version.js`).match(/APP_VERSION\s*=\s*'([^']+)'/) || [])[1]
+  } catch {
+    console.warn(`⚠ Não deu para comparar com ${ref} (histórico indisponível); checagem de versão pulada.`)
+    process.exit(0)
+  }
+  if (mudados && anterior === APP_VERSION) {
+    console.error(`\n✖ O app mudou desde ${ref}, mas a versão continua ${APP_VERSION}.\n` +
+      `  Suba APP_VERSION e adicione a entrada em NOVIDADES (src/version.js). Arquivos alterados:\n  - ` +
+      mudados.split('\n').slice(0, 15).join('\n  - ') + '\n')
+    process.exit(1)
+  }
+  console.log(mudados ? `✔ Versão subiu desde ${ref}: ${anterior} → ${APP_VERSION}.` : `✔ Nada do app mudou desde ${ref}.`)
+}

@@ -21,11 +21,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
+      - name: Versão subiu se o app mudou
+        run: node scripts/checar-versao.mjs --desde HEAD~1
 
       - run: npm ci
 
