@@ -22,11 +22,20 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.12.2'
+export const APP_VERSION = 'v0.13.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.13.0', data: '2026-12-01', titulo: "Gama: seleção por região do corpo",
+    itens: [
+      { tipo: 'Visual', texto: "Gama, Protocol Selection: as imagens do esqueleto e da marcação ficaram bem maiores, ocupando a altura da tela." },
+      { tipo: 'Simulação', texto: "A lista de protocolos começa vazia: clique em uma região do corpo (crânio, tórax, abdômen/pelve, membros inferiores, pés ou membros superiores) para ver só os protocolos dela. A região escolhida fica destacada." },
+      { tipo: 'Correção', texto: "As áreas clicáveis do esqueleto voltaram a coincidir com as regiões numeradas da imagem." },
+      { tipo: 'Visual', texto: "A aba \"User\" foi removida da seleção de protocolos." }
+    ]
+  },
   {
     versao: 'v0.12.2', data: '2026-12-01', titulo: "Gama: janelas centralizadas",
     itens: [

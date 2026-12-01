@@ -78,7 +78,7 @@
       <div class="panel-section protocol-selection">
         <div class="protocol-tabs">
           <span class="protocol-title">Protocol Selection</span>
-          <button v-for="tab in ['gama','user','service']" :key="tab" :class="{ active: activeTab === tab }" @click="setTab(tab)">{{ tab.charAt(0).toUpperCase() + tab.slice(1) }}</button>
+          <button v-for="tab in ['gama','service']" :key="tab" :class="{ active: activeTab === tab }" @click="setTab(tab)">{{ tab.charAt(0).toUpperCase() + tab.slice(1) }}</button>
           <button :class="{ active: activeTab === 'recent' }" @click="setTab('recent')">Most Recent</button>
         </div>
         <div class="protocol-content-area">
@@ -87,26 +87,27 @@
               <button :class="{ active: bodyImg === 'esqueleto' }" @click="bodyImg = 'esqueleto'">Esqueleto</button>
               <button :class="{ active: bodyImg === 'marcacao' }" @click="bodyImg = 'marcacao'">Marcação</button>
             </div>
-            <img
-              :src="bodyImg === 'esqueleto' ? BASE_URL + 'imagens/esqueleto-simples.png' : BASE_URL + 'imagens/marcacaoesesqueleto.png'"
-              alt="Diagrama do Corpo Humano"
-              usemap="#skeletonmap"
-              style="width:150px;height:auto;"
-            >
-            <map name="skeletonmap">
-              <area shape="rect" coords="60,3,94,44"    href="#" data-area="cranio"  alt="Crânio"       @click.prevent="filterByArea('cranio')">
-              <area shape="rect" coords="59,76,97,127"  href="#" data-area="torax"   alt="Tórax"        @click.prevent="filterByArea('torax')">
-              <area shape="rect" coords="53,141,98,194" href="#" data-area="abd_plv" alt="Abdômen/Pelve" @click.prevent="filterByArea('abd_plv')">
-              <area shape="rect" coords="50,272,101,305" href="#" data-area="joelhos" alt="Joelhos"     @click.prevent="filterByArea('joelhos')">
-              <area shape="rect" coords="40,358,114,389" href="#" data-area="pes"    alt="Pés"          @click.prevent="filterByArea('pes')">
-              <area shape="rect" coords="127,64,147,177" href="#" data-area="ombros" alt="Ombros"       @click.prevent="filterByArea('ombros')">
-              <area shape="rect" coords="0,64,20,177"   href="#" data-area="ombros" alt="Ombros"        @click.prevent="filterByArea('ombros')">
-            </map>
+            <div class="body-figure">
+              <img
+                :src="bodyImg === 'esqueleto' ? BASE_URL + 'imagens/esqueleto-simples.png' : BASE_URL + 'imagens/marcacaoesesqueleto.png'"
+                alt="Diagrama do Corpo Humano"
+              >
+              <button
+                v-for="r in REGIOES"
+                :key="r.area"
+                class="body-zone"
+                :class="{ active: selectedArea === r.area }"
+                :style="{ left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' }"
+                :title="r.nome"
+                :aria-label="r.nome"
+                @click="filterByArea(r.area)"
+              ></button>
+            </div>
           </div>
           <div class="protocol-list">
             <ul>
               <li v-for="p in visibleProtocols" :key="p" :class="{ selected: selectedProtocol === p }" @click="selectProtocol(p)">{{ p }}</li>
-              <li v-if="visibleProtocols.length === 0" style="text-align:center;color:#888;">Nenhum protocolo.</li>
+              <li v-if="visibleProtocols.length === 0" class="list-hint">{{ activeTab === 'gama' && !selectedArea ? 'Clique em uma região do corpo' : 'Nenhum protocolo.' }}</li>
             </ul>
           </div>
         </div>
@@ -140,10 +141,21 @@ const allProtocols = {
   service: ['DAILY CALIBRATION','TUBE WARMUP','SYSTEM DIAGNOSTICS']
 }
 
+// Regiões em % da área visível da figura (faixa central de 28% a 72% da imagem quadrada).
+const REGIOES = [
+  { area: 'cranio',  nome: 'Crânio',                   x: 37.0, y: 0.8,  w: 27.0, h: 10.6 },
+  { area: 'torax',   nome: 'Tórax',                    x: 37.0, y: 21.5, w: 24.8, h: 14.2 },
+  { area: 'abd_plv', nome: 'Abdômen / Pelve',          x: 28.2, y: 42.4, w: 45.2, h: 12.9 },
+  { area: 'joelhos', nome: 'Membros inferiores',       x: 27.5, y: 66.5, w: 41.1, h: 10.4 },
+  { area: 'pes',     nome: 'Pés e tornozelos',         x: 24.1, y: 90.6, w: 53.0, h: 9.4 },
+  { area: 'ombros',  nome: 'Ombros e membros superiores', x: 76.4, y: 17.3, w: 16.4, h: 41.4 },
+]
+
 const allFlat = computed(() => Object.entries(allProtocols).filter(([k]) => k !== 'service').flatMap(([,v]) => v))
 
-const activeTab = ref('recent')
+const activeTab = ref('gama')
 const bodyImg = ref('esqueleto')
+const selectedArea = ref('')
 const selectedProtocol = ref('')
 const errors = reactive({})
 
@@ -193,7 +205,7 @@ onMounted(() => {
 })
 
 const visibleProtocols = computed(() => {
-  if (activeTab.value === 'gama') return allFlat.value
+  if (activeTab.value === 'gama') return selectedArea.value ? allProtocols[selectedArea.value] : []
   if (activeTab.value === 'service') return allProtocols.service
   return allFlat.value
 })
@@ -205,9 +217,10 @@ function setTab(tab) {
 }
 
 function filterByArea(area) {
+  if (activeTab.value !== 'gama' || selectedArea.value !== area) selectedProtocol.value = ''
   activeTab.value = 'gama'
-  const protos = allProtocols[area] || []
-  if (protos.length > 0) selectProtocol(protos[0])
+  selectedArea.value = area
+  validate()
 }
 
 function selectProtocol(p) {
@@ -340,9 +353,14 @@ function handleOk() {
 .protocol-title { color: #f39c12; font-size: 1.1em; font-weight: bold; margin-right: 5px; }
 .protocol-tabs button { background-color: #666; color: white; border: 1px solid #888; padding: 5px 10px; cursor: pointer; font-size: .8em; border-radius: 5px; }
 .protocol-tabs button.active { background-color: #f39c12; color: #2e2e2e; border-color: #f39c12; }
-.protocol-content-area { display: flex; flex-grow: 1; width: 100%; gap: 15px; align-items: flex-start; padding-top: 5px; overflow: hidden; }
-.human-body-diagram { width: 150px; flex-shrink: 0; align-self: flex-start; }
-.human-body-diagram img { max-width: 100%; display: block; }
+.protocol-content-area { display: flex; flex-grow: 1; width: 100%; gap: 15px; align-items: stretch; padding-top: 5px; overflow: hidden; min-height: 0; }
+.human-body-diagram { flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; }
+.body-figure { position: relative; flex: none; height: calc(100% - 32px); width: auto; aspect-ratio: 44 / 100; background: #000; border-radius: 6px; overflow: hidden; }
+.body-figure img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; }
+.body-zone { position: absolute; padding: 0; background: transparent; border: 2px solid transparent; border-radius: 8px; cursor: pointer; transition: background .15s, border-color .15s; }
+.body-zone:hover { background: rgba(243,156,18,.18); border-color: rgba(243,156,18,.6); }
+.body-zone.active { background: rgba(243,156,18,.28); border-color: #f39c12; }
+.list-hint { text-align: center; color: #888; cursor: default !important; }
 .image-control-buttons { display: flex; gap: 5px; margin-bottom: 10px; }
 .image-control-buttons button { background-color: #666; color: white; border: 1px solid #888; padding: 3px 8px; cursor: pointer; font-size: .7em; border-radius: 3px; }
 .image-control-buttons button.active { background-color: #f39c12; color: #2e2e2e; }
@@ -351,7 +369,7 @@ function handleOk() {
 .protocol-list li { padding: 8px 10px; border-bottom: 1px solid #3b3b3b; font-size: .9em; cursor: pointer; transition: background-color .2s; text-align: right; }
 .protocol-list li:hover { background-color: #5c5c5c; }
 .protocol-list li.selected { background-color: #007bff; color: white; }
-.panel-buttons { display: flex; justify-content: flex-end; gap: 15px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.1); flex-shrink: 0; }
+.panel-buttons { align-self: stretch; display: flex; justify-content: flex-end; gap: 15px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.1); flex-shrink: 0; }
 .panel-buttons button { background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: .9em; }
 .panel-buttons button.cancel { background-color: #dc3545; }
 .panel-buttons button:disabled { background-color: #555; cursor: not-allowed; color: #bbb; }
