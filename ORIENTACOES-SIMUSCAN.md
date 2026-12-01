@@ -177,7 +177,7 @@ troque o ⬜ por ✅ e anote a versão.
   **Refresh**. Ele continua desativado (`:disabled="!selected"`, com visual de desativado) até o clique num
   paciente, como já funciona hoje.
 
-### ⬜ Bloco 3: Retro Recon, popups fora do centro (item 22)
+### ✅ Bloco 3 (v0.12.2): Retro Recon, popups fora do centro (item 22)
 **Tamanho sugerido:** pequena (`Correção`). **Arquivos:** `src/views/GamaConsoleView.vue`,
 `src/components/gama/partials/RetroReconViewer.vue` e `RetroReconList.vue`.
 - **Causa provável:** o `#master-container` do Gama tem `transform` e 200% de largura (é o deslize
