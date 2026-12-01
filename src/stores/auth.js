@@ -10,17 +10,43 @@ import {
 import { auth } from '@/firebase'
 
 export const useAuthStore = defineStore('auth', () => {
+  const MSG_INDISPONIVEL = 'Serviço de login indisponível no momento. Tente novamente mais tarde.'
+  const disponivel = !!auth
   const user = ref(null)
   const loading = ref(true)
-  const error = ref('')
+  const error = ref(disponivel ? '' : MSG_INDISPONIVEL)
 
-  onAuthStateChanged(auth, (firebaseUser) => {
-    user.value = firebaseUser
+  let liberar
+  const pronto = new Promise(resolve => { liberar = resolve })
+  function terminarCarregamento() {
     loading.value = false
-  })
+    liberar()
+  }
+
+  if (disponivel) {
+    const limite = setTimeout(terminarCarregamento, 8000)
+    onAuthStateChanged(
+      auth,
+      (firebaseUser) => {
+        user.value = firebaseUser
+        clearTimeout(limite)
+        terminarCarregamento()
+      },
+      () => { clearTimeout(limite); terminarCarregamento() }
+    )
+  } else {
+    terminarCarregamento()
+  }
+
+  function exigirServico() {
+    if (disponivel) return
+    error.value = MSG_INDISPONIVEL
+    throw new Error(MSG_INDISPONIVEL)
+  }
 
   async function login(email, password) {
     error.value = ''
+    exigirServico()
     try {
       await signInWithEmailAndPassword(auth, email, password)
     } catch (e) {
@@ -40,6 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function loginWithGoogle() {
     error.value = ''
+    exigirServico()
     const provider = new GoogleAuthProvider()
     try {
       await signInWithPopup(auth, provider)
@@ -55,8 +82,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout() {
-    await signOut(auth)
+    if (auth) await signOut(auth)
+    user.value = null
   }
 
-  return { user, loading, error, login, loginWithGoogle, logout }
+  return { user, loading, error, disponivel, pronto, login, loginWithGoogle, logout }
 })

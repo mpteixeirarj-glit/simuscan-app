@@ -69,7 +69,7 @@ npm run checar-versao
 
 ## 3. Correções e melhorias recomendadas (por prioridade)
 
-### 3.1 🔴 O site inteiro depende do Firebase, até as páginas públicas
+### 3.1 ✅ FEITO (v0.11.1) — O site inteiro depende do Firebase, até as páginas públicas
 **Problema:** `src/router/index.js` espera `auth.loading` ficar `false` antes de abrir **qualquer** rota. Além disso, `src/firebase.js` chama `getAuth()` direto: sem configuração válida, o app nem monta.
 
 **Risco:** se um secret `VITE_FIREBASE_*` for apagado, expirar ou vier vazio no build, a landing, os Termos, a Privacidade e as Novidades ficam **em branco**. O aluno não vê nem a página inicial.

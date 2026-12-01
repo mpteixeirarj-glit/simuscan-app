@@ -10,6 +10,14 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID
 }
 
-const app = initializeApp(firebaseConfig)
-export const auth = getAuth(app)
+// null quando a configuração falta ou é inválida: as páginas públicas seguem funcionando.
+let auth = null
+try {
+  if (!firebaseConfig.apiKey) throw new Error('VITE_FIREBASE_API_KEY ausente no build')
+  auth = getAuth(initializeApp(firebaseConfig))
+} catch (e) {
+  console.error('[SimuScan] Firebase indisponível:', e)
+}
+
+export { auth }
 export const googleProvider = new GoogleAuthProvider()
