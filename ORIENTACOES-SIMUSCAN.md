@@ -201,7 +201,7 @@ troque o ⬜ por ✅ e anote a versão.
 - **(6)** Remova a aba **User**. Ficam Gama, Service e Most Recent. A Most Recent continua como está até o
   Bloco 6.
 
-### ⬜ Bloco 5: Seleção de Protocolos II, descrição dos protocolos de serviço (item 5)
+### ✅ Bloco 5 (v0.13.1): Seleção de Protocolos II, descrição dos protocolos de serviço (item 5)
 **Tamanho sugerido:** pequena (`Conteúdo`). **Arquivos:** novo `src/data/gama/protocolosServico.js` e
 `PatientPanel.vue`.
 - **Antes de começar, pergunte ao dono:** a aba Service da Seleção tem DAILY CALIBRATION, TUBE WARMUP e
