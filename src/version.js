@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.13.0'
+export const APP_VERSION = 'v0.13.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.13.1', data: '2026-12-01', titulo: "Gama: protocolos de serviço explicados",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama, Protocol Selection, aba Service: ao clicar em um protocolo de serviço (Tube Warmup, Daily Calibration, System Diagnostics ou QA Phantom Scan) aparece uma caixa com a explicação completa de para que ele serve." },
+      { tipo: 'Simulação', texto: "Na aba Service o botão OK fica sempre desativado: protocolos de serviço não iniciam exames." }
+    ]
+  },
   {
     versao: 'v0.13.0', data: '2026-12-01', titulo: "Gama: seleção por região do corpo",
     itens: [

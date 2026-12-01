@@ -104,11 +104,18 @@
               ></button>
             </div>
           </div>
+          <div class="protocol-right">
           <div class="protocol-list">
             <ul>
               <li v-for="p in visibleProtocols" :key="p" :class="{ selected: selectedProtocol === p }" @click="selectProtocol(p)">{{ p }}</li>
               <li v-if="visibleProtocols.length === 0" class="list-hint">{{ activeTab === 'gama' && !selectedArea ? 'Clique em uma região do corpo' : 'Nenhum protocolo.' }}</li>
             </ul>
+          </div>
+          <div v-if="activeTab === 'service' && servicoSelecionado" class="service-desc">
+            <h4>{{ servicoSelecionado.nome }}</h4>
+            <p v-for="(t, i) in servicoSelecionado.descricao" :key="i">{{ t }}</p>
+          </div>
+          <p v-else-if="activeTab === 'service'" class="service-hint">Clique em um protocolo de serviço para ver a descrição. Protocolos de serviço não iniciam exames: eles são executados pelo Daily Prep e pelo Scanner Util.</p>
           </div>
         </div>
         <div class="panel-buttons">
@@ -123,6 +130,7 @@
 
 <script setup>
 import { reactive, ref, computed, onMounted } from 'vue'
+import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 
 const props = defineProps({ prefill: { type: Object, default: null } })
 const emit = defineEmits(['cancel', 'ok'])
@@ -138,7 +146,7 @@ const allProtocols = {
   joelhos: ['4.1 JOELHOS','4.2 TAGT','4.3 COXA','4.4 PERNAS','4.5 MMII'],
   pes:     ['5.1 TORNOZELO','5.2 PÉ'],
   ombros:  ['6.1 OMBROS','6.2 BRAÇO','6.3 COTOVELOS','6.4 ANTEBRAÇO','6.5 MÃOS E PUNHOS'],
-  service: ['DAILY CALIBRATION','TUBE WARMUP','SYSTEM DIAGNOSTICS']
+  service: PROTOCOLOS_SERVICO.map(p => p.nome)
 }
 
 // Regiões em % da área visível da figura (faixa central de 28% a 72% da imagem quadrada).
@@ -258,7 +266,8 @@ function validate() {
 }
 
 const isValidInner = ref(false)
-const isValid = computed(() => isValidInner.value)
+const isValid = computed(() => isValidInner.value && activeTab.value !== 'service')
+const servicoSelecionado = computed(() => PROTOCOLOS_SERVICO.find(p => p.nome === selectedProtocol.value) || null)
 
 function handleOk() {
   if (!isValid.value) return
@@ -364,7 +373,12 @@ function handleOk() {
 .image-control-buttons { display: flex; gap: 5px; margin-bottom: 10px; }
 .image-control-buttons button { background-color: #666; color: white; border: 1px solid #888; padding: 3px 8px; cursor: pointer; font-size: .7em; border-radius: 3px; }
 .image-control-buttons button.active { background-color: #f39c12; color: #2e2e2e; }
-.protocol-list { flex-grow: 1; max-height: 100%; overflow-y: auto; border: 1px solid #666; border-radius: 5px; background-color: #2e2e2e; }
+.protocol-right { flex-grow: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.service-desc { flex-shrink: 0; max-height: 45%; overflow-y: auto; background: #2e2e2e; border: 1px solid #f39c12; border-radius: 6px; padding: 12px 16px; text-align: left; }
+.service-desc h4 { color: #f39c12; margin: 0 0 8px; font-size: 1em; }
+.service-desc p { margin: 0 0 8px; font-size: .9em; line-height: 1.5; color: #e0e0e0; }
+.service-hint { flex-shrink: 0; margin: 0; font-size: .85em; color: #aaa; text-align: left; }
+.protocol-list { flex-grow: 1; min-height: 0; max-height: 100%; overflow-y: auto; border: 1px solid #666; border-radius: 5px; background-color: #2e2e2e; }
 .protocol-list ul { list-style: none; padding: 0; margin: 0; }
 .protocol-list li { padding: 8px 10px; border-bottom: 1px solid #3b3b3b; font-size: .9em; cursor: pointer; transition: background-color .2s; text-align: right; }
 .protocol-list li:hover { background-color: #5c5c5c; }

@@ -3,7 +3,7 @@
 Simulador educacional de Tomografia Computadorizada (TC) para estudantes e técnicos de radiologia.
 Interfaces, pacientes e protocolos são fictícios e servem só para treinamento.
 
-**Versão atual: v0.13.0** (01/12/2026) — histórico completo em
+**Versão atual: v0.13.1** (01/12/2026) — histórico completo em
 [Novidades e versões](https://mpteixeirarj-glit.github.io/simuscan-app/#/novidades).
 
 ## Tecnologia
