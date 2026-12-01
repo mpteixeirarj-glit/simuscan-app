@@ -108,7 +108,7 @@
           <div class="protocol-list">
             <ul>
               <li v-for="p in visibleProtocols" :key="p" :class="{ selected: selectedProtocol === p }" @click="selectProtocol(p)">{{ p }}</li>
-              <li v-if="visibleProtocols.length === 0" class="list-hint">{{ activeTab === 'gama' && !selectedArea ? 'Clique em uma região do corpo' : 'Nenhum protocolo.' }}</li>
+              <li v-if="visibleProtocols.length === 0" class="list-hint">{{ activeTab === 'gama' && !selectedArea ? 'Clique em uma região do corpo' : activeTab === 'recent' ? 'Nenhum protocolo usado ainda' : 'Nenhum protocolo.' }}</li>
             </ul>
           </div>
           <div v-if="activeTab === 'service' && servicoSelecionado" class="service-desc">
@@ -131,6 +131,7 @@
 <script setup>
 import { reactive, ref, computed, onMounted } from 'vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
+import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps({ prefill: { type: Object, default: null } })
 const emit = defineEmits(['cancel', 'ok'])
@@ -159,7 +160,20 @@ const REGIOES = [
   { area: 'ombros',  nome: 'Ombros e membros superiores', x: 76.4, y: 17.3, w: 16.4, h: 41.4 },
 ]
 
-const allFlat = computed(() => Object.entries(allProtocols).filter(([k]) => k !== 'service').flatMap(([,v]) => v))
+const MAX_RECENTES = 10
+const chaveRecentes = `simuscan-gama-recentes-${useAuthStore().user?.uid || 'anon'}`
+function lerRecentes() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(chaveRecentes) || '[]')
+    return Array.isArray(lista) ? lista.filter(x => typeof x === 'string') : []
+  } catch { return [] }
+}
+const recentes = ref(lerRecentes())
+function registrarRecente(nome) {
+  recentes.value = [nome, ...recentes.value.filter(n => n !== nome)].slice(0, MAX_RECENTES)
+  try { localStorage.setItem(chaveRecentes, JSON.stringify(recentes.value)) } catch { /* navegador sem storage */ }
+}
+
 
 const activeTab = ref('gama')
 const bodyImg = ref('esqueleto')
@@ -215,7 +229,7 @@ onMounted(() => {
 const visibleProtocols = computed(() => {
   if (activeTab.value === 'gama') return selectedArea.value ? allProtocols[selectedArea.value] : []
   if (activeTab.value === 'service') return allProtocols.service
-  return allFlat.value
+  return recentes.value
 })
 
 function setTab(tab) {
@@ -271,6 +285,7 @@ const servicoSelecionado = computed(() => PROTOCOLOS_SERVICO.find(p => p.nome ==
 
 function handleOk() {
   if (!isValid.value) return
+  registrarRecente(selectedProtocol.value)
   emit('ok', {
     examNumber: form.examNumber,
     name: form.name,

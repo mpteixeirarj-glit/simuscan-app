@@ -214,7 +214,7 @@ troque o ⬜ por ✅ e anote a versão.
 - Ao clicar num protocolo da aba Service, mostre logo abaixo da lista uma caixa com a descrição completa.
 - Na aba Service, o botão **OK** fica sempre desativado.
 
-### ⬜ Bloco 6: Seleção de Protocolos III, Most Recent de verdade (item 7)
+### ✅ Bloco 6 (v0.14.0): Seleção de Protocolos III, Most Recent de verdade (item 7)
 **Tamanho sugerido:** média (`Novo`). **Arquivo:** `PatientPanel.vue`.
 - No **OK** (`handleOk`), salve o protocolo no navegador: `localStorage`, chave
   `simuscan-gama-recentes-<uid do usuário>` (use `useAuthStore().user?.uid`; sem usuário, `anon`). Mais recente

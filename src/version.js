@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.13.1'
+export const APP_VERSION = 'v0.14.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.14.0', data: '2026-12-01', titulo: "Gama: Most Recent",
+    itens: [
+      { tipo: 'Novo', texto: "Gama, Protocol Selection: a aba Most Recent mostra os últimos protocolos que você usou (até 10, o mais recente primeiro). A lista fica guardada no seu navegador." }
+    ]
+  },
   {
     versao: 'v0.13.1', data: '2026-12-01', titulo: "Gama: protocolos de serviço explicados",
     itens: [
