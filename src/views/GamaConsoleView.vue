@@ -210,7 +210,7 @@ function topoDeleteSeries() { topoRef.value?.deleteSeries() }
 .gama-root { margin: 0; padding: 0; overflow: hidden; height: 100vh; }
 body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-color: #f0f0f0; height: 100vh; overflow: hidden; }
 
-.gama-root #master-container { width: 200%; height: 100vh; display: flex; transform: translateX(0); transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
+.gama-root #master-container { width: 200%; height: 100vh; display: flex; transform: none; transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
 .gama-root #master-container.viewer-active { transform: translateX(-50%); }
 .gama-root .main { width: 50%; height: 100%; flex-shrink: 0; display: flex; flex-direction: column; background: #003366; }
 .gama-root .header { background: #cc0000; color: white; text-align: center; padding: 0.5rem; font-weight: bold; font-size: 16px; display: flex; justify-content: center; align-items: center; gap: 5px; }

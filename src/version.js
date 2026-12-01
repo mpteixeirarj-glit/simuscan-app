@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.12.1'
+export const APP_VERSION = 'v0.12.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.12.2', data: '2026-12-01', titulo: "Gama: janelas centralizadas",
+    itens: [
+      { tipo: 'Correção', texto: "Gama, Retro Recon: as janelas (como Recon Options) abriam quase escondidas na lateral da tela. Agora abrem no centro." }
+    ]
+  },
   {
     versao: 'v0.12.1', data: '2026-12-01', titulo: "Gama: Start Exam no topo",
     itens: [
