@@ -187,7 +187,7 @@ troque o ⬜ por ✅ e anote a versão.
   de troca para "Viewer" continua suave. Se não ficar bom, leve os popups para o `body` com `<Teleport to="body">`.
 - Confira **todos** os popups do Retro Recon (lista e visualizador) e os do Daily Prep e do Scanner Util.
 
-### ⬜ Bloco 4: Seleção de Protocolos I, esqueleto maior, protocolos por região, sem "User" (itens 3, 4, 6)
+### ✅ Bloco 4 (v0.13.0): Seleção de Protocolos I, esqueleto maior, protocolos por região, sem "User" (itens 3, 4, 6)
 **Tamanho sugerido:** média (`Visual` + `Simulação`). **Arquivo:** `src/components/gama/PatientPanel.vue`
 (sub-tela `protocol`).
 - **(3)** As duas imagens (Esqueleto e Marcação) estão a 150px fixos (`style` no `<img>` e
