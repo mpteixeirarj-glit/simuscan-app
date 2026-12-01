@@ -41,6 +41,8 @@
           <PatientPanel
             v-else-if="state.panel === 'patient'"
             :prefill="state.prefill"
+            :estado="state.retornando ? state.patientState : null"
+            :iniciar-em="state.retornando ? 'protocol' : 'patient'"
             @cancel="state.panel = 'initial'"
             @ok="onPatientOk"
           />
@@ -67,7 +69,7 @@
 
         <!-- BARRA PRINCIPAL -->
         <div class="bottom-bar" v-if="!isTopoBar">
-          <button @click="state.panel = 'patient'; state.prefill = null" data-tooltip="Inicia cadastro do paciente.">Examination</button>
+          <button @click="novoExame" data-tooltip="Inicia cadastro do paciente.">Examination</button>
           <button @click="state.panel = 'worklist'" data-tooltip="Visualiza a lista de agendamentos.">Patient Schedule</button>
           <button @click="router.push({ name: 'protocolos' })" data-tooltip="Gerencia protocolos de aquisição.">Protocol Manager</button>
           <button @click="state.panel = 'data_screen'" data-tooltip="Analisa as imagens.">Data Screen</button>
@@ -83,6 +85,7 @@
             <button class="btn-cancel" @click="state.panel = 'initial'" data-tooltip="Cancelar e voltar à tela inicial.">Cancel</button>
           </div>
           <div class="group-center">
+            <button @click="voltarSelecao" data-tooltip="Volta para a seleção de protocolos, mantendo os dados do paciente.">Return</button>
             <button class="btn-disabled" data-tooltip="Ir para a série anterior (desativado).">Prior Series</button>
             <button data-tooltip="Ir para a próxima série.">Next Series</button>
             <button @click="topoNewSeries" data-tooltip="Cria uma nova série baseada na primeira.">Create New Series</button>
@@ -141,6 +144,8 @@ const state = reactive({
   panel: 'initial',
   currentPatient: null,
   prefill: null,
+  patientState: null,
+  retornando: false,
   viewerMode: false
 })
 
@@ -177,13 +182,27 @@ function toggleViewMode() {
   state.viewerMode = !state.viewerMode
 }
 
-function onPatientOk(patientData) {
+function novoExame() {
+  state.prefill = null
+  state.retornando = false
+  state.panel = 'patient'
+}
+
+function onPatientOk({ estado, ...patientData }) {
   state.currentPatient = patientData
+  state.patientState = estado
+  state.retornando = false
   state.panel = 'topograma'
+}
+
+function voltarSelecao() {
+  state.retornando = true
+  state.panel = 'patient'
 }
 
 function onStartFromWorklist(patientData) {
   state.prefill = patientData
+  state.retornando = false
   state.panel = 'patient'
 }
 
@@ -229,7 +248,7 @@ body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-col
 
 .gama-root #bottom-bar-topogram { margin: 0 12px 12px; border-radius: 6px; border-top: 1px solid rgba(255,255,255,.08); justify-content: space-between; }
 .gama-root .group-left, .gama-root .group-center, .gama-root .group-right { display: flex; gap: 10px; }
-.gama-root #bottom-bar-topogram button { min-width: 140px; height: 44px; border-radius: 8px; }
+.gama-root #bottom-bar-topogram button { width: auto; min-width: 116px; padding: .5rem .8rem; height: 44px; border-radius: 8px; }
 .gama-root .btn-cancel { background: #dc3545; border-color: #b73a47; }
 .gama-root .btn-cancel:hover { background: #c82333; }
 .gama-root .btn-accept { background: #f39c12; border-color: #c5860e; }

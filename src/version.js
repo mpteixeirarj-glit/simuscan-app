@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.14.0'
+export const APP_VERSION = 'v0.15.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.15.0', data: '2026-12-01', titulo: "Gama: Scout mais estável",
+    itens: [
+      { tipo: 'Novo', texto: "Gama, Scout: novo botão Return, ao lado de Prior Series, que volta para a seleção de protocolos mantendo os dados do paciente, o número do exame e o protocolo escolhido." },
+      { tipo: 'Correção', texto: "Gama, Scout: as caixas da mesa e dos dados do paciente não mudam mais de tamanho ao criar ou excluir séries; o tamanho é sempre o de 4 séries." },
+      { tipo: 'Visual', texto: "Gama, Scout: os dados do paciente ficaram maiores (mesmo tamanho de letra dos botões) e a barra de botões cabe numa linha só em telas de 1366 px." }
+    ]
+  },
   {
     versao: 'v0.14.0', data: '2026-12-01', titulo: "Gama: Most Recent",
     itens: [

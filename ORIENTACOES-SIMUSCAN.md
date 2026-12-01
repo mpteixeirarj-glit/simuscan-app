@@ -221,7 +221,7 @@ troque o ⬜ por ✅ e anote a versão.
   primeiro, sem repetir, no máximo 10.
 - A aba **Most Recent** lista só esses protocolos. Vazia, mostra "Nenhum protocolo usado ainda".
 
-### ⬜ Bloco 7: Scout, botão Return, tamanho fixo e fonte dos dados (itens 8, 9, 10 nesta tela)
+### ✅ Bloco 7 (v0.15.0): Scout, botão Return, tamanho fixo e fonte dos dados (itens 8, 9, 10 nesta tela)
 **Tamanho sugerido:** média. **Arquivos:** `src/views/GamaConsoleView.vue` (barra `#bottom-bar-topogram`),
 `src/components/gama/partials/TopogramaPartial.vue` e `PatientPanel.vue`.
 - **(8)** Botão **Return** ao lado de **Prior Series**: volta para a **Seleção de Protocolos** com tudo o que
