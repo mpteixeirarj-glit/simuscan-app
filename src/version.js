@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.11.4'
+export const APP_VERSION = 'v0.12.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.12.0', data: '2026-12-01', titulo: "Modo de tela",
+    itens: [
+      { tipo: 'Novo', texto: "Ao acessar um sistema, o simulador pergunta se você quer usá-lo em modo Normal (com a barra de tarefas) ou em Tela cheia. Para sair da tela cheia, pressione Esc ou F11." },
+      { tipo: 'Novo', texto: "Opção \"Lembrar minha escolha\" e botão \"Modo de tela\" na escolha de sistemas para mudar depois." }
+    ]
+  },
   {
     versao: 'v0.11.4', data: '2026-12-01', titulo: 'Estilos do Gama isolados',
     itens: [

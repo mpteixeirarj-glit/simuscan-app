@@ -157,7 +157,7 @@ troque o ⬜ por ✅ e anote a versão.
 
 ---
 
-### ⬜ Bloco 1: Escolha de modo de tela, normal ou tela cheia (item 1)
+### ✅ Bloco 1 (v0.12.0): Escolha de modo de tela, normal ou tela cheia (item 1)
 **Tamanho sugerido:** média (`Novo`).
 - O navegador só deixa entrar em tela cheia depois de um clique do usuário, por isso não dá para abrir já em
   tela cheia direto. Ao clicar em **Acessar** num sistema em `src/views/SistemaEscolhaView.vue`, mostre um
