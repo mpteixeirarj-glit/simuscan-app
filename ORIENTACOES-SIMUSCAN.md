@@ -81,7 +81,7 @@ npm run checar-versao
 - Tipo da mudança: `Correção` (pequena).
 
 ### 3.2 ✅ FEITO (v0.11.3) — Limpeza do repositório (372 MB)
-**Resultado:** saíram 100 arquivos (~61 MB): imagens e sons soltos na raiz, o site antigo de antes do Vue (`*.html`, `css/`, `js/`, `partials/`), as landings e telas Vue sem uso, `public/partials/`, imagens sem uso em `public/imagens/`, e o Sigma antigo (`SigmaConsoleView.vue` + `src/components/sigma/`; `/sigma` agora redireciona para `/escolha`). O som `rx_siemens.mp3` virou `rx_exposicao.mp3` (sem nome de fabricante).
+**Resultado:** saíram 101 arquivos (~61 MB): imagens e sons soltos na raiz, o site antigo de antes do Vue (`*.html`, `css/`, `js/`, `partials/`), as landings e telas Vue sem uso, `public/partials/`, imagens sem uso em `public/imagens/`, e o Sigma antigo (`SigmaConsoleView.vue` + `src/components/sigma/`; `/sigma` agora redireciona para `/escolha`). O som `rx_siemens.mp3` virou `rx_exposicao.mp3` (sem nome de fabricante).
 **Correção do diagnóstico abaixo:** as pastas `imagens/` e `sons/` da raiz **não** são duplicatas — é onde caem os uploads pelo GitHub, e várias imagens só existem lá. Elas e o passo "Copiar imagens e sons para dist" do workflow continuam.
 
 **Problema:** a maior parte do peso são imagens duplicadas na **raiz** (`FFLeft.png`, `HFsupine.png`, `Supino-FF.png`, `mesa.png`, `logopainel.png`…) que já existem em `public/imagens/`. Há também arquivos antigos sem uso:
