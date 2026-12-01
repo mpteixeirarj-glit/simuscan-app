@@ -202,11 +202,12 @@
           <ul>
             <li><RouterLink to="/termos">Termos de Uso</RouterLink></li>
             <li><RouterLink to="/privacidade">Privacidade</RouterLink></li>
+            <li><RouterLink to="/novidades">Novidades e versões</RouterLink></li>
           </ul>
         </div>
       </div>
       <div class="footer-final-line">
-        © 2026 SimuScan. Todos os direitos reservados — Simulador educacional — interfaces fictícias para fins de treinamento. — {{ version }}
+        © 2026 SimuScan. Todos os direitos reservados — Simulador educacional — interfaces fictícias para fins de treinamento. — <RouterLink to="/novidades" class="link-versao" title="Novidades e versões">{{ version }}</RouterLink>
       </div>
     </footer>
   </div>
@@ -439,4 +440,5 @@ function scrollTo(id) {
   .cards-grid { grid-template-columns: repeat(2, 1fr) !important; }
   .sistemas-grid { grid-template-columns: repeat(2, 1fr) !important; }
 }
+.link-versao { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 </style>

@@ -96,7 +96,7 @@
         </form>
       </template>
 
-      <p class="login-footer">SimuScan <span>{{ version }}</span> &nbsp;·&nbsp; Treinamento de Operadores</p>
+      <p class="login-footer">SimuScan <RouterLink to="/novidades" class="login-versao" title="Novidades e versões">{{ version }}</RouterLink> &nbsp;·&nbsp; Treinamento de Operadores</p>
     </div>
   </div>
 </template>
@@ -297,7 +297,8 @@ async function handleReset() {
 .btn-esqueci:hover { color: var(--cor-azul); }
 
 .login-footer { text-align: center; font-size: .72rem; color: var(--cor-texto-muted); margin-top: 1.5rem; opacity: .7; }
-.login-footer span { color: var(--cor-azul); font-weight: 600; }
+.login-footer span, .login-versao { color: var(--cor-azul); font-weight: 600; text-decoration: none; }
+.login-versao:hover { text-decoration: underline; }
 
 /* ---- FLOATING LABEL (e-mail) ---- */
 .input-container {

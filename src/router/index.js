@@ -16,6 +16,7 @@ const routes = [
   { path: '/contato', name: 'Contato', component: () => import('@/views/pages/ContatoView.vue') },
   { path: '/termos', name: 'Termos', component: () => import('@/views/pages/TermosView.vue') },
   { path: '/privacidade', name: 'Privacidade', component: () => import('@/views/pages/PrivacidadeView.vue') },
+  { path: '/novidades', name: 'Novidades', component: () => import('@/views/pages/NovidadesView.vue') },
   // legacy redirects
   { path: '/sistemas', redirect: '/escolha' },
   { path: '/simulador/gama', redirect: '/gama' }
