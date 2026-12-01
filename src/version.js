@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.11.3'
+export const APP_VERSION = 'v0.11.4'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.11.4', data: '2026-12-01', titulo: 'Estilos do Gama isolados',
+    itens: [
+      { tipo: 'Correção', texto: 'Depois de abrir o console Gama, outras telas do site podiam ficar com cores, botões e campos alterados. Agora o visual do Gama vale só dentro dele.' }
+    ]
+  },
   {
     versao: 'v0.11.3', data: '2026-12-01', titulo: 'Projeto mais leve',
     itens: [

@@ -122,10 +122,10 @@ A trava nova pega quem sobe a versão e esquece o histórico, mas **não pega qu
 - uma checagem no workflow que compara `APP_VERSION` com a versão do commit anterior quando há mudança em `src/`;
 - ou simplesmente seguir o `CLAUDE.md`, que já manda subir.
 
-### 3.5 🟡 Revisar os textos do histórico
+### 3.5 ✅ FEITO (aprovado pelo dono em 01/12/2026) — Revisar os textos do histórico
 As entradas antigas foram resumidas a partir das mensagens de commit. Vale ler `/#/novidades` e ajustar o que você descreveria de outro jeito, principalmente os itens de `Simulação`, que são o conteúdo técnico.
 
-### 3.6 🟢 Conteúdo técnico com fonte
+### 3.6 ⏸️ AGUARDANDO o dono (manuais dos aparelhos ainda não disponíveis) — Conteúdo técnico com fonte
 Sendo um simulador para estudantes, o maior risco do produto é **ensinar algo errado**: um valor de kV/mAs, um fluxo de console, uma nomenclatura.
 
 Sugestão:
@@ -136,9 +136,198 @@ Não invente referências: só cite o que você mesmo usou.
 
 ---
 
-## 4. Instrução para colar no chat do SimuScan
+## 4. Melhorias de 01/12/2026, em blocos (fazer UM bloco por conversa, na ordem)
 
-> Leia o `CLAUDE.md` e o `ORIENTACOES-SIMUSCAN.md` (raiz do repositório). Faça `git pull` da `main` antes de
-> qualquer mudança. Vamos resolver os itens da seção 3 em ordem (3.1 primeiro), um por vez, cada um com
-> versão nova e entrada em `NOVIDADES`, seguindo a regra da seção 2. Antes de apagar arquivos (3.2), me
-> mostre a lista do que vai sair e o que confirma que não é usado.
+A lista original do dono tinha 22 itens. Eles foram agrupados por tela e arquivo, para que cada bloco mexa em
+poucos arquivos e não atropele o outro. O número entre parênteses é o item original. Ao terminar um bloco,
+troque o ⬜ por ✅ e anote a versão.
+
+### 4.0 Regras comuns a TODOS os blocos
+1. `git pull` da `main` antes de começar. Leia o `CLAUDE.md`, esta seção 4.0 e **somente** o bloco pedido.
+2. Faça só o que o bloco pede. Se notar outro problema, anote no fim desta seção ("Achados durante os blocos"),
+   mas não conserte.
+3. Versão + entrada em `NOVIDADES` + README, como manda o `CLAUDE.md`. O tamanho sugerido vem em cada bloco.
+4. `npm run build` tem que passar. Teste no navegador (Chromium/Playwright) a tela mexida e as vizinhas.
+   As telas do Gama exigem login: se o ambiente não tiver as chaves do Firebase, teste localmente liberando a
+   rota **sem commitar essa liberação**, e diga ao dono o que não deu para testar.
+5. Nada de nome de fabricante real. `localStorage` só com chaves de prefixo `simuscan-`, sempre com `try/catch`,
+   e nunca `localStorage.clear()`.
+6. Conteúdo técnico (frases de comando de voz, descrições, parâmetros): se não tiver certeza, pergunte ao dono.
+7. Ao final: marque o bloco como ✅ aqui, abra o PR, faça squash-merge e informe a versão entregue.
+
+---
+
+### ⬜ Bloco 1: Escolha de modo de tela, normal ou tela cheia (item 1)
+**Tamanho sugerido:** média (`Novo`).
+- O navegador só deixa entrar em tela cheia depois de um clique do usuário, por isso não dá para abrir já em
+  tela cheia direto. Ao clicar em **Acessar** num sistema em `src/views/SistemaEscolhaView.vue`, mostre um
+  popup com duas opções:
+  - **Normal**: mostra a barra de tarefas do computador;
+  - **Tela cheia**: chama `document.documentElement.requestFullscreen()` no próprio clique.
+- O popup diz: "Para sair da tela cheia, pressione Esc ou F11." Use uma caixa "Lembrar minha escolha"
+  (`localStorage` `simuscan-modoTela`) para não perguntar de novo, e um jeito de trocar depois (por exemplo, um
+  link "Modo de tela" no topo da escolha de sistemas).
+- Onde `requestFullscreen` não existir (iPhone), não mostre a opção de tela cheia e entre direto.
+- A navegação entre telas (hash) mantém a tela cheia. Recarregar a página (Restart do Sigma ON) a perde: isso é
+  aceitável, só confirme que nada quebra.
+
+### ⬜ Bloco 2: Worklist, botão Start Exam ao lado do Refresh (item 2)
+**Tamanho sugerido:** pequena (`Visual`). **Arquivo:** `src/components/gama/WorklistPanel.vue`.
+- Mova o botão **Start Exam** de `.worklist-actions-bottom` para o cabeçalho (`.actions`), ao lado do
+  **Refresh**. Ele continua desativado (`:disabled="!selected"`, com visual de desativado) até o clique num
+  paciente, como já funciona hoje.
+
+### ⬜ Bloco 3: Retro Recon, popups fora do centro (item 22)
+**Tamanho sugerido:** pequena (`Correção`). **Arquivos:** `src/views/GamaConsoleView.vue`,
+`src/components/gama/partials/RetroReconViewer.vue` e `RetroReconList.vue`.
+- **Causa provável:** o `#master-container` do Gama tem `transform` e 200% de largura (é o deslize
+  Aquisição/Visualização). Todo `position: fixed` dentro dele fica preso a essa área dupla, e o popup se centraliza
+  fora da tela.
+- **Correção sugerida:** `transform: none` quando **não** estiver em `.viewer-active`, conferindo que a animação
+  de troca para "Viewer" continua suave. Se não ficar bom, leve os popups para o `body` com `<Teleport to="body">`.
+- Confira **todos** os popups do Retro Recon (lista e visualizador) e os do Daily Prep e do Scanner Util.
+
+### ⬜ Bloco 4: Seleção de Protocolos I, esqueleto maior, protocolos por região, sem "User" (itens 3, 4, 6)
+**Tamanho sugerido:** média (`Visual` + `Simulação`). **Arquivo:** `src/components/gama/PatientPanel.vue`
+(sub-tela `protocol`).
+- **(3)** As duas imagens (Esqueleto e Marcação) estão a 150px fixos (`style` no `<img>` e
+  `.human-body-diagram`). Aumente bem, usando a altura disponível da área.
+- **Atenção:** o `<map>/<area>` usa coordenadas em **pixels** da imagem de 150px. Ao aumentar a imagem, as
+  áreas param de bater. Troque o `<map>` por `div`s clicáveis com posição em **%** sobre a imagem (converta as
+  coordenadas atuais para %) e destaque a região escolhida.
+- **(4)** A lista começa **vazia**, com a frase "Clique em uma região do corpo". Ao clicar numa região, mostre
+  só os protocolos dela (`allProtocols[regiao]`; ombros tem duas áreas). Sem escolher protocolo automaticamente:
+  hoje `filterByArea` seleciona o primeiro, então tire isso.
+- **(6)** Remova a aba **User**. Ficam Gama, Service e Most Recent. A Most Recent continua como está até o
+  Bloco 6.
+
+### ⬜ Bloco 5: Seleção de Protocolos II, descrição dos protocolos de serviço (item 5)
+**Tamanho sugerido:** pequena (`Conteúdo`). **Arquivos:** novo `src/data/gama/protocolosServico.js` e
+`PatientPanel.vue`.
+- **Antes de começar, pergunte ao dono:** a aba Service da Seleção tem DAILY CALIBRATION, TUBE WARMUP e
+  **SYSTEM DIAGNOSTICS**; a do Protocol Manager tem DAILY CALIBRATION, TUBE WARMUP e **QA PHANTOM SCAN**.
+  Qual lista vale para as duas telas?
+- Crie `protocolosServico.js` com `{ nome, descricao }`. Esse arquivo será usado também pelo Protocol Manager no
+  Bloco 8. As descrições de DAILY CALIBRATION e TUBE WARMUP devem ser **as mesmas** do Daily Prep
+  (`src/components/gama/partials/CalibracaoDiariaPartial.vue`: popups de aquecimento e de calibração). Para o
+  terceiro protocolo, escreva uma descrição plausível e peça revisão ao dono.
+- Ao clicar num protocolo da aba Service, mostre logo abaixo da lista uma caixa com a descrição completa.
+- Na aba Service, o botão **OK** fica sempre desativado.
+
+### ⬜ Bloco 6: Seleção de Protocolos III, Most Recent de verdade (item 7)
+**Tamanho sugerido:** média (`Novo`). **Arquivo:** `PatientPanel.vue`.
+- No **OK** (`handleOk`), salve o protocolo no navegador: `localStorage`, chave
+  `simuscan-gama-recentes-<uid do usuário>` (use `useAuthStore().user?.uid`; sem usuário, `anon`). Mais recente
+  primeiro, sem repetir, no máximo 10.
+- A aba **Most Recent** lista só esses protocolos. Vazia, mostra "Nenhum protocolo usado ainda".
+
+### ⬜ Bloco 7: Scout, botão Return, tamanho fixo e fonte dos dados (itens 8, 9, 10 nesta tela)
+**Tamanho sugerido:** média. **Arquivos:** `src/views/GamaConsoleView.vue` (barra `#bottom-bar-topogram`),
+`src/components/gama/partials/TopogramaPartial.vue` e `PatientPanel.vue`.
+- **(8)** Botão **Return** ao lado de **Prior Series**: volta para a **Seleção de Protocolos** com tudo o que
+  foi preenchido (mesmo Exam Number, dados do paciente e protocolo marcado).
+  - Hoje o `PatientPanel` recria o formulário ao montar e o `@ok` só devolve parte dos dados. Guarde o
+    formulário completo no `GamaConsoleView` e passe uma prop para abrir direto na sub-tela `protocol`.
+- **(9)** Ao criar ou excluir séries, as caixas da mesa e dos dados do paciente (`.center-strip`, com
+  `flex-grow: 1`) mudam de altura. Simule **4 séries** (o máximo), meça e deixe fixo nesse tamanho:
+  - reserve na `.series-grid-wrap` a altura de 4 linhas;
+  - confira em 1366×768 e 1920×1080 que nada muda ao criar ou excluir séries.
+- **(10, só esta tela)** Os dados do paciente (`.topo-patient-data`, de 10 a 11px) e o rótulo da mesa passam
+  para **13px**, o mesmo tamanho dos botões da barra inferior. A padronização no simulador inteiro é o Bloco 13.
+
+### ⬜ Bloco 8: Protocol Manager (lista), botão Editar e descrição de serviço (itens 11, 13)
+**Tamanho sugerido:** pequena. **Arquivo:** `src/components/gama/ProtocolManagerFull.vue`. Depende do Bloco 5.
+- **(11)** Clicar no nome só **seleciona** e mostra os detalhes; hoje `selectProtocol` abre o editor direto.
+  - Mostre o botão escondido ao lado de **Novo**, com o rótulo **Editar**, igual aos vizinhos Novo, Excluir e
+    Fechar. Se o dono preferir "Edit", troque.
+  - Ele fica ativo só com um protocolo selecionado fora da aba Service, e é o único caminho para o editor.
+- **(13)** A aba Service usa as descrições de `src/data/gama/protocolosServico.js` (Bloco 5).
+  - Conserte o alinhamento: `#protocol-details-view p` usa `display:flex; justify-content: space-between`, o
+    que empurra o texto para a direita.
+  - A descrição deve começar logo depois de "Descrição:", alinhada à esquerda.
+
+### ⬜ Bloco 9: Protocol Manager (editor), barra inferior, mesa, ícones e toggles (itens 14 a 17)
+**Tamanho sugerido:** pequena (`Visual` + `Correção`). **Arquivo:** `ProtocolManagerFull.vue`.
+- **(14)** A barra Cancel / Prior Series / Next Series / … (`.bottom-actions-area`) fica no **rodapé** da
+  tela, como nas outras telas (`margin-top: auto`, ou a área do meio ocupando o espaço restante).
+- **(15)** A imagem da mesa (`.patient-illustration`, `flex-basis: 180px`) fica bem maior, mantendo a proporção.
+- **(16)** Troque os ícones das abas (hoje emojis ⏱️ ◎ 📷) pelas imagens `imagens/relogio.png` (Prep),
+  `imagens/abd_recon.png` (Recon) e `imagens/foto.png` (Photo).
+  - `abd_recon.png` existe em `imagens/` e em `public/imagens/` com conteúdos diferentes. No site publicado
+    vale o da raiz; no `npm run dev`, aparece o de `public/`.
+  - `relogio.png` e `foto.png` têm cerca de 2 MB cada. Sugira ao dono enviar versões menores, mas não apague
+    nem substitua os arquivos dele sem pedir.
+- **(17)** **Priority Recon** e **Auto Scan** viram toggles iguais ao **Auto Store**: estado próprio,
+  `@click` e `:class="{ active }"`. Hoje não têm clique.
+
+### ⬜ Bloco 10: Comando de voz I, idiomas, opções, Pré/Pós e áudio (itens 18, 19, 20)
+**Tamanho sugerido:** média (`Simulação` + `Novo`). **Arquivos:** novo componente
+`src/components/gama/VoiceCommandModal.vue` (reaproveitado no Bloco 11), novo `src/data/gama/comandosVoz.js` e
+`ProtocolManagerFull.vue` (modal do botão **Configure**).
+- **(18)** Idiomas, nesta ordem: Alemão (de-DE), Chinês (zh-CN), Espanhol (es-ES), Espanhol mexicano (es-MX),
+  Francês (fr-FR), Inglês (en-US), Italiano (it-IT), Japonês (ja-JP), Coreano (ko-KR), Português de Portugal
+  (pt-PT), Português BR (pt-BR), Russo (ru-RU).
+- **(19)** Opções de comando: **Inspiration, Expiration, Breathe, Free apnea, Hold breath**. Elas substituem as
+  7 atuais de `voiceOptions`.
+- **(20) Pré e Pós:**
+  - Na parte de baixo das duas colunas, logo acima de AutoVoice / Breathing Light / Timer, ficam dois seletores,
+    **Pre** e **Post**.
+  - Para escolher: clica em Pre e depois num comando, e o mesmo para Post.
+  - Uma caixa logo acima dos botões mostra "Pre: … / Post: …", com um botão ▶ no fim de cada linha.
+  - O ▶ toca o comando **no idioma selecionado**. Ao trocar o idioma, o ▶ passa a tocar no novo idioma.
+- **Popup de instrução**, que abre na primeira vez em que o Configure é aberto e depois por um botão "?". Explica:
+  - que é preciso escolher dois comandos de apneia: o **Pre**, que inicia o exame, e o **Post**, que finaliza;
+  - como selecionar cada um.
+- **Áudio:** não há gravações no projeto. Use a Web Speech API (`speechSynthesis`, `utterance.lang`) com uma
+  tabela de frases por idioma em `comandosVoz.js`. Sem voz instalada para o idioma, mostre "Seu navegador não tem
+  voz para este idioma".
+- **As frases são conteúdo técnico:** mostre ao dono a tabela pt-BR e en-US para aprovar antes do PR. Se o dono
+  quiser gravações próprias depois, o arquivo de dados deve permitir trocar por mp3.
+
+### ⬜ Bloco 11: Comando de voz II, no Scout (item 21)
+**Tamanho sugerido:** pequena (`Simulação`). **Arquivo:** `TopogramaPartial.vue`. Depende do Bloco 10.
+- Na coluna **Voice** da grade de séries, troque o `<select>` S/N por um botão que mostra o Pré/Pós escolhido
+  ou "N" e abre o **mesmo** `VoiceCommandModal`, com a escolha guardada por série.
+- No Protocol Manager, isso já fica pronto no Bloco 10.
+
+### ⬜ Bloco 12: Parâmetros de cada protocolo (item 12), AGUARDANDO os dados do dono
+- **Não comece sem os dados.** Para cada protocolo, o dono envia: Images, Scan Type, Start, End, No. Img, Thick,
+  Interval, Tilt, SFOV, kV, mA, Time(s), e se quiser CTDIvol, DLP e Dose Eff.
+- Hoje todos os protocolos do Gama têm os **mesmos** valores de exemplo (`protocolDatabase` em
+  `ProtocolManagerFull.vue`).
+- **Atenção:** as listas de nomes são diferentes entre telas. A Seleção (`PatientPanel.vue`) tem "1.1 CRANIO
+  ROTINA"… (29 protocolos) e o Protocol Manager tem "CRANIO ROTINA"… (29 outros).
+  - A lista do dono vira a oficial, num arquivo único `src/data/gama/protocolos.js` usado pelas duas telas.
+  - O agrupamento por região do Bloco 4 deve continuar funcionando.
+- Ao clicar no nome, a área "Detalhes do Protocolo" mostra todos os parâmetros salvos.
+
+### ⬜ Bloco 13: Tamanho de fonte padrão no simulador (item 10, parte geral)
+**Tamanho sugerido:** pequena (`Visual`). Fazer **depois** dos outros blocos, porque mexe em muitas telas.
+- Crie uma variável (ex.: `--gama-font: 13px`, o tamanho dos botões da barra inferior) em `.gama-root` no
+  `GamaConsoleView.vue` e no `.pm-wrapper` do Protocol Manager.
+- Aplique nos textos das telas do Gama que hoje usam 10 a 12px. Títulos podem continuar maiores.
+- Antes, liste para o dono as telas que vão mudar.
+- O Sigma ON tem visual próprio: só mexa nele se o dono pedir.
+
+### ⬜ Bloco 14 (opcional, decisão do dono): nomes de marcas reais no Protocol Manager
+- O editor mostra nomes de marcas reais:
+  - impressoras **"AGFA Drystar 5500"** e **"KODAK 6900 Photo Printer"**;
+  - kernels no padrão de um fabricante (B31s, H30s…);
+  - nomes de recurso de um fabricante (SnapShot, Smart Prep, Smart mA, AutoVoice).
+- Pela regra de não citar fabricantes, a sugestão é trocar as impressoras por nomes fictícios e os kernels por
+  nomes genéricos (ex.: Soft/Standard/Bone, como já há no Recon Type).
+- Os nomes de recurso dependem do que o dono quer ensinar. **Só fazer com o aval dele.**
+
+### Achados durante os blocos
+_(anote aqui o que encontrar fora do escopo do bloco)_
+
+---
+
+## 5. Instrução para colar no chat do SimuScan (um bloco por conversa)
+
+> Leia o `CLAUDE.md` e o `ORIENTACOES-SIMUSCAN.md` (raiz do repositório) e faça `git pull` da `main`.
+> Execute **somente o Bloco N** da seção 4, seguindo as regras comuns da seção 4.0. Não mexa em nada de
+> outros blocos. Ao terminar, marque o bloco como ✅, abra o PR, faça squash-merge e me diga a versão entregue.
+
+(Troque **N** pelo número do bloco. Ordem recomendada: 1 → 11, depois 13. O 12 só quando os dados estiverem
+prontos, e o 14 só com a sua decisão.)
