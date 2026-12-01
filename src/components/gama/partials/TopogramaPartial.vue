@@ -171,17 +171,17 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries })
 .side-box { flex: 1 1 0; border-radius: 10px; background: rgba(0,0,0,.25); outline: 1px dashed rgba(255,255,255,.3); outline-offset: -4px; padding: 10px; }
 
 /* Patient data panel — ERRO 8 fix */
-.topo-patient-data { font-size: 11px; line-height: 1.4; color: #ccc; height: 100%; overflow-y: auto; padding: 6px 10px; }
+.topo-patient-data { font-size: 13px; line-height: 1.4; color: #ccc; height: 100%; overflow-y: auto; padding: 6px 10px; }
 .topo-patient-data::-webkit-scrollbar { width: 4px; }
 .topo-patient-data::-webkit-scrollbar-track { background: transparent; }
 .topo-patient-data::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 2px; }
 .data-item { display: flex; justify-content: space-between; gap: 4px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; }
-.data-item span:first-child { color: #aaa; font-size: 10px; flex-shrink: 0; min-width: 60px; }
-.data-item span:last-child { color: #f39c12; font-size: 11px; font-weight: bold; text-align: right; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.data-item span:first-child { color: #aaa; font-size: 13px; flex-shrink: 0; min-width: 90px; }
+.data-item span:last-child { color: #f39c12; font-size: 13px; font-weight: bold; text-align: right; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* Mesa interactive — ERRO 7 */
 .mesa-box { display: flex; flex-direction: column; gap: 6px; }
-.mesa-label { text-align: center; font-size: 11px; color: #f39c12; font-weight: bold; letter-spacing: 0.5px; flex-shrink: 0; }
+.mesa-label { text-align: center; font-size: 13px; color: #f39c12; font-weight: bold; letter-spacing: 0.5px; flex-shrink: 0; }
 .mesa-interactive { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
 .mesa-img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; user-select: none; }
 .mesa-zone { position: absolute; z-index: 2; cursor: pointer; border-radius: 4px; transition: background .15s; }
@@ -201,7 +201,8 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries })
 .series-row label { color: #fff; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 .series-row input { width: 160px; max-width: 200px; height: 28px; border-radius: 6px; border: 1px solid #ddd; background: #fff; color: #000; padding: 4px 8px; font-size: 12px; outline: none; box-sizing: border-box; }
 
-.series-grid-wrap { flex-shrink: 0; overflow: auto; }
+/* Espaço reservado para 4 séries (máximo): mesa e dados do paciente não mudam de tamanho. */
+.series-grid-wrap { flex-shrink: 0; overflow: auto; min-height: calc(5 * 60px + 4px); }
 .series-grid { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
 .series-grid td { width: 68px; height: 56px; padding: 4px 6px; text-align: center; vertical-align: middle; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #fff; font-size: 11px; }
 .series-grid td.scout { white-space: nowrap; padding: 4px 6px; font-weight: bold; }

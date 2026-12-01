@@ -133,12 +133,16 @@ import { reactive, ref, computed, onMounted } from 'vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import { useAuthStore } from '@/stores/auth'
 
-const props = defineProps({ prefill: { type: Object, default: null } })
+const props = defineProps({
+  prefill: { type: Object, default: null },
+  estado: { type: Object, default: null },
+  iniciarEm: { type: String, default: 'patient' }
+})
 const emit = defineEmits(['cancel', 'ok'])
 
 const BASE_URL = import.meta.env.BASE_URL
 
-const currentSubView = ref('patient')
+const currentSubView = ref(props.iniciarEm)
 
 const allProtocols = {
   cranio:  ['1.1 CRANIO ROTINA','1.2 SEIOS DA FACE / FACE','1.3 ORBITAS','1.4 MASTOIDES','1.5 ATM','1.6 HIPOFISE'],
@@ -203,7 +207,12 @@ function openProtocolSelection() {
 }
 
 onMounted(() => {
-  if (props.prefill) {
+  if (props.estado) {
+    Object.assign(form, props.estado.form)
+    selectedProtocol.value = props.estado.selectedProtocol
+    activeTab.value = props.estado.activeTab
+    selectedArea.value = props.estado.selectedArea
+  } else if (props.prefill) {
     const p = props.prefill
     form.accession = p.accession || ''
     form.patientId = p.id || ''
@@ -294,7 +303,13 @@ function handleOk() {
     age: form.age,
     sex: form.sex,
     physician: form.physician,
-    protocol: selectedProtocol.value
+    protocol: selectedProtocol.value,
+    estado: {
+      form: { ...form },
+      selectedProtocol: selectedProtocol.value,
+      activeTab: activeTab.value,
+      selectedArea: selectedArea.value
+    }
   })
 }
 </script>
