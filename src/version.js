@@ -22,11 +22,20 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.15.2'
+export const APP_VERSION = 'v0.16.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.16.0', data: '2026-12-01', titulo: "Gama: comando de voz Pré e Pós",
+    itens: [
+      { tipo: 'Novo', texto: "Gama, editor de protocolos (Configure): escolha o comando de voz Pre, que inicia o exame, e o Post, que o finaliza. A escolha aparece numa caixa com botão ▶ para ouvir o comando." },
+      { tipo: 'Simulação', texto: "O ▶ fala o comando no idioma selecionado. São 12 idiomas: alemão, chinês, espanhol, espanhol mexicano, francês, inglês, italiano, japonês, coreano, português de Portugal, português BR e russo." },
+      { tipo: 'Simulação', texto: "Os comandos de voz agora são Inspiration, Expiration, Breathe, Free apnea e Hold breath." },
+      { tipo: 'Conteúdo', texto: "Janela de instruções explica como escolher os comandos Pre e Post. Ela abre na primeira vez e depois pelo botão \"?\"." }
+    ]
+  },
   {
     versao: 'v0.15.2', data: '2026-12-01', titulo: "Gama: editor de protocolos",
     itens: [

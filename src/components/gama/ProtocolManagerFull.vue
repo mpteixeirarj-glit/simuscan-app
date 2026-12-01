@@ -361,42 +361,7 @@
     </div>
 
     <!-- Voice & Lights Modal -->
-    <div class="modal" v-show="showVoiceLightsModal" @click.self="showVoiceLightsModal = false">
-      <div class="modal-content" style="width:600px">
-        <h3>AutoVoice & BreathingLights Selection</h3>
-        <div class="modal-row">
-          <div class="modal-column">
-            <label>Language:</label>
-            <select v-model="voiceCfg.language" style="margin-left:10px;background:#1c4e8c;color:white;border:1px solid #3c6eac;padding:5px">
-              <option value="en">English</option>
-              <option value="pt-br">Português Brasil</option>
-              <option value="es">Español</option>
-              <option value="fr">Français</option>
-            </select>
-          </div>
-          <div class="modal-column">
-            <label>Preset Delay Time:</label>
-            <div class="increment-controls">
-              <button class="increment-btn" @click="voiceCfg.delayTime = Math.max(0, voiceCfg.delayTime - 1)">-</button>
-              <input type="number" v-model="voiceCfg.delayTime" class="modal-input">
-              <button class="increment-btn" @click="voiceCfg.delayTime = Math.min(20, voiceCfg.delayTime + 1)">+</button>
-            </div>
-          </div>
-        </div>
-        <div class="modal-grid" style="grid-template-columns:repeat(2,1fr);margin:20px 0">
-          <span v-for="opt in voiceOptions" :key="opt.key"
-            class="toggle-button" :class="{ active: opt.active }"
-            @click="opt.active = !opt.active">{{ opt.label }}</span>
-        </div>
-        <div class="modal-row" style="margin:20px 0">
-          <span class="toggle-button" :class="{ active: voiceCfg.autoVoice }" @click="voiceCfg.autoVoice = !voiceCfg.autoVoice">AutoVoice</span>
-          <span class="toggle-button" :class="{ active: voiceCfg.breathingLight }" @click="voiceCfg.breathingLight = !voiceCfg.breathingLight">Breathing Light</span>
-          <span class="toggle-button" :class="{ active: voiceCfg.timer }" @click="voiceCfg.timer = !voiceCfg.timer">Timer</span>
-        </div>
-        <button @click="showVoiceLightsModal = false">OK</button>
-        <button @click="showVoiceLightsModal = false">Cancel</button>
-      </div>
-    </div>
+    <VoiceCommandModal v-if="showVoiceLightsModal" v-model="voiceCfg" @close="showVoiceLightsModal = false" />
 
     <!-- Image Thickness Modal -->
     <div class="modal" v-show="showThicknessModal" @click.self="showThicknessModal = false">
@@ -484,6 +449,8 @@ import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
+import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
+import { configVozPadrao } from '@/data/gama/comandosVoz.js'
 
 const router = useRouter()
 const BASE_URL = import.meta.env.BASE_URL
@@ -536,16 +503,7 @@ const functionButtons = reactive([
 // ── Modal configs ──────────────────────────────────────────────────────────
 const scanTypeCfg = reactive({ scanType: 'Axial', cardiacMode: '', rotationTime: '0.6', rotationLength: 'Full', shuttleMode: 'Off' })
 const maCfg = reactive({ autoMa: true, manualMa: false, refNoiseIndex: 21.45, doseSteps: 6, noiseIndex: 15.01, maMin: 10, maMax: 500, doseReductionAuto: 30, smartMa: true, manualRef: 450, manualAct: 450, doseReductionManual: 0 })
-const voiceCfg = reactive({ language: 'pt-br', delayTime: 5, autoVoice: true, breathingLight: true, timer: true })
-const voiceOptions = reactive([
-  { key: 'suspension', label: 'Suspension', active: false },
-  { key: 'inspiration', label: 'Inspiration', active: false },
-  { key: 'expiration', label: 'Expiration', active: false },
-  { key: 'inspiracao', label: 'INSPIRAÇÃO', active: true },
-  { key: 'expiracao', label: 'EXPIRAÇÃO', active: false },
-  { key: 'pararRespirar', label: 'PARAR DE RESPIRAR', active: false },
-  { key: 'apneiaLivre', label: 'APNEIA LIVRE', active: false },
-])
+const voiceCfg = ref(configVozPadrao())
 const thicknessCfg = reactive({ detectorCoverage: '40.0', helicalThickness: '1.25', pitchSpeed: '0.984:1 39.37', rotationTime: '0.6' })
 const smartPrepCfg = reactive({ on: true, dynamicTransition: false, showLocalizer: false, autoVoice: false, autoMinDelay: false, monitorLocation: 'I400.00', ma: 40, monitoringDelay: 10.0, monitoringISD: 2.5, enhancementThreshold: 50, diagnosticDelay: 8.2 })
 
