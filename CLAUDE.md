@@ -2,6 +2,9 @@
 
 Simulador educacional de Tomografia Computadorizada (Vue 3 + Vite, GitHub Pages em `/simuscan-app/`).
 
+Pendências e melhorias combinadas com o dono: `ORIENTACOES-SIMUSCAN.md` (seção 3, em ordem de prioridade).
+Ao concluir um item, marque-o como feito lá.
+
 ## Regra permanente: toda mudança vai para "Novidades e versões"
 
 Vale para TODA alteração entregue, por menor que seja (simulação, conteúdo, correção, texto, visual):
