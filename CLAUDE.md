@@ -35,6 +35,7 @@ Não entregar commit que mude o app sem a entrada correspondente.
 - Firebase vem de `VITE_FIREBASE_*` (secrets do GitHub). Nunca commitar `.env` nem chaves.
 - Imagens e sons: `public/` (servidos pelo Vite) **e** `imagens/`/`sons/` da raiz, onde o dono faz upload pelo GitHub.
   O deploy copia as da raiz por cima de `public/` — nunca apague essas duas pastas; no mesmo nome, vale a da raiz.
+  No `npm run dev`, o `vite.config.js` serve `imagens/` e `sons/` da raiz primeiro, igual ao site publicado.
 - O deploy também falha se o app mudou (src, public, imagens, sons, index.html) sem subir `APP_VERSION`.
 - Nada de nome de fabricante real (GE, Siemens, Canon…) em telas, textos ou nomes de arquivo: use Gama/Sigma/Kappa.
 - `localStorage`: chave `landingVersion` (tema da landing). Nunca usar `localStorage.clear()`: o site divide a
