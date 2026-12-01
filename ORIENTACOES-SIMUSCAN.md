@@ -246,7 +246,7 @@ troque o ⬜ por ✅ e anote a versão.
     que empurra o texto para a direita.
   - A descrição deve começar logo depois de "Descrição:", alinhada à esquerda.
 
-### ⬜ Bloco 9: Protocol Manager (editor), barra inferior, mesa, ícones e toggles (itens 14 a 17)
+### ✅ Bloco 9 (v0.15.2): Protocol Manager (editor), barra inferior, mesa, ícones e toggles (itens 14 a 17)
 **Tamanho sugerido:** pequena (`Visual` + `Correção`). **Arquivo:** `ProtocolManagerFull.vue`.
 - **(14)** A barra Cancel / Prior Series / Next Series / … (`.bottom-actions-area`) fica no **rodapé** da
   tela, como nas outras telas (`margin-top: auto`, ou a área do meio ocupando o espaço restante).

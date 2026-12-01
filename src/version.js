@@ -22,11 +22,20 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.15.1'
+export const APP_VERSION = 'v0.15.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.15.2', data: '2026-12-01', titulo: "Gama: editor de protocolos",
+    itens: [
+      { tipo: 'Visual', texto: "Gama, editor de protocolos: a barra Cancel / Prior Series / Next Series / Accept fica no rodapé da tela, como nas outras telas." },
+      { tipo: 'Visual', texto: "Editor de protocolos: a imagem da mesa com o paciente ficou bem maior." },
+      { tipo: 'Visual', texto: "Editor de protocolos: as abas de preparação, reconstrução e filmagem usam os ícones próprios do simulador (relógio, reconstrução e câmera)." },
+      { tipo: 'Correção', texto: "Editor de protocolos: Priority Recon e Auto Scan agora ligam e desligam com um clique e ficam destacados quando ligados, como o Auto Store." }
+    ]
+  },
   {
     versao: 'v0.15.1', data: '2026-12-01', titulo: "Gama: Protocol Manager com Editar",
     itens: [

@@ -189,9 +189,15 @@
       <!-- Icon tabs -->
       <div class="icon-tabs-container">
         <div class="icon-tabs-buttons">
-          <button :class="{ active: activeIconTab === 'prep' }" @click="activeIconTab = 'prep'" title="Preparação">⏱️</button>
-          <button :class="{ active: activeIconTab === 'recon' }" @click="activeIconTab = 'recon'" title="Reconstrução">◎</button>
-          <button :class="{ active: activeIconTab === 'photo' }" @click="activeIconTab = 'photo'" title="Filmagem">📷</button>
+          <button :class="{ active: activeIconTab === 'prep' }" @click="activeIconTab = 'prep'" title="Preparação" aria-label="Preparação">
+            <img :src="BASE_URL + 'imagens/relogio.png'" alt="">
+          </button>
+          <button :class="{ active: activeIconTab === 'recon' }" @click="activeIconTab = 'recon'" title="Reconstrução" aria-label="Reconstrução">
+            <img :src="BASE_URL + 'imagens/abd_recon.png'" alt="">
+          </button>
+          <button :class="{ active: activeIconTab === 'photo' }" @click="activeIconTab = 'photo'" title="Filmagem" aria-label="Filmagem">
+            <img :src="BASE_URL + 'imagens/foto.png'" alt="">
+          </button>
         </div>
         <div class="icon-tabs-content">
           <!-- Prep -->
@@ -255,8 +261,8 @@
           <button @click="deleteLastSeries" :disabled="seriesData.length <= 1">Delete Series</button>
         </div>
         <div class="action-buttons-right">
-          <button class="toggle-btn">Priority Recon</button>
-          <button class="toggle-btn">Auto Scan</button>
+          <button class="toggle-btn" :class="{ active: priorityRecon }" @click="priorityRecon = !priorityRecon">Priority Recon</button>
+          <button class="toggle-btn" :class="{ active: autoScan }" @click="autoScan = !autoScan">Auto Scan</button>
           <button class="accept" @click="acceptEdit">Accept</button>
         </div>
       </div>
@@ -513,6 +519,8 @@ const patientOrientation = ref('Head First')
 const patientPos = ref('Supine')
 const currentPrinter = ref('AGFA Drystar 5500')
 const activeIconTab = ref('prep')
+const priorityRecon = ref(false)
+const autoScan = ref(false)
 
 const functionButtons = reactive([
   { key: 'copyOrient', label: 'Copy Pt. Orient.', active: false },
@@ -767,8 +775,8 @@ function applyThickness() {
 .series-info-editor { font-size: 1.3em; }
 .editor-top-section { display: flex; gap: 15px; align-items: stretch; }
 .positioning-area { flex: 1.5; background: rgba(11,44,93,.5); border-radius: 6px; padding: 10px; display: flex; gap: 15px; border: 1px solid #3c6eac; }
-.patient-illustration { flex-basis: 180px; flex-shrink: 0; }
-.patient-illustration img { width: 100%; height: auto; object-fit: contain; }
+.patient-illustration { flex: 0 0 55%; max-width: 480px; display: flex; align-items: center; justify-content: center; }
+.patient-illustration img { width: 100%; height: auto; max-height: 260px; object-fit: contain; border-radius: 4px; }
 .positioning-controls { flex-grow: 1; display: flex; flex-direction: column; justify-content: space-around; }
 .anat-ref label { display: block; font-size: .9em; margin-bottom: 5px; }
 .anat-ref input { width: 80%; background: #1c4e8c; border: 1px solid #3c6eac; color: white; border-radius: 4px; padding: 5px; font-size: 1em; }
@@ -799,7 +807,8 @@ function applyThickness() {
 .split-button-container button:disabled { background: #555; cursor: not-allowed; }
 .icon-tabs-container { margin-top: 10px; border: 1px solid #3c6eac; border-radius: 6px; }
 .icon-tabs-buttons { display: flex; justify-content: space-around; background: #0b2c5d; border-radius: 6px 6px 0 0; padding: 5px; }
-.icon-tabs-buttons button { background: #1c4e8c; color: white; border: 1px solid #3c6eac; width: 60px; height: 60px; border-radius: 50%; font-size: 2.5em; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.icon-tabs-buttons button { background: #1c4e8c; color: white; border: 1px solid #3c6eac; width: 60px; height: 60px; border-radius: 50%; padding: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.icon-tabs-buttons button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .icon-tabs-buttons button.active { background: #f39c12; color: black; }
 .icon-tabs-content { padding: 15px; background: rgba(11,44,93,.5); }
 .icon-tab-pane { display: none; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
@@ -809,13 +818,14 @@ function applyThickness() {
 .data-pair-value { font-size: 1.1em; color: #f39c12; font-weight: bold; display: block; margin-top: 5px; }
 .icon-tab-pane input, .icon-tab-pane select { background: #1c4e8c; border: 1px solid #3c6eac; color: white; border-radius: 4px; padding: 5px; text-align: center; width: 100%; margin-top: 5px; }
 .icon-tab-pane button { background: #f39c12; border: 1px solid #3c6eac; color: black; border-radius: 4px; padding: 5px; width: 100%; margin-top: 5px; cursor: pointer; }
-.bottom-actions-area { display: flex; gap: 15px; background: #0b2c5d; padding: 10px; border-radius: 6px; justify-content: space-between; border: 1px solid #3c6eac; }
+.bottom-actions-area { margin-top: auto; display: flex; gap: 15px; background: #0b2c5d; padding: 10px; border-radius: 6px; justify-content: space-between; border: 1px solid #3c6eac; }
 .bottom-actions-area div { display: flex; gap: 10px; }
 .bottom-actions-area button { background: #3c6eac; color: white; border: 1px solid #5c8ebc; border-radius: 5px; padding: 10px 15px; font-size: .9em; cursor: pointer; }
 .bottom-actions-area button:hover:not(:disabled) { background: #5c8ebc; }
 .bottom-actions-area button:disabled { background: #555; cursor: not-allowed; color: #999; }
 .bottom-actions-area .toggle-btn { background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.2); }
 .bottom-actions-area .toggle-btn.active { background: #f39c12; color: black; font-weight: bold; }
+.bottom-actions-area .toggle-btn.active:hover:not(:disabled) { background: #e08e0b; }
 .bottom-actions-area .cancel { background: #dc3545; }
 .bottom-actions-area .accept { background: #f39c12; color: black; font-weight: bold; }
 
