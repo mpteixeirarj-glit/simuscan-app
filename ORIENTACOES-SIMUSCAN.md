@@ -321,6 +321,13 @@ troque o ⬜ por ✅ e anote a versão.
 ### Achados durante os blocos
 _(anote aqui o que encontrar fora do escopo do bloco)_
 
+- **Para o dono revisar (conteúdo técnico):**
+  - as frases dos comandos de voz em `src/data/gama/comandosVoz.js` (Bloco 10). *Breathe* foi interpretado como "Pode respirar" e *Free apnea* como "Respire normalmente";
+  - as descrições de SYSTEM DIAGNOSTICS e QA PHANTOM SCAN em `src/data/gama/protocolosServico.js` (Bloco 5).
+- **Ícones pesados:** `imagens/relogio.png`, `abd_recon.png` e `foto.png` têm cerca de 2 MB cada (2048 px) e são usados como ícones de 60 px. Versões menores deixariam o editor mais rápido.
+- **Worklist do Gama:** os pacientes gerados misturam nome e sexo ("Ricardo… Sexo: F") e título e nome do médico ("Dra. Fernando"). Vale gerar sexo e título coerentes com o nome.
+- **Esqueleto:** em `public/imagens/` havia uma versão antiga, em formato retrato, de `esqueleto-simples.png` e `marcacaoesesqueleto.png`. Ela foi igualada à da raiz no Bloco 4.
+
 ---
 
 ## 5. Instrução para colar no chat do SimuScan (um bloco por conversa)
