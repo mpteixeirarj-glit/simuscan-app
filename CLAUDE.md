@@ -33,6 +33,9 @@ Não entregar commit que mude o app sem a entrada correspondente.
 - Conteúdo técnico (valores de kV, mAs, pitch, protocolos, fluxos do console) deve ser plausível; na dúvida,
   pergunte ao dono antes de inventar números. O aviso de uso educacional da página de Novidades não pode sair.
 - Firebase vem de `VITE_FIREBASE_*` (secrets do GitHub). Nunca commitar `.env` nem chaves.
-- Imagens e sons ficam em `public/` (servidos pelo Vite); o workflow ainda copia `imagens/` e `sons/` da raiz.
+- Imagens e sons: `public/` (servidos pelo Vite) **e** `imagens/`/`sons/` da raiz, onde o dono faz upload pelo GitHub.
+  O deploy copia as da raiz por cima de `public/` — nunca apague essas duas pastas; no mesmo nome, vale a da raiz.
+- O deploy também falha se o app mudou (src, public, imagens, sons, index.html) sem subir `APP_VERSION`.
+- Nada de nome de fabricante real (GE, Siemens, Canon…) em telas, textos ou nomes de arquivo: use Gama/Sigma/Kappa.
 - `localStorage`: chave `landingVersion` (tema da landing). Nunca usar `localStorage.clear()`: o site divide a
   origem `mpteixeirarj-glit.github.io` com os apps Vigia.

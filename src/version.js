@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.11.2'
+export const APP_VERSION = 'v0.11.3'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.11.3', data: '2026-12-01', titulo: 'Projeto mais leve',
+    itens: [
+      { tipo: 'Correção', texto: 'Arquivos antigos e imagens repetidas que o site não usava foram removidos (cerca de 60 MB a menos no projeto).' },
+      { tipo: 'Correção', texto: 'A versão antiga do console Sigma, que não tinha mais link em nenhuma tela, foi retirada; o endereço dela leva à escolha de sistemas.' }
+    ]
+  },
   {
     versao: 'v0.11.2', data: '2026-12-01', titulo: 'Gama: ficha do paciente',
     itens: [
