@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.11.1'
+export const APP_VERSION = 'v0.11.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.11.2', data: '2026-12-01', titulo: 'Gama: ficha do paciente',
+    itens: [
+      { tipo: 'Correção', texto: 'Gama: a ficha "Patient Information" às vezes aparecia esticada, com os campos um embaixo do outro e espaços enormes. Acontecia depois de abrir Novidades, Termos, Privacidade, Contato ou Documentação; agora a ficha mantém o layout.' }
+    ]
+  },
   {
     versao: 'v0.11.1', data: '2026-12-01', titulo: 'Site no ar mesmo sem login',
     itens: [

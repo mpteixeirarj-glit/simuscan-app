@@ -1,6 +1,4 @@
-/* Shared styles for public pages: Documentacao, Contato, Termos, Privacidade */
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* Shared styles for public pages. Global CSS: keep generic class names under .page-wrap so they don't leak into the consoles. */
 
 .page-wrap {
   min-height: 100vh;
@@ -115,11 +113,11 @@
   padding: 2rem;
 }
 .contact-form-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; }
-.form-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.2rem; }
-.form-group label { font-size: .8rem; font-weight: 600; color: rgba(255,255,255,0.6); }
-.form-group input,
-.form-group select,
-.form-group textarea {
+.page-wrap .form-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.2rem; }
+.page-wrap .form-group label { font-size: .8rem; font-weight: 600; color: rgba(255,255,255,0.6); }
+.page-wrap .form-group input,
+.page-wrap .form-group select,
+.page-wrap .form-group textarea {
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 8px;
@@ -131,12 +129,12 @@
   outline: none;
   width: 100%;
 }
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus { border-color: #3498db; }
-.form-group textarea { resize: vertical; min-height: 120px; }
-.form-group select option { background: #1a1a1f; }
-.form-submit-btn {
+.page-wrap .form-group input:focus,
+.page-wrap .form-group select:focus,
+.page-wrap .form-group textarea:focus { border-color: #3498db; }
+.page-wrap .form-group textarea { resize: vertical; min-height: 120px; }
+.page-wrap .form-group select option { background: #1a1a1f; }
+.page-wrap .form-submit-btn {
   width: 100%;
   padding: .8rem;
   background: #e91e8c;
@@ -151,9 +149,9 @@
   transition: opacity .2s;
   margin-top: .5rem;
 }
-.form-submit-btn:hover:not(:disabled) { opacity: .85; }
-.form-submit-btn:disabled { opacity: .5; cursor: not-allowed; }
-.form-success {
+.page-wrap .form-submit-btn:hover:not(:disabled) { opacity: .85; }
+.page-wrap .form-submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+.page-wrap .form-success {
   text-align: center;
   padding: 2rem;
   color: #2ecc71;
