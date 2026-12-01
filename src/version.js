@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.16.2'
+export const APP_VERSION = 'v0.16.3'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.16.3', data: '2026-12-01', titulo: "Nomes fictícios",
+    itens: [
+      { tipo: 'Correção', texto: "Gama, editor de protocolos: impressoras, filtros de reconstrução (kernels) e nomes de recursos que lembravam marcas reais foram trocados por nomes fictícios ou genéricos (ex.: SimuPrint, Body Standard, Bolus Tracking, Dose Modulation, Voice Command)." },
+      { tipo: 'Correção', texto: "Sigma ON: o menu de acesso remoto passou a se chamar Remote Assist." }
+    ]
+  },
   {
     versao: 'v0.16.2', data: '2026-12-01', titulo: "Gama: letra padrão",
     itens: [

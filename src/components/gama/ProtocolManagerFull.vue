@@ -125,7 +125,7 @@
           <div class="printer-setup-area">
             <span>Impressora:</span><strong>{{ currentPrinter }}</strong>
           </div>
-          <button class="smart-prep-button" @click="showSmartPrepModal = true">Smart Prep Rx</button>
+          <button class="smart-prep-button" @click="showSmartPrepModal = true">Bolus Tracking</button>
         </div>
 
         <!-- Dose info -->
@@ -220,9 +220,9 @@
             </div>
             <div class="data-pair"><div class="data-pair-label">Kernel</div>
               <select class="data-pair-value">
-                <option selected>B31s</option><option>B30f</option><option>B50f</option>
-                <option>B70f</option><option>B80f</option><option>H30s</option>
-                <option>H50s</option><option>H70s</option>
+                <option>Body Smooth</option><option selected>Body Standard</option><option>Body Sharp</option>
+                <option>Body Very Sharp</option><option>Body Ultra Sharp</option><option>Head Smooth</option>
+                <option>Head Standard</option><option>Head Sharp</option>
               </select>
             </div>
             <div class="data-pair"><div class="data-pair-label">Window</div><input type="text" class="data-pair-value" value="400/50"></div>
@@ -240,8 +240,8 @@
             </div>
             <div class="data-pair"><div class="data-pair-label">Printer</div>
               <select class="data-pair-value" v-model="currentPrinter">
-                <option>AGFA Drystar 5500</option>
-                <option>KODAK 6900 Photo Printer</option>
+                <option>SimuPrint Dry 5500</option>
+                <option>SimuPrint Photo 6900</option>
                 <option>Adicionar Nova Printer</option>
               </select>
             </div>
@@ -283,7 +283,7 @@
         <div class="modal-section">
           <h4>Cardiac Mode</h4>
           <div :style="{ opacity: scanTypeCfg.scanType === 'Cardiac' ? 1 : 0.5, pointerEvents: scanTypeCfg.scanType === 'Cardiac' ? 'auto' : 'none' }">
-            <span v-for="v in ['SnapShot Segment(Helical)','SnapShot Burst(helical)','SnapShot Burst-Plus(Helical)','SnapShot Pulse(Cine)']" :key="v"
+            <span v-for="v in ['Cardiac Segment (Helical)','Cardiac Burst (Helical)','Cardiac Burst-Plus (Helical)','Cardiac Pulse (Cine)']" :key="v"
               class="toggle-button" :class="{ active: scanTypeCfg.cardiacMode === v }"
               @click="scanTypeCfg.cardiacMode = v">{{ v }}</span>
           </div>
@@ -338,7 +338,7 @@
               <div class="input-group"><label>Min</label><input type="number" v-model="maCfg.maMin" class="modal-input"></div>
               <div class="input-group"><label>Max</label><input type="number" v-model="maCfg.maMax" class="modal-input"></div>
               <div class="input-group"><label>% Dose Reduction</label><input type="number" v-model="maCfg.doseReductionAuto" class="modal-input"></div>
-              <span class="toggle-button" :class="{ active: maCfg.smartMa }" @click="maCfg.smartMa = !maCfg.smartMa">Smart mA</span>
+              <span class="toggle-button" :class="{ active: maCfg.smartMa }" @click="maCfg.smartMa = !maCfg.smartMa">Dose Modulation</span>
             </div>
           </div>
         </div>
@@ -396,10 +396,10 @@
       </div>
     </div>
 
-    <!-- Smart Prep Modal -->
+    <!-- Bolus Tracking Modal -->
     <div class="modal" v-show="showSmartPrepModal" @click.self="showSmartPrepModal = false">
       <div class="modal-content" style="width:600px">
-        <h3>Smart Prep</h3>
+        <h3>Bolus Tracking</h3>
         <div class="modal-row">
           <div class="modal-column right">
             <span class="toggle-button" :class="{ active: smartPrepCfg.on }" @click="smartPrepCfg.on = !smartPrepCfg.on">On</span><br>
@@ -407,7 +407,7 @@
           </div>
           <div class="modal-column">
             <span class="toggle-button" :class="{ active: smartPrepCfg.showLocalizer }" @click="smartPrepCfg.showLocalizer = !smartPrepCfg.showLocalizer">Show Localizer</span><br>
-            <span class="toggle-button" :class="{ active: smartPrepCfg.autoVoice }" @click="smartPrepCfg.autoVoice = !smartPrepCfg.autoVoice">AutoVoice Pre-Message</span><br>
+            <span class="toggle-button" :class="{ active: smartPrepCfg.autoVoice }" @click="smartPrepCfg.autoVoice = !smartPrepCfg.autoVoice">Voice Command Pre-Message</span><br>
             <span class="toggle-button" :class="{ active: smartPrepCfg.autoMinDelay }" @click="smartPrepCfg.autoMinDelay = !smartPrepCfg.autoMinDelay">Auto Minimum Delay</span>
           </div>
         </div>
@@ -484,7 +484,7 @@ const editSeriesIdx = ref(-1)
 const anatRef = ref('OM')
 const patientOrientation = ref('Head First')
 const patientPos = ref('Supine')
-const currentPrinter = ref('AGFA Drystar 5500')
+const currentPrinter = ref('SimuPrint Dry 5500')
 const activeIconTab = ref('prep')
 const priorityRecon = ref(false)
 const autoScan = ref(false)

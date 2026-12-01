@@ -3,7 +3,7 @@
     <div class="vc-overlay" @click.self="cancelar">
       <div class="vc-box" role="dialog" aria-labelledby="vc-titulo">
         <div class="vc-titulo-linha">
-          <h3 id="vc-titulo">AutoVoice &amp; BreathingLights Selection</h3>
+          <h3 id="vc-titulo">Voice Command &amp; Breathing Lights Selection</h3>
           <button class="vc-ajuda" title="Como escolher os comandos" aria-label="Ajuda" @click="instrucaoAberta = true">?</button>
         </div>
 
@@ -61,7 +61,7 @@
         </div>
 
         <div class="vc-linha vc-toggles">
-          <button class="vc-toggle" :class="{ ativo: local.autoVoice }" @click="local.autoVoice = !local.autoVoice">AutoVoice</button>
+          <button class="vc-toggle" :class="{ ativo: local.autoVoice }" @click="local.autoVoice = !local.autoVoice">Voice Command</button>
           <button class="vc-toggle" :class="{ ativo: local.breathingLight }" @click="local.breathingLight = !local.breathingLight">Breathing Light</button>
           <button class="vc-toggle" :class="{ ativo: local.timer }" @click="local.timer = !local.timer">Timer</button>
         </div>
@@ -83,7 +83,7 @@
             <ol>
               <li>Clique em <strong>Pre</strong> e depois no comando de início.</li>
               <li>Clique em <strong>Post</strong> e depois no comando de fim.</li>
-              <li>A caixa acima dos botões AutoVoice mostra a escolha. Use <strong>▶</strong> para ouvir.</li>
+              <li>A caixa acima dos botões Voice Command mostra a escolha. Use <strong>▶</strong> para ouvir.</li>
             </ol>
             <p>O áudio sai no idioma escolhido em <strong>Language</strong>. Trocou o idioma? O ▶ passa a falar no novo idioma.</p>
             <button class="vc-ok" @click="fecharInstrucao">Entendi</button>

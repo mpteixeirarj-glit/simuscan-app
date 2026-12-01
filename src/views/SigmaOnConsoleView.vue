@@ -81,14 +81,14 @@
               </div>
             </div>
 
-            <!-- Expert-i -->
+            <!-- Remote Assist -->
             <div class="home-icon-btn" @click.stop="toggleDropdown('expert')"
                  title="Acesso remoto do fabricante — sem função no simulador">
-              <img :src="BASE_URL + 'imagens/remoto.png'" alt="Expert-i"
+              <img :src="BASE_URL + 'imagens/remoto.png'" alt="Remote Assist"
                    class="home-icon-img" @error="$event.target.style.display='none'" />
               <div v-if="openDropdown === 'expert'" class="home-dropdown">
-                <div class="home-dropdown-item disabled">Provide Expert-i Access</div>
-                <div class="home-dropdown-item disabled">Expert-i Connect</div>
+                <div class="home-dropdown-item disabled">Provide Remote Assist Access</div>
+                <div class="home-dropdown-item disabled">Remote Assist Connect</div>
               </div>
             </div>
 

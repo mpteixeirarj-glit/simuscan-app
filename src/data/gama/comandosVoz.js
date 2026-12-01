@@ -1,4 +1,4 @@
-// Comandos de voz (AutoVoice) do Gama: idiomas, comandos e frases faladas.
+// Comandos de voz (Voice Command) do Gama: idiomas, comandos e frases faladas.
 // As frases são conteúdo técnico: revisar com o dono antes de mudar.
 // Para usar gravações próprias no futuro, basta trocar `falarComando` por um <audio> com mp3 por idioma/comando.
 

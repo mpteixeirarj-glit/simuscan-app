@@ -270,7 +270,7 @@ troque o ⬜ por ✅ e anote a versão.
 - **(19)** Opções de comando: **Inspiration, Expiration, Breathe, Free apnea, Hold breath**. Elas substituem as
   7 atuais de `voiceOptions`.
 - **(20) Pré e Pós:**
-  - Na parte de baixo das duas colunas, logo acima de AutoVoice / Breathing Light / Timer, ficam dois seletores,
+  - Na parte de baixo das duas colunas, logo acima de Voice Command / Breathing Light / Timer, ficam dois seletores,
     **Pre** e **Post**.
   - Para escolher: clica em Pre e depois num comando, e o mesmo para Post.
   - Uma caixa logo acima dos botões mostra "Pre: … / Post: …", com um botão ▶ no fim de cada linha.
