@@ -56,9 +56,14 @@
             ref="topoRef"
             :patient="state.currentPatient"
             @cancel="state.panel = 'initial'"
-            @accept="state.panel = 'protocolo_scout'"
+            @accept="aceitarTopograma"
           />
-          <ProtocoloScoutPartial v-else-if="state.panel === 'protocolo_scout'" @back="state.panel = 'initial'" />
+          <ScanScoutPartial
+            v-else-if="state.panel === 'scan_scout'"
+            :patient="state.currentPatient"
+            :plano="state.planoScout"
+            @end-exam="state.panel = 'initial'"
+          />
           <DataScreenPartial v-else-if="state.panel === 'data_screen'" @back="state.panel = 'initial'" />
           <ReconManagerPartial v-else-if="state.panel === 'recon_manager'" @back="state.panel = 'initial'" />
           <RetroReconList v-else-if="state.panel === 'retro_recon'" @back="state.panel = 'initial'" @openViewer="state.panel = 'retro_recon_viewer'" />
@@ -94,7 +99,7 @@
             <button class="toggle-btn" :class="{ active: topoAutoTransfer }" @click="topoAutoTransfer = !topoAutoTransfer" data-tooltip="Ativa/Desativa a transferência automática.">Series Auto Transfer</button>
           </div>
           <div class="group-right">
-            <button class="btn-accept" @click="state.panel = 'protocolo_scout'" data-tooltip="Confirma a configuração das séries.">Accept</button>
+            <button class="btn-accept" @click="aceitarTopograma" data-tooltip="Confirma a configuração das séries e abre a aquisição.">Accept</button>
           </div>
         </div>
       </div>
@@ -128,7 +133,7 @@ import InitialPartial from '@/components/gama/partials/InitialPartial.vue'
 import PatientPanel from '@/components/gama/PatientPanel.vue'
 import WorklistPanel from '@/components/gama/WorklistPanel.vue'
 import TopogramaPartial from '@/components/gama/partials/TopogramaPartial.vue'
-import ProtocoloScoutPartial from '@/components/gama/partials/ProtocoloScoutPartial.vue'
+import ScanScoutPartial from '@/components/gama/partials/ScanScoutPartial.vue'
 import DataScreenPartial from '@/components/gama/partials/DataScreenPartial.vue'
 import ReconManagerPartial from '@/components/gama/partials/ReconManagerPartial.vue'
 import CalibracaoDiariaPartial from '@/components/gama/partials/CalibracaoDiariaPartial.vue'
@@ -145,6 +150,7 @@ const state = reactive({
   currentPatient: null,
   prefill: null,
   patientState: null,
+  planoScout: null,
   retornando: false,
   viewerMode: false
 })
@@ -174,7 +180,7 @@ onUnmounted(() => {
   window.removeEventListener('orientationchange', checkOrientation)
 })
 
-const isTopoBar = computed(() => ['topograma', 'protocolo_scout'].includes(state.panel))
+const isTopoBar = computed(() => state.panel === 'topograma')
 
 function toggleViewMode() {
   if (state.viewerMode) sndOut.value?.play()
@@ -209,6 +215,12 @@ function onStartFromWorklist(patientData) {
 // Topogram series manipulation — delegated to TopogramaPartial via a provide/inject or ref
 // The topogram component handles its own internal series state
 const topoRef = ref(null)
+function aceitarTopograma() {
+  const plano = topoRef.value?.estado()
+  if (!plano) return
+  state.planoScout = plano
+  state.panel = 'scan_scout'
+}
 function topoNewSeries() { topoRef.value?.createNewSeries() }
 function topoRepeatSeries() { topoRef.value?.repeatSeries() }
 function topoDeleteSeries() { topoRef.value?.deleteSeries() }

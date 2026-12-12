@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.17.0'
+export const APP_VERSION = 'v0.18.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.18.0', data: '2026-12-01', titulo: "Gama: aquisição do Scout",
+    itens: [
+      { tipo: 'Novo', texto: "Gama: depois do Accept no Scout abre a tela de aquisição, com dados do paciente, posição na mesa, Real Time Information (Patient Handling, Scanning e Delay Timer) e Scan Progress com a tabela das séries." },
+      { tipo: 'Simulação', texto: "Ao pressionar Start Scan (símbolo de radiação): contagem do Prep Delay, comando de voz Pre, exposição com som e símbolo piscando, barra de progresso de cada série, comando Post e mesa indo para a próxima série. O mesmo botão pausa e retoma." },
+      { tipo: 'Simulação', texto: "Depois do scout: Repeat Series, One More e Repeat Last Group refazem as aquisições; More Info mostra comprimento, tempo e Prep Delay de cada série; End Exam encerra o exame." }
+    ]
+  },
   {
     versao: 'v0.17.0', data: '2026-12-01', titulo: "Gama no celular",
     itens: [

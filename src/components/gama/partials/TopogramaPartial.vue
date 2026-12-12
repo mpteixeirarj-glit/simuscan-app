@@ -186,7 +186,18 @@ const tituloVoz = (row) => temVoz(row)
   ? `Pre: ${nomeComando(row.voz.pre) || '—'} · Post: ${nomeComando(row.voz.pos) || '—'} (clique para alterar)`
   : 'Sem comando de voz (clique para configurar)'
 
-defineExpose({ createNewSeries, repeatSeries, deleteSeries })
+function estado() {
+  return {
+    seriesDesc: seriesDesc.value,
+    toggles: { ...toggles },
+    orientacao: patientDirLabel.value,
+    posicao: patientPosLabel.value,
+    imagem: patientImgSrc.value,
+    series: seriesData.value.map(r => ({ ...r, voz: r.voz ? { ...r.voz } : null }))
+  }
+}
+
+defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado })
 </script>
 
 <style scoped>
