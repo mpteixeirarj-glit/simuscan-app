@@ -925,7 +925,7 @@ const jobViewMessages = ref([])
 
 /* ── root ── */
 .sigma-on-root {
-  width: 100vw; height: 100vh; overflow: hidden;
+  width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
   background: #1a1a1a; color: #e8e8ea;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 13px;

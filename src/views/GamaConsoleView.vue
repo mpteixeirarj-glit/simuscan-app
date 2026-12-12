@@ -226,10 +226,10 @@ function topoDeleteSeries() { topoRef.value?.deleteSeries() }
 }
 
 /* Estilos globais do simulador Gama */
-.gama-root { --gama-font: 13px; margin: 0; padding: 0; overflow: hidden; height: 100vh; }
-body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-color: #f0f0f0; height: 100vh; overflow: hidden; }
+.gama-root { --gama-font: 13px; margin: 0; padding: 0; overflow: hidden; height: 100vh; height: 100dvh; }
+body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-color: #f0f0f0; height: 100vh; height: 100dvh; overflow: hidden; }
 
-.gama-root #master-container { width: 200%; height: 100vh; display: flex; transform: none; transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
+.gama-root #master-container { width: 200%; height: 100%; display: flex; transform: none; transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
 .gama-root #master-container.viewer-active { transform: translateX(-50%); }
 .gama-root .main { width: 50%; height: 100%; flex-shrink: 0; display: flex; flex-direction: column; background: #003366; }
 .gama-root .header { background: #cc0000; color: white; text-align: center; padding: 0.5rem; font-weight: bold; font-size: 16px; display: flex; justify-content: center; align-items: center; gap: 5px; }
@@ -261,4 +261,25 @@ body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-col
 .gama-root .toggle-btn.active { background-color: #f39c12 !important; color: #000 !important; border-color: #f39c12 !important; }
 
 .gama-root .console-version { position: absolute; left: 12px; bottom: 4px; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
+
+/* Telas de toque: a dica de "passar o mouse" grudava depois do toque. */
+@media (hover: none) {
+  .gama-root .bottom-bar button::after { display: none; }
+}
+
+/* Celular deitado: cabeçalho e barra compactos, área de trabalho rolável com altura mínima utilizável. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gama-root .header { padding: 3px 90px 3px 8px; font-size: 12px !important; gap: 4px; }
+  .gama-root .header .icon { width: 10px; height: 10px; }
+  .gama-root .hdr-view-toggle { right: 6px; padding: 2px 8px; font-size: 11px; }
+  .gama-root .console-version { display: none; }
+  .gama-root .screen { flex: 1 1 0; margin: 4px 6px; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .gama-root #screen-acquisition .screen > * { min-height: 440px; flex-shrink: 0; }
+  .gama-root .bottom-bar { flex-shrink: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start; gap: 6px; padding: 4px 6px; }
+  .gama-root .series-grid input, .gama-root .series-grid select { font-size: 13px !important; }
+  .gama-root .bottom-bar button { flex: 1 0 auto; width: auto; height: 34px; padding: 4px 10px !important; font-size: 12px !important; }
+  .gama-root #bottom-bar-topogram { margin: 0 6px 4px; }
+  .gama-root #bottom-bar-topogram button { min-width: 0; height: 34px; padding: 4px 8px !important; }
+  .gama-root .group-left, .gama-root .group-center, .gama-root .group-right { gap: 6px; flex-shrink: 0; }
+}
 </style>
