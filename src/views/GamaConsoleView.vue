@@ -55,6 +55,7 @@
             v-else-if="state.panel === 'topograma'"
             ref="topoRef"
             :patient="state.currentPatient"
+            :inicial="state.retomarTopo ? state.planoScout : null"
             @cancel="state.panel = 'initial'"
             @accept="aceitarTopograma"
           />
@@ -63,6 +64,13 @@
             :patient="state.currentPatient"
             :plano="state.planoScout"
             @end-exam="state.panel = 'initial'"
+            @voltar="voltarAoScout"
+            @proxima="abrirProtocoloExame"
+          />
+          <ProtocolManagerFull
+            v-else-if="state.panel === 'protocolo_exame'"
+            :exame="{ protocolo: state.currentPatient?.protocol, dir: state.planoScout?.dir, posIdx: state.planoScout?.posIdx }"
+            @voltar="state.panel = 'scan_scout'"
           />
           <DataScreenPartial v-else-if="state.panel === 'data_screen'" @back="state.panel = 'initial'" />
           <ReconManagerPartial v-else-if="state.panel === 'recon_manager'" @back="state.panel = 'initial'" />
@@ -73,7 +81,7 @@
         </div>
 
         <!-- BARRA PRINCIPAL -->
-        <div class="bottom-bar" v-if="!isTopoBar">
+        <div class="bottom-bar" v-if="barraPrincipal">
           <button @click="novoExame" data-tooltip="Inicia cadastro do paciente.">Examination</button>
           <button @click="state.panel = 'worklist'" data-tooltip="Visualiza a lista de agendamentos.">Patient Schedule</button>
           <button @click="router.push({ name: 'protocolos' })" data-tooltip="Gerencia protocolos de aquisição.">Protocol Manager</button>
@@ -85,7 +93,7 @@
         </div>
 
         <!-- BARRA TOPOGRAMA -->
-        <div class="bottom-bar" id="bottom-bar-topogram" v-else role="toolbar">
+        <div class="bottom-bar" id="bottom-bar-topogram" v-else-if="state.panel === 'topograma'" role="toolbar">
           <div class="group-left">
             <button class="btn-cancel" @click="state.panel = 'initial'" data-tooltip="Cancelar e voltar à tela inicial.">Cancel</button>
           </div>
@@ -134,6 +142,7 @@ import PatientPanel from '@/components/gama/PatientPanel.vue'
 import WorklistPanel from '@/components/gama/WorklistPanel.vue'
 import TopogramaPartial from '@/components/gama/partials/TopogramaPartial.vue'
 import ScanScoutPartial from '@/components/gama/partials/ScanScoutPartial.vue'
+import ProtocolManagerFull from '@/components/gama/ProtocolManagerFull.vue'
 import DataScreenPartial from '@/components/gama/partials/DataScreenPartial.vue'
 import ReconManagerPartial from '@/components/gama/partials/ReconManagerPartial.vue'
 import CalibracaoDiariaPartial from '@/components/gama/partials/CalibracaoDiariaPartial.vue'
@@ -151,6 +160,7 @@ const state = reactive({
   prefill: null,
   patientState: null,
   planoScout: null,
+  retomarTopo: false,
   retornando: false,
   viewerMode: false
 })
@@ -180,7 +190,7 @@ onUnmounted(() => {
   window.removeEventListener('orientationchange', checkOrientation)
 })
 
-const isTopoBar = computed(() => state.panel === 'topograma')
+const barraPrincipal = computed(() => !['topograma', 'protocolo_exame'].includes(state.panel))
 
 function toggleViewMode() {
   if (state.viewerMode) sndOut.value?.play()
@@ -198,6 +208,8 @@ function onPatientOk({ estado, ...patientData }) {
   state.currentPatient = patientData
   state.patientState = estado
   state.retornando = false
+  state.planoScout = null
+  state.retomarTopo = false
   state.panel = 'topograma'
 }
 
@@ -218,8 +230,17 @@ const topoRef = ref(null)
 function aceitarTopograma() {
   const plano = topoRef.value?.estado()
   if (!plano) return
-  state.planoScout = plano
+  state.planoScout = { ...plano, inicioExame: state.planoScout?.inicioExame }
   state.panel = 'scan_scout'
+}
+function voltarAoScout(plano) {
+  state.planoScout = plano
+  state.retomarTopo = true
+  state.panel = 'topograma'
+}
+function abrirProtocoloExame(plano) {
+  state.planoScout = plano
+  state.panel = 'protocolo_exame'
 }
 function topoNewSeries() { topoRef.value?.createNewSeries() }
 function topoRepeatSeries() { topoRef.value?.repeatSeries() }

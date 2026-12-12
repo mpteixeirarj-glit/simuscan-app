@@ -1,5 +1,5 @@
 <template>
-  <div class="pm-wrapper">
+  <div class="pm-wrapper" :class="{ 'modo-exame': !!exame }">
 
     <!-- ═══════════════════════════════════════════════════════════ LIST VIEW -->
     <div v-show="!showEditor" class="pm-list-view">
@@ -427,8 +427,8 @@
     <!-- Success Modal -->
     <div class="modal" v-show="showSuccessModal">
       <div class="modal-content">
-        <h3>✓ Protocolo salvo com sucesso!</h3>
-        <p>As alterações foram aplicadas ao protocolo.</p>
+        <h3>{{ exame ? '✓ Séries do exame confirmadas' : '✓ Protocolo salvo com sucesso!' }}</h3>
+        <p>{{ exame ? 'A aquisição das séries do exame é a próxima etapa do simulador (em breve).' : 'As alterações foram aplicadas ao protocolo.' }}</p>
         <button @click="showSuccessModal = false">OK</button>
       </div>
     </div>
@@ -445,12 +445,17 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
+import { POSICOES } from '@/data/gama/posicionamento.js'
+
+// Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
+const props = defineProps({ exame: { type: Object, default: null } })
+const emit = defineEmits(['voltar'])
 
 const router = useRouter()
 const BASE_URL = import.meta.env.BASE_URL
@@ -464,7 +469,7 @@ function showConfirm(message, onConfirm) {
 }
 
 // ── Views ──────────────────────────────────────────────────────────────────
-const showEditor = ref(false)
+const showEditor = ref(!!props.exame)
 const currentTab = ref('gama')
 const selectedIndex = ref(-1)
 const editorProtocol = ref(null)
@@ -623,6 +628,10 @@ function openEditor(protocol) {
 }
 
 function cancelEdit() {
+  if (props.exame) {
+    showConfirm('Voltar para a aquisição do scout?', () => emit('voltar'))
+    return
+  }
   showConfirm('Descartar alterações?', () => { showEditor.value = false })
 }
 
@@ -637,8 +646,28 @@ function acceptEdit() {
     protocolDatabase[tab].push(updated)
   }
   showSuccessModal.value = true
+  if (props.exame) return
   setTimeout(() => { showSuccessModal.value = false; showEditor.value = false }, 1500)
 }
+
+// Nomes da Seleção ("1.1 CRANIO ROTINA") e do Protocol Manager ("CRANIO ROTINA") ainda diferem (Bloco 12).
+const normalizarNome = (nome) => String(nome || '').replace(/^\s*\d+(\.\d+)*\s*/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
+
+onMounted(() => {
+  if (!props.exame) return
+  currentTab.value = 'gama'
+  const alvo = normalizarNome(props.exame.protocolo)
+  const idx = protocolDatabase.gama.findIndex(p => normalizarNome(p.name) === alvo)
+  selectedIndex.value = idx
+  openEditor(idx >= 0 ? protocolDatabase.gama[idx] : {
+    name: alvo || 'PROTOCOLO DO EXAME',
+    images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00',
+    noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body',
+    kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31'
+  })
+  if (props.exame.dir) patientOrientation.value = props.exame.dir === 'FF' ? 'Feet First' : 'Head First'
+  if (props.exame.posIdx != null) patientPos.value = POSICOES[props.exame.posIdx]
+})
 
 function createNewSeries() {
   if (seriesData.value.length >= 4) return
@@ -727,6 +756,9 @@ function applyThickness() {
 .mgmt-buttons .cancel:hover { background: #c82333; }
 
 /* EDITOR VIEW */
+.pm-wrapper.modo-exame { min-height: 0; height: 100%; overflow-y: auto; }
+.modo-exame .protocol-editor-container { min-height: 100%; overflow: visible; }
+.modo-exame .bottom-actions-area { position: sticky; bottom: 0; z-index: 5; box-shadow: 0 -6px 12px rgba(0,0,0,.35); }
 .protocol-editor-container { background: #003366; padding: 15px; display: flex; flex-direction: column; gap: 15px; width: 100%; min-height: 100vh; box-sizing: border-box; overflow-y: auto; color: white; }
 .editor-header { display: flex; justify-content: space-between; align-items: center; background: #0b2c5d; padding: 8px 20px; border-radius: 6px; border: 1px solid #3c6eac; }
 .protocol-title-editor { font-size: 1.5em; font-weight: bold; color: #f39c12; }

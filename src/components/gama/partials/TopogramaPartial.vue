@@ -73,13 +73,13 @@
             <td><input type="text" v-model="row.endLoc"></td>
             <td>
               <select v-model="row.kv">
-                <option>80</option><option>110</option><option>120</option>
+                <option v-for="k in KV_SCOUT" :key="k">{{ k }}</option>
               </select>
             </td>
             <td><input type="text" v-model="row.ma"></td>
             <td>
               <select v-model="row.scoutPlane">
-                <option>0</option><option>90</option><option>180</option>
+                <option v-for="pl in PLANOS_SCOUT" :key="pl">{{ pl }}</option>
               </select>
             </td>
             <td>
@@ -110,38 +110,24 @@
 import { reactive, ref, computed } from 'vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
+import { POSICOES, rotuloDirecao, imagemPosicao, KV_SCOUT, PLANOS_SCOUT } from '@/data/gama/posicionamento.js'
 
-defineProps({ patient: { type: Object, default: null } })
+const props = defineProps({
+  patient: { type: Object, default: null },
+  inicial: { type: Object, default: null }
+})
 defineEmits(['cancel', 'accept'])
 
-const BASE_URL = import.meta.env.BASE_URL
+const seriesDesc = ref(props.inicial?.seriesDesc ?? 'SCOUT')
+const toggles = reactive({ om: false, autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...(props.inicial?.toggles || {}) })
 
-const seriesDesc = ref('SCOUT')
-const toggles = reactive({ om: false, autoStore: false, autoPacs: false, doseReport: false, doseSr: false })
-
-const POSITIONS = ['Supine', 'Left Lateral', 'Prone', 'Right Lateral']
-const patientDir = ref('HF')
-const patientPosIdx = ref(0)
+const patientDir = ref(props.inicial?.dir ?? 'HF')
+const patientPosIdx = ref(props.inicial?.posIdx ?? 0)
 const imgError = ref(false)
 
-const patientDirLabel = computed(() => patientDir.value === 'HF' ? 'Head First' : 'Feet First')
-const patientPosLabel = computed(() => POSITIONS[patientPosIdx.value])
-
-const IMG_MAP = {
-  'HF-Supine':        'HFsupine.png',
-  'HF-Left Lateral':  'HFLeft.png',
-  'HF-Prone':         'HFprone.png',
-  'HF-Right Lateral': 'HFRight.png',
-  'FF-Supine':        'FFsupine.png',
-  'FF-Left Lateral':  'FFLeft.png',
-  'FF-Prone':         'FFprone.png',
-  'FF-Right Lateral': 'FFRight.png',
-}
-
-const patientImgSrc = computed(() => {
-  const key = `${patientDir.value}-${POSITIONS[patientPosIdx.value]}`
-  return BASE_URL + 'imagens/' + (IMG_MAP[key] || 'HFsupine.png')
-})
+const patientDirLabel = computed(() => rotuloDirecao(patientDir.value))
+const patientPosLabel = computed(() => POSICOES[patientPosIdx.value])
+const patientImgSrc = computed(() => imagemPosicao(patientDir.value, patientPosIdx.value))
 
 function toggleDirection() {
   imgError.value = false
@@ -150,14 +136,16 @@ function toggleDirection() {
 
 function cyclePosition() {
   imgError.value = false
-  patientPosIdx.value = (patientPosIdx.value + 1) % POSITIONS.length
+  patientPosIdx.value = (patientPosIdx.value + 1) % POSICOES.length
 }
 
 let _rowId = 0
 const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: 'S150.00', endLoc: 'I100.00', kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
 
-const seriesData = ref([defaultRow(), defaultRow()])
-seriesData.value[1].scoutPlane = '0'
+const seriesData = ref(props.inicial?.series?.length
+  ? props.inicial.series.map(r => ({ ...r, id: ++_rowId, voz: r.voz ? { ...r.voz } : null }))
+  : [defaultRow(), defaultRow()])
+if (!props.inicial?.series?.length) seriesData.value[1].scoutPlane = '0'
 
 function createNewSeries() {
   if (seriesData.value.length >= 4) return
@@ -190,9 +178,8 @@ function estado() {
   return {
     seriesDesc: seriesDesc.value,
     toggles: { ...toggles },
-    orientacao: patientDirLabel.value,
-    posicao: patientPosLabel.value,
-    imagem: patientImgSrc.value,
+    dir: patientDir.value,
+    posIdx: patientPosIdx.value,
     series: seriesData.value.map(r => ({ ...r, voz: r.voz ? { ...r.voz } : null }))
   }
 }
