@@ -96,7 +96,7 @@
 
 <script setup>
 import { reactive, ref, onMounted, onUnmounted } from 'vue'
-import { IDIOMAS, COMANDOS, FRASES, nomeComando, configVozPadrao, falarComando } from '@/data/gama/comandosVoz.js'
+import { IDIOMAS, COMANDOS, FRASES, nomeComando, configVozPadrao, falarComando, pararVoz } from '@/data/gama/comandosVoz.js'
 
 const props = defineProps({ modelValue: { type: Object, default: null } })
 const emit = defineEmits(['update:modelValue', 'close'])
@@ -112,7 +112,7 @@ onMounted(() => {
   try { instrucaoAberta.value = !localStorage.getItem(CHAVE_INSTRUCAO) } catch { instrucaoAberta.value = true }
   window.speechSynthesis?.getVoices()
 })
-onUnmounted(() => { window.speechSynthesis?.cancel() })
+onUnmounted(() => { pararVoz() })
 
 function fecharInstrucao() {
   instrucaoAberta.value = false

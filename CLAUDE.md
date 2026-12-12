@@ -36,6 +36,9 @@ Não entregar commit que mude o app sem a entrada correspondente.
 - Imagens e sons: `public/` (servidos pelo Vite) **e** `imagens/`/`sons/` da raiz, onde o dono faz upload pelo GitHub.
   O deploy copia as da raiz por cima de `public/` — nunca apague essas duas pastas; no mesmo nome, vale a da raiz.
   No `npm run dev`, o `vite.config.js` serve `imagens/` e `sons/` da raiz primeiro, igual ao site publicado.
+- Comandos de voz gravados: repositório `simuscan-assets`, em `audio/<idioma>/<comando>.mp3` (ex.: `audio/pt-br/hold-breath.mp3`),
+  tocados via raw.githubusercontent.com. Idiomas com gravação ficam em `PASTA_AUDIO` (`src/data/gama/comandosVoz.js`);
+  os demais (e qualquer falha de rede) usam a voz do navegador.
 - O deploy também falha se o app mudou (src, public, imagens, sons, index.html) sem subir `APP_VERSION`.
 - Nada de nome de fabricante real (GE, Siemens, Canon…) em telas, textos ou nomes de arquivo: use Gama/Sigma/Kappa.
 - `localStorage`: chave `landingVersion` (tema da landing). Nunca usar `localStorage.clear()`: o site divide a
