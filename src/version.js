@@ -22,11 +22,22 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.18.1'
+export const APP_VERSION = 'v0.19.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.19.0', data: '2026-12-01', titulo: "Gama: aquisição do scout completa",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Comandos de voz gravados em todos os 12 idiomas, com o inglês em voz feminina e masculina. A voz do navegador só entra se a gravação não carregar." },
+      { tipo: 'Simulação', texto: "Gama, aquisição do scout: o Start Scan toca o comando de voz escolhido, depois faz a contagem regressiva no Delay Timer e só então começa o raio X. Sem comando de voz, aparece um aviso para escolher o comando e o idioma." },
+      { tipo: 'Novo', texto: "A imagem do topograma aparece à direita enquanto o scan avança: AP no primeiro scout e Perfil no segundo." },
+      { tipo: 'Simulação', texto: "kV (100, 120 ou 140), mA (10 a 600, com aviso fora do limite), Plane (0, 90 ou 180) e Start/End (S ou I e a posição em mm) podem ser editados na tabela do Scan Progress." },
+      { tipo: 'Novo', texto: "Botões Return (volta ao Scout com tudo preenchido) e Next Series (abre a edição do protocolo do exame). Ao terminar os scouts, a edição do protocolo abre sozinha." },
+      { tipo: 'Simulação', texto: "A posição do paciente na mesa pode ser trocada também na tela de aquisição, clicando no manequim." }
+    ]
+  },
   {
     versao: 'v0.18.1', data: '2026-12-01', titulo: "Voz gravada em português",
     itens: [
