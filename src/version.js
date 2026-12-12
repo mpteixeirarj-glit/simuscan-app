@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.16.3'
+export const APP_VERSION = 'v0.17.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.17.0', data: '2026-12-01', titulo: "Gama no celular",
+    itens: [
+      { tipo: 'Correção', texto: "Gama no celular deitado: a área de trabalho ficava espremida pela barra de botões (que quebrava em duas linhas) e as telas não podiam ser usadas. Agora o cabeçalho e a barra ficam compactos, numa linha só, e a área de trabalho pode ser rolada." },
+      { tipo: 'Correção', texto: "Celular: a altura do simulador respeita a barra de endereço do navegador, então os botões de baixo não ficam escondidos." },
+      { tipo: 'Visual', texto: "Em telas de toque, as dicas dos botões não ficam mais presas na tela depois do toque." }
+    ]
+  },
   {
     versao: 'v0.16.3', data: '2026-12-01', titulo: "Nomes fictícios",
     itens: [
