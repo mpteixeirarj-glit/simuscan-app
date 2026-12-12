@@ -114,7 +114,7 @@ Tipo: `Correção` ou interno. Se nada visível mudar, use uma versão pequena c
 Tipo: `Novo` (média).
 
 ### 3.4 ✅ FEITO — Versões sem registro
-**Resultado:** o deploy roda `node scripts/checar-versao.mjs --desde HEAD~1` e falha se algo em `src/`, `public/`, `imagens/`, `sons/` ou `index.html` mudou e a `APP_VERSION` não subiu. Mudanças só em documentação passam.
+**Resultado:** o deploy roda `node scripts/checar-versao.mjs --desde HEAD~1` e falha se algo em `src/`, `public/` ou `index.html` mudou e a `APP_VERSION` não subiu. Mudanças só em documentação passam, e (desde 12/12/2026, a pedido do dono) uploads só em `imagens/` e `sons/` da raiz também.
 
 Em 19/09/2026, dois commits foram publicados sem subir a versão: o boot com cartão centralizado e o boot de 6 s. Eles foram incluídos na v0.10.0.
 
