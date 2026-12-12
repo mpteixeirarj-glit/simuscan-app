@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.19.2'
+export const APP_VERSION = 'v0.19.3'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.19.3', data: '2026-12-01', titulo: "Gama: protocolos de cotovelo, punho e mão",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama, seleção de protocolos (membros superiores): \"Mãos e punhos\" foi separado em dois protocolos, 6.5 PUNHOS e 6.6 MÃOS, cada um com o seu topograma. 6.3 COTOVELOS usa o topograma do antebraço." },
+      { tipo: 'Conteúdo', texto: "Protocol Manager: novos protocolos COTOVELOS, PUNHOS e MAOS." }
+    ]
+  },
   {
     versao: 'v0.19.2', data: '2026-12-01', titulo: "Gama: topogramas dos membros",
     itens: [

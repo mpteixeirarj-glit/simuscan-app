@@ -150,7 +150,7 @@ const allProtocols = {
   abd_plv: ['3.1 ABD PELVE ROTINA','3.2 ABD PELVE TRIFASICO','3.3 COL LOMBAR','3.4 PELVE/BACIA/QUADRIL','3.5 TC TX ABD PELVE C/C'],
   joelhos: ['4.1 JOELHOS','4.2 TAGT','4.3 COXA','4.4 PERNAS','4.5 MMII'],
   pes:     ['5.1 TORNOZELO','5.2 PÉ'],
-  ombros:  ['6.1 OMBROS','6.2 BRAÇO','6.3 COTOVELOS','6.4 ANTEBRAÇO','6.5 MÃOS E PUNHOS'],
+  ombros:  ['6.1 OMBROS','6.2 BRAÇO','6.3 COTOVELOS','6.4 ANTEBRAÇO','6.5 PUNHOS','6.6 MÃOS'],
   service: PROTOCOLOS_SERVICO.map(p => p.nome)
 }
 
