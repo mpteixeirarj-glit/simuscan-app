@@ -39,7 +39,8 @@ Não entregar commit que mude o app sem a entrada correspondente.
 - Comandos de voz gravados: repositório `simuscan-assets`, em `audio/<idioma>/<comando>.mp3` (ex.: `audio/pt-br/hold-breath.mp3`),
   tocados via raw.githubusercontent.com. A pasta de cada idioma fica em `IDIOMAS[].pasta` (`src/data/gama/comandosVoz.js`);
   se a gravação não carregar (ex.: sem internet), cai para a voz do navegador.
-- O deploy também falha se o app mudou (src, public, imagens, sons, index.html) sem subir `APP_VERSION`.
+- O deploy também falha se o app mudou (src, public, index.html) sem subir `APP_VERSION`. Uploads só em `imagens/` e `sons/`
+  da raiz passam sem versão nova; quando o código passar a usar um arquivo novo, a mudança no código sobe a versão.
 - Nada de nome de fabricante real (GE, Siemens, Canon…) em telas, textos ou nomes de arquivo: use Gama/Sigma/Kappa.
 - `localStorage`: chave `landingVersion` (tema da landing). Nunca usar `localStorage.clear()`: o site divide a
   origem `mpteixeirarj-glit.github.io` com os apps Vigia.

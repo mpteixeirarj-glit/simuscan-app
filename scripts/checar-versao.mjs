@@ -28,13 +28,14 @@ if (erros.length) {
 console.log(`✔ Versão ${APP_VERSION} registrada em NOVIDADES (${NOVIDADES.length} entradas).`)
 
 // `--desde <ref>` (usado no deploy): se o app mudou desde <ref>, a versão tem que ter subido.
+// imagens/ e sons/ da raiz ficam de fora: são uploads do dono pelo GitHub, que não tem como subir a versão ali.
 const i = process.argv.indexOf('--desde')
 if (i !== -1) {
   const ref = process.argv[i + 1]
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   let mudados, anterior
   try {
-    mudados = git('diff', '--name-only', ref, 'HEAD', '--', 'src', 'public', 'imagens', 'sons', 'index.html').trim()
+    mudados = git('diff', '--name-only', ref, 'HEAD', '--', 'src', 'public', 'index.html').trim()
     anterior = (git('show', `${ref}:src/version.js`).match(/APP_VERSION\s*=\s*'([^']+)'/) || [])[1]
   } catch {
     console.warn(`⚠ Não deu para comparar com ${ref} (histórico indisponível); checagem de versão pulada.`)
