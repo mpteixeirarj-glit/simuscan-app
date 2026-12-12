@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.19.1'
+export const APP_VERSION = 'v0.19.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.19.2', data: '2026-12-01', titulo: "Gama: topogramas dos membros",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama, aquisição do scout: topogramas reais também para ombros, braço, cotovelos, antebraço, mãos e punhos e membros inferiores (MMII). Agora todos os protocolos da seleção têm imagem própria." },
+      { tipo: 'Conteúdo', texto: "Coluna dorsal passa a usar o topograma de tórax, abdome e pelve, e a pelve usa o de pelve e bacia." }
+    ]
+  },
   {
     versao: 'v0.19.1', data: '2026-12-01', titulo: "Gama: topogramas reais",
     itens: [
