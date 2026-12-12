@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.18.0'
+export const APP_VERSION = 'v0.18.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.18.1', data: '2026-12-01', titulo: "Voz gravada em português",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama: em Português BR, os comandos de voz (Inspiration, Expiration, Breathe, Free apnea e Hold breath) agora usam áudios gravados, no lugar da voz sintética do navegador. Vale para o botão ▶ e para os comandos Pre e Post durante o scan." },
+      { tipo: 'Simulação', texto: "Se os áudios gravados não puderem ser carregados (por exemplo, sem internet), o simulador usa a voz do navegador para não ficar mudo." }
+    ]
+  },
   {
     versao: 'v0.18.0', data: '2026-12-01', titulo: "Gama: aquisição do Scout",
     itens: [

@@ -47,8 +47,38 @@ export const configVozPadrao = () => ({
   autoVoice: true, breathingLight: true, timer: true
 })
 
+// Gravações próprias ficam no repositório simuscan-assets: audio/<pasta>/<arquivo>.mp3.
+// Idiomas listados aqui tocam a gravação; os demais usam a voz do navegador.
+// Ao subir os áudios de outro idioma, basta acrescentar a pasta dele aqui.
+const BASE_AUDIO = 'https://raw.githubusercontent.com/mpteixeirarj-glit/simuscan-assets/main/audio/'
+export const PASTA_AUDIO = { 'pt-BR': 'pt-br' }
+const ARQUIVO_AUDIO = { inspiration: 'inspiration', expiration: 'expiration', breathe: 'breathe', freeApnea: 'free-apnea', holdBreath: 'hold-breath' }
+
+export const urlAudio = (chave, idioma) =>
+  PASTA_AUDIO[idioma] && ARQUIVO_AUDIO[chave] ? `${BASE_AUDIO}${PASTA_AUDIO[idioma]}/${ARQUIVO_AUDIO[chave]}.mp3` : ''
+
+let audioAtual = null
+
+export function pararVoz() {
+  if (audioAtual) { audioAtual.pause(); audioAtual = null }
+  if (typeof window !== 'undefined') window.speechSynthesis?.cancel()
+}
+
 // Fala o comando no idioma pedido. Retorna '' se deu certo ou a mensagem de erro para mostrar.
 export function falarComando(chave, idioma) {
+  const url = urlAudio(chave, idioma)
+  if (url) {
+    pararVoz()
+    const audio = new Audio(url)
+    audioAtual = audio
+    // Sem internet ou arquivo indisponível: cai para a voz do navegador.
+    audio.play().catch(() => { if (audioAtual === audio) { audioAtual = null; falarSintetizado(chave, idioma) } })
+    return ''
+  }
+  return falarSintetizado(chave, idioma)
+}
+
+function falarSintetizado(chave, idioma) {
   const texto = FRASES[idioma]?.[chave]
   if (!texto) return 'Comando sem frase cadastrada.'
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : null

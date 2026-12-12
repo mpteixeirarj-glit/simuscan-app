@@ -162,7 +162,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
-import { falarComando, nomeComando } from '@/data/gama/comandosVoz.js'
+import { falarComando, nomeComando, pararVoz } from '@/data/gama/comandosVoz.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
@@ -320,7 +320,7 @@ function acionarDisparo() {
     estadoAntesPausa.value = estado.value
     estado.value = 'pausado'
     pararRaio()
-    window.speechSynthesis?.cancel()
+    pararVoz()
   }
 }
 
@@ -351,7 +351,7 @@ onMounted(() => { timer = setInterval(passo, TICK * 1000) })
 onUnmounted(() => {
   clearInterval(timer)
   pararRaio()
-  window.speechSynthesis?.cancel()
+  pararVoz()
 })
 </script>
 
