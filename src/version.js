@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.19.0'
+export const APP_VERSION = 'v0.19.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.19.1', data: '2026-12-01', titulo: "Gama: topogramas reais",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama, aquisição do scout: o topograma mostra imagens reais da região do exame (crânio, coluna cervical, tórax, abdome e pelve, pelve e bacia, tórax-abdome-pelve, joelhos, coxa, pernas, tornozelo e pé), em AP no primeiro scout e em perfil no segundo." },
+      { tipo: 'Visual', texto: "A imagem do topograma se ajusta ao painel, e a tela de aquisição continua cabendo inteira no monitor." }
+    ]
+  },
   {
     versao: 'v0.19.0', data: '2026-12-01', titulo: "Gama: aquisição do scout completa",
     itens: [
