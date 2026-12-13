@@ -22,11 +22,20 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.21.1'
+export const APP_VERSION = 'v0.22.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.22.0', data: '2026-12-13', titulo: "Gama: topograma e marcação do exame no protocolo do exame",
+    itens: [
+      { tipo: 'Simulação', texto: "Scout: o comando de voz escolhido no Scout 1 passa a valer também para os outros scouts. Cada um ainda pode ser trocado depois. Na aquisição do scout vale a mesma regra." },
+      { tipo: 'Novo', texto: "Protocolo do exame: os topogramas adquiridos aparecem no lugar do Dose Information, no mesmo painel da tela de aquisição, com os botões AP e Perfil. A dose (CTDIvol e DLP) fica resumida no quadro Series Setup." },
+      { tipo: 'Novo', texto: "Protocolo do exame: quadro de marcação do exame sobre o topograma, que pode ser arrastado e ter o tamanho mudado pelas alças (ou pelo teclado: setas movem, Shift + setas mudam o tamanho). A posição e o tamanho são os mesmos no AP e no Perfil." },
+      { tipo: 'Simulação', texto: "A borda de cima e a de baixo da marcação mostram a posição da mesa (ex.: S115.56 e I46.85) e preenchem o Start e o End da série 1. A marcação continua igual ao voltar para a aquisição e abrir de novo." }
+    ]
+  },
   {
     versao: 'v0.21.1', data: '2026-12-13', titulo: "Gama: vídeos do Retro Recon no repositório de mídias",
     itens: [

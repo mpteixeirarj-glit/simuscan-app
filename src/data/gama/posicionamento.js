@@ -16,6 +16,13 @@ export const rotuloDirecao = (dir) => (dir === 'HF' ? 'Head First' : 'Feet First
 export const imagemPosicao = (dir, posIdx) =>
   import.meta.env.BASE_URL + 'imagens/' + (IMAGENS[`${dir}-${POSICOES[posIdx]}`] || 'HFsupine.png')
 
+// Posição da mesa em mm: "S150.00" = +150 (superior), "I100.00" = -100 (inferior).
+export const lerLocal = (txt) => {
+  const m = /^([SI])\s*(\d+(?:\.\d+)?)/i.exec(String(txt || '').trim())
+  return m ? (m[1].toUpperCase() === 'S' ? 1 : -1) * parseFloat(m[2]) : 0
+}
+export const formatarLocal = (mm) => `${mm >= 0 ? 'S' : 'I'}${Math.abs(mm).toFixed(2)}`
+
 // Opções de parâmetros do scout (mesmas no Scout e na tela de aquisição).
 // Referência anatômica do posicionamento (OM = orbitomeatal).
 export const REFERENCIAS = ['OM', 'XY']
