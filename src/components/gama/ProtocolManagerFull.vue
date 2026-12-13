@@ -716,12 +716,31 @@ onMounted(() => {
 })
 
 // ── Topograma do exame e marcação ──
-// A marcação (frações da imagem) é a mesma no AP e no Perfil. A borda de cima e a de baixo viram o
+// Cada vista (AP e Perfil) tem a sua marcação, em frações da imagem: a POSIÇÃO é própria de cada uma e o
+// TAMANHO é replicado para a outra. A borda de cima e a de baixo da marcação editada por último viram o
 // Start e o End da série 1, pela faixa que o scout varreu (startLoc no topo da imagem, endLoc embaixo).
 const topogramaExame = props.exame ? topogramaDoProtocolo(props.exame.protocolo) : null
 const imagensScout = computed(() => (props.exame?.scout?.progresso || []).map((p, i) => (p > 0 ? i : -1)).filter(i => i >= 0))
 const vistaTopo = ref(null)
-const marcacao = ref({ x: 0.2, y: 0.25, w: 0.6, h: 0.5, ...(props.exame?.marcacao || {}) })
+const MARCA_PADRAO = { x: 0.2, y: 0.25, w: 0.6, h: 0.5 }
+const nomeVista = (i) => ((i ?? 0) % 2 === 0 ? 'AP' : 'Perfil')
+function marcacoesIniciais(salvo) {
+  if (salvo?.AP || salvo?.Perfil) return { AP: { ...MARCA_PADRAO, ...salvo.AP }, Perfil: { ...MARCA_PADRAO, ...salvo.Perfil } }
+  const m = { ...MARCA_PADRAO, ...(salvo || {}) } // formato antigo: uma marcação só
+  return { AP: { ...m }, Perfil: { ...m } }
+}
+const marcacoes = ref(marcacoesIniciais(props.exame?.marcacao))
+const marcacao = computed(() => marcacoes.value[nomeVista(vistaTopo.value)])
+// Muda a marcação da vista atual; a outra vista recebe só o tamanho (e continua dentro da imagem).
+function definirMarcacao(m) {
+  const atual = nomeVista(vistaTopo.value), outra = atual === 'AP' ? 'Perfil' : 'AP'
+  const o = marcacoes.value[outra]
+  marcacoes.value = {
+    [atual]: { ...m },
+    [outra]: { w: m.w, h: m.h, x: Math.min(o.x, 1 - m.w), y: Math.min(o.y, 1 - m.h) }
+  }
+  emit('marcacao', JSON.parse(JSON.stringify(marcacoes.value)))
+}
 const faixaScout = computed(() => {
   const s = props.exame?.scout?.series?.[vistaTopo.value ?? 0]
   return s ? { ini: lerLocal(s.startLoc), fim: lerLocal(s.endLoc) } : null
@@ -739,11 +758,10 @@ function aplicarMarcacaoNaSerie() {
   seriesData.value[0].end = r.base
 }
 function moverMarcacao(m) {
-  marcacao.value = m
+  definirMarcacao(m)
   aplicarMarcacaoNaSerie()
-  emit('marcacao', { ...m })
 }
-// Start/End digitados (Enter) movem a marcação; fora da faixa do scout, ela para na borda da imagem.
+// Start/End digitados (Enter) movem a marcação da vista atual; fora da faixa do scout, ela para na borda.
 const yDoLocal = (mm) => {
   const f = faixaScout.value
   return f && f.fim !== f.ini ? (mm - f.ini) / (f.fim - f.ini) : null
@@ -757,8 +775,7 @@ watch(() => [seriesData.value[0]?.start, seriesData.value[0]?.end], ([ini, fim])
   if (y1 > y2) [y1, y2] = [y2, y1]
   y1 = Math.min(1, Math.max(0, y1)); y2 = Math.min(1, Math.max(0, y2))
   if (y2 - y1 < 0.05) return
-  marcacao.value = { ...marcacao.value, y: y1, h: y2 - y1 }
-  emit('marcacao', { ...marcacao.value })
+  definirMarcacao({ ...marcacao.value, y: y1, h: y2 - y1 })
 })
 
 // ── Show Localizer: ligado mostra o topograma; desligado mostra o Dose Information no lugar ──
