@@ -213,6 +213,7 @@
 </template>
 
 <script setup>
+import { urlDoVideo } from '@/data/gama/videos.js'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { retroReconState } from '@/stores/retroReconState.js'
 
@@ -265,30 +266,17 @@ const videoPlayer = ref(null)
 const videoError  = ref(false)
 const isPlaying   = ref(false)
 
-// Vídeos de exame: hospedados no GitHub Pages do repositório simuscan-assets (pasta videos/).
-// Se o arquivo ainda não existir lá, o player mostra "Vídeo em produção".
-const VIDEOS_URL = 'https://mpteixeirarj-glit.github.io/simuscan-assets/videos/'
-
+// Vídeo de cada tipo de exame do Retro Recon (catálogo e URL em src/data/gama/videos.js).
+// Tipos sem vídeo ainda (pescoço, colunas, bacia, joelho, tornozelo, pé) mostram "Vídeo em produção".
 const VIDEO_MAP = {
-  cranio:    'cranio.mp4',
-  face:      'face.mp4',
-  pescoco:   'pescoco.mp4',
-  torax:     'torax.mp4',
-  abd_sc:    'abdomen_sc.mp4',
-  abd_cc:    'abdomen_cc.mp4',
-  col_cerv:  'col_cervical.mp4',
-  col_dors:  'col_dorsal.mp4',
-  col_lomb:  'col_lombar.mp4',
-  bacia:     'bacia.mp4',
-  joelho:    'joelho.mp4',
-  tornozelo: 'tornozelo.mp4',
-  pe:        'pe.mp4',
+  cranio: 'cranioSemContraste',
+  face:   'spn',
+  torax:  'mediastinoTx',
+  abd_sc: 'abdplvSemContraste',
+  abd_cc: 'abdplvPortal',
 }
 
-const currentVideoSrc = computed(() => {
-  const file = VIDEO_MAP[selectedExam.value?.examType]
-  return file ? VIDEOS_URL + file : ''
-})
+const currentVideoSrc = computed(() => urlDoVideo(VIDEO_MAP[selectedExam.value?.examType]))
 
 const SFOV_OPTIONS = ['Large Body', 'Small Body', 'Head']
 

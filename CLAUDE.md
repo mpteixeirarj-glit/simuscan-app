@@ -39,10 +39,12 @@ Não entregar commit que mude o app sem a entrada correspondente.
 - Comandos de voz gravados: repositório `simuscan-assets`, em `audio/<idioma>/<comando>.mp3` (ex.: `audio/pt-br/hold-breath.mp3`),
   tocados via raw.githubusercontent.com. A pasta de cada idioma fica em `IDIOMAS[].pasta` (`src/data/gama/comandosVoz.js`);
   se a gravação não carregar (ex.: sem internet), cai para a voz do navegador.
-- Vídeos de exame (tela Retro Recon): repositório `simuscan-assets`, pasta `videos/` (nomes exatos e regras no
-  `videos/README.md` de lá: MP4 H.264, sem identificação de paciente/instituição/fabricante, até 25 MB), servidos
-  pelo GitHub Pages em `https://mpteixeirarj-glit.github.io/simuscan-assets/videos/` (constante `VIDEOS_URL` em
-  `RetroReconViewer.vue`). Arquivo ausente → aviso "Vídeo em produção". Não colocar vídeos em `public/` deste repositório.
+- Vídeos de exame: repositório `simuscan-assets`, pasta `videos/` (nomes padrão e regras no `videos/README.md` de lá:
+  MP4 H.264, sem identificação de paciente/instituição/fabricante, até 25 MB), servidos pelo GitHub Pages em
+  `https://mpteixeirarj-glit.github.io/simuscan-assets/videos/`. Catálogo único em `src/data/gama/videos.js`:
+  `VIDEOS_URL`, `VIDEOS` (arquivo, fase, janela, direção dos cortes) e `VIDEOS_POR_PROTOCOLO` (número do protocolo
+  → séries). Arquivo ausente → aviso "Vídeo em produção". Não colocar vídeos em `public/` deste repositório.
+  Plano de cobertura e vídeos a adquirir: `ORIENTACOES-SIMUSCAN.md`, seção 6.
 - O deploy também falha se o app mudou (src, public, index.html) sem subir `APP_VERSION`. Uploads só em `imagens/` e `sons/`
   da raiz passam sem versão nova; quando o código passar a usar um arquivo novo, a mudança no código sobe a versão.
 - Caixas editáveis de texto/número nas telas do console: a edição só vale depois do **Enter** (Esc ou sair do campo desfaz),
