@@ -122,16 +122,19 @@ const props = defineProps({
   patient: { type: Object, default: null },
   inicial: { type: Object, default: null },
   // Comandos de voz já escolhidos para este protocolo (um por scout), mantidos pelo console.
-  vozesSalvas: { type: Array, default: null }
+  vozesSalvas: { type: Array, default: null },
+  // Ajustes salvos no Protocol Manager para este protocolo (posicionamento, botões, voz).
+  padraoProtocolo: { type: Object, default: null }
 })
 const emit = defineEmits(['cancel', 'accept', 'voz-alterada'])
 
 const ini = props.inicial
+const pp = props.padraoProtocolo || {}
 const seriesDesc = ref(ini?.seriesDesc ?? 'SCOUT')
-const toggles = ref({ autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...(ini?.toggles || {}) })
-const anatRef = ref(ini?.anatRef ?? (ini?.toggles?.om ? 'OM' : 'XY'))
-const patientDir = ref(ini?.dir ?? 'HF')
-const patientPosIdx = ref(ini?.posIdx ?? 0)
+const toggles = ref({ autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...(ini ? ini.toggles : pp.toggles) })
+const anatRef = ref(ini?.anatRef ?? (ini ? (ini.toggles?.om ? 'OM' : 'XY') : (pp.anatRef || 'XY')))
+const patientDir = ref(ini?.dir ?? pp.dir ?? 'HF')
+const patientPosIdx = ref(ini?.posIdx ?? pp.posIdx ?? 0)
 
 const cabecalho = computed(() => [
   { rotulo: 'Name', valor: props.patient?.name },
@@ -151,7 +154,9 @@ const seriesData = ref(ini?.series?.length
 if (!ini?.series?.length) {
   seriesData.value[1].scoutPlane = '0'
   // Mesmo protocolo de antes: reaproveita os comandos de voz já escolhidos.
-  const salvas = props.vozesSalvas || []
+  // Sem escolha nesta sessão: usa a voz salva no Protocol Manager, se houver.
+  const vozProtocolo = pp.voz?.pre && pp.voz?.pos ? [pp.voz] : []
+  const salvas = props.vozesSalvas?.length ? props.vozesSalvas : vozProtocolo
   seriesData.value.forEach((r, i) => { r.voz = copiaVoz(salvas[i] ?? salvas[salvas.length - 1]) })
 }
 

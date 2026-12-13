@@ -87,6 +87,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { limparProtocolosSalvos } from '@/data/gama/protocolos.js'
 
 const BASE_URL = import.meta.env.BASE_URL
 const router = useRouter()
@@ -138,6 +139,8 @@ function escolherModo(modo) {
 }
 
 async function handleLogout() {
+  // As alterações feitas nos protocolos valem só até o usuário sair do SimuScan.
+  limparProtocolosSalvos()
   await auth.logout()
   router.push({ name: 'login' })
 }

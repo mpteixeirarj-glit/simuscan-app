@@ -22,11 +22,22 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.20.0'
+export const APP_VERSION = 'v0.21.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.21.0', data: '2026-12-13', titulo: "Gama: lista única de protocolos e alterações salvas",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama: Protocol Selection e Protocol Manager agora têm a mesma lista de protocolos, com os mesmos nomes e a mesma quantidade (53), numerados por região do corpo (1 Crânio, 2 Tórax, 3 Abdômen/Pelve, 4 Membros inferiores, 5 Pés e tornozelos, 6 Membros superiores)." },
+      { tipo: 'Conteúdo', texto: "Alguns nomes seguem o padrão do Protocol Manager: COL CERVICAL virou 2.1 COLUNA CERVICAL, COL DORSAL virou 2.4 COLUNA TORACICA, COL LOMBAR virou 3.3 COLUNA LOMBAR e SEIOS DA FACE / FACE virou dois protocolos (1.2 SEIOS DA FACE e 1.7 FACE)." },
+      { tipo: 'Simulação', texto: "Patient Worklist: a lista traz de 1 a 2 exames de cada região do corpo (o protocolo pode repetir), com história clínica de acordo com a região." },
+      { tipo: 'Novo', texto: "Protocol Manager: as alterações salvas num protocolo ficam guardadas até você sair do SimuScan e aparecem nos exames simulados: posição, orientação, referência, botões Auto Store/PACS/Dose e comando de voz já no Scout, e as séries no protocolo do exame. A lista marca os protocolos alterados com \"editado\"." },
+      { tipo: 'Novo', texto: "Protocol Manager: novo botão \"Restaurar padrão SimuScan\", que volta todos os protocolos aos valores originais, com o aviso de que essa função existe só no simulador, para fins educacionais: nos aparelhos reais, alterações de protocolo são feitas só com supervisão e são permanentes." },
+      { tipo: 'Simulação', texto: "Durante o exame, o Accept do protocolo do exame confirma as séries daquele exame sem mudar o protocolo salvo." }
+    ]
+  },
   {
     versao: 'v0.20.0', data: '2026-12-13', titulo: "Gama: Scout, aquisição e protocolo do exame no mesmo padrão",
     itens: [

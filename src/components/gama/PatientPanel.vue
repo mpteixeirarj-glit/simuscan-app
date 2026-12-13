@@ -132,6 +132,7 @@
 import { reactive, ref, computed, onMounted } from 'vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import { useAuthStore } from '@/stores/auth'
+import { useProtocolos, compararNumero } from '@/data/gama/protocolos.js'
 
 const props = defineProps({
   prefill: { type: Object, default: null },
@@ -144,15 +145,10 @@ const BASE_URL = import.meta.env.BASE_URL
 
 const currentSubView = ref(props.iniciarEm)
 
-const allProtocols = {
-  cranio:  ['1.1 CRANIO ROTINA','1.2 SEIOS DA FACE / FACE','1.3 ORBITAS','1.4 MASTOIDES','1.5 ATM','1.6 HIPOFISE'],
-  torax:   ['2.1 COL CERVICAL','2.2 TORAX ROTINA','2.3 TORAX TRAUMA','2.4 COL DORSAL','2.5 ANGIO TEP','2.6 ANGIO AORTA TOTAL'],
-  abd_plv: ['3.1 ABD PELVE ROTINA','3.2 ABD PELVE TRIFASICO','3.3 COL LOMBAR','3.4 PELVE/BACIA/QUADRIL','3.5 TX ABD PELVE'],
-  joelhos: ['4.1 JOELHOS','4.2 TAGT','4.3 COXA','4.4 PERNAS','4.5 MMII'],
-  pes:     ['5.1 TORNOZELO','5.2 PÉ'],
-  ombros:  ['6.1 OMBROS','6.2 BRAÇO','6.3 COTOVELOS','6.4 ANTEBRAÇO','6.5 PUNHOS','6.6 MÃOS'],
-  service: PROTOCOLOS_SERVICO.map(p => p.nome)
-}
+// Mesma lista do Protocol Manager (com as alterações que o usuário salvou lá).
+const protocolos = useProtocolos()
+const protocolosDaArea = (area) => protocolos.gama.filter(p => p.regiao === area).sort(compararNumero).map(p => p.name)
+const nomesServico = PROTOCOLOS_SERVICO.map(p => p.nome)
 
 // Regiões em % da área visível da figura (faixa central de 28% a 72% da imagem quadrada).
 const REGIOES = [
@@ -236,9 +232,11 @@ onMounted(() => {
 })
 
 const visibleProtocols = computed(() => {
-  if (activeTab.value === 'gama') return selectedArea.value ? allProtocols[selectedArea.value] : []
-  if (activeTab.value === 'service') return allProtocols.service
-  return recentes.value
+  if (activeTab.value === 'gama') return selectedArea.value ? protocolosDaArea(selectedArea.value) : []
+  if (activeTab.value === 'service') return nomesServico
+  // Só os que ainda existem (um protocolo pode ter sido excluído no Protocol Manager).
+  const existentes = new Set(protocolos.gama.map(p => p.name))
+  return recentes.value.filter(n => existentes.has(n))
 })
 
 function setTab(tab) {

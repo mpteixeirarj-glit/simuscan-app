@@ -57,6 +57,7 @@
             :patient="state.currentPatient"
             :inicial="state.retomarTopo ? state.planoScout : null"
             :vozes-salvas="vozesDoProtocolo"
+            :padrao-protocolo="ajustesDoProtocolo"
             @voz-alterada="guardarVozes"
             @cancel="state.panel = 'initial'"
             @accept="aceitarTopograma"
@@ -146,6 +147,7 @@ import WorklistPanel from '@/components/gama/WorklistPanel.vue'
 import TopogramaPartial from '@/components/gama/partials/TopogramaPartial.vue'
 import ScanScoutPartial from '@/components/gama/partials/ScanScoutPartial.vue'
 import ProtocolManagerFull from '@/components/gama/ProtocolManagerFull.vue'
+import { acharProtocolo, useProtocolos } from '@/data/gama/protocolos.js'
 import DataScreenPartial from '@/components/gama/partials/DataScreenPartial.vue'
 import ReconManagerPartial from '@/components/gama/partials/ReconManagerPartial.vue'
 import CalibracaoDiariaPartial from '@/components/gama/partials/CalibracaoDiariaPartial.vue'
@@ -154,6 +156,7 @@ import RetroReconList from '@/components/gama/partials/RetroReconList.vue'
 import RetroReconViewer from '@/components/gama/partials/RetroReconViewer.vue'
 
 const router = useRouter()
+useProtocolos()
 const BASE_URL = import.meta.env.BASE_URL
 const version = APP_VERSION
 
@@ -236,6 +239,11 @@ function onStartFromWorklist(patientData) {
 // Topogram series manipulation — delegated to TopogramaPartial via a provide/inject or ref
 // The topogram component handles its own internal series state
 const topoRef = ref(null)
+// Ajustes salvos no Protocol Manager para o protocolo do exame (aparecem já no Scout).
+const ajustesDoProtocolo = computed(() => {
+  const p = acharProtocolo(state.currentPatient?.protocol)
+  return p?.editado ? { dir: p.dir, posIdx: p.posIdx, anatRef: p.anatRef, toggles: p.toggles, voz: p.voz } : null
+})
 const vozesDoProtocolo = computed(() =>
   state.vozProtocolo?.protocolo === state.currentPatient?.protocol ? state.vozProtocolo.vozes : null)
 function guardarVozes(vozes) {
