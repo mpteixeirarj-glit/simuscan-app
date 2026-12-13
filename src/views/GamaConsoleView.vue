@@ -56,6 +56,8 @@
             ref="topoRef"
             :patient="state.currentPatient"
             :inicial="state.retomarTopo ? state.planoScout : null"
+            :vozes-salvas="vozesDoProtocolo"
+            @voz-alterada="guardarVozes"
             @cancel="state.panel = 'initial'"
             @accept="aceitarTopograma"
           />
@@ -63,13 +65,14 @@
             v-else-if="state.panel === 'scan_scout'"
             :patient="state.currentPatient"
             :plano="state.planoScout"
+            @voz-alterada="guardarVozes"
             @end-exam="state.panel = 'initial'"
             @voltar="voltarAoScout"
             @proxima="abrirProtocoloExame"
           />
           <ProtocolManagerFull
             v-else-if="state.panel === 'protocolo_exame'"
-            :exame="{ protocolo: state.currentPatient?.protocol, dir: state.planoScout?.dir, posIdx: state.planoScout?.posIdx }"
+            :exame="dadosExame"
             @voltar="state.panel = 'scan_scout'"
           />
           <DataScreenPartial v-else-if="state.panel === 'data_screen'" @back="state.panel = 'initial'" />
@@ -162,7 +165,9 @@ const state = reactive({
   planoScout: null,
   retomarTopo: false,
   retornando: false,
-  viewerMode: false
+  viewerMode: false,
+  // Comando de voz escolhido no Scout: vale enquanto o mesmo protocolo estiver selecionado.
+  vozProtocolo: null
 })
 
 const topoAutoTransfer = ref(false)
@@ -190,7 +195,8 @@ onUnmounted(() => {
   window.removeEventListener('orientationchange', checkOrientation)
 })
 
-const barraPrincipal = computed(() => !['topograma', 'protocolo_exame'].includes(state.panel))
+// Scout, aquisição e protocolo do exame têm os próprios botões: a barra principal some nas três.
+const barraPrincipal = computed(() => !['topograma', 'scan_scout', 'protocolo_exame'].includes(state.panel))
 
 function toggleViewMode() {
   if (state.viewerMode) sndOut.value?.play()
@@ -199,12 +205,14 @@ function toggleViewMode() {
 }
 
 function novoExame() {
+  state.vozProtocolo = null
   state.prefill = null
   state.retornando = false
   state.panel = 'patient'
 }
 
 function onPatientOk({ estado, ...patientData }) {
+  if (state.vozProtocolo?.protocolo !== patientData.protocol) state.vozProtocolo = null
   state.currentPatient = patientData
   state.patientState = estado
   state.retornando = false
@@ -219,6 +227,7 @@ function voltarSelecao() {
 }
 
 function onStartFromWorklist(patientData) {
+  state.vozProtocolo = null
   state.prefill = patientData
   state.retornando = false
   state.panel = 'patient'
@@ -227,7 +236,25 @@ function onStartFromWorklist(patientData) {
 // Topogram series manipulation — delegated to TopogramaPartial via a provide/inject or ref
 // The topogram component handles its own internal series state
 const topoRef = ref(null)
+const vozesDoProtocolo = computed(() =>
+  state.vozProtocolo?.protocolo === state.currentPatient?.protocol ? state.vozProtocolo.vozes : null)
+function guardarVozes(vozes) {
+  state.vozProtocolo = { protocolo: state.currentPatient?.protocol, vozes }
+}
+const dadosExame = computed(() => {
+  const p = state.planoScout
+  return {
+    protocolo: state.currentPatient?.protocol,
+    paciente: state.currentPatient,
+    dir: p?.dir,
+    posIdx: p?.posIdx,
+    anatRef: p?.anatRef,
+    toggles: p?.toggles,
+    voz: p?.series?.find(s => s.voz?.pre && s.voz?.pos)?.voz ?? null
+  }
+})
 function aceitarTopograma() {
+  if (topoRef.value && !topoRef.value.verificarVoz()) return
   const plano = topoRef.value?.estado()
   if (!plano) return
   state.planoScout = { ...plano, inicioExame: state.planoScout?.inicioExame }

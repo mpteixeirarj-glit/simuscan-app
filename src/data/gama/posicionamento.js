@@ -17,6 +17,9 @@ export const imagemPosicao = (dir, posIdx) =>
   import.meta.env.BASE_URL + 'imagens/' + (IMAGENS[`${dir}-${POSICOES[posIdx]}`] || 'HFsupine.png')
 
 // Opções de parâmetros do scout (mesmas no Scout e na tela de aquisição).
+// Referência anatômica do posicionamento (OM = orbitomeatal).
+export const REFERENCIAS = ['OM', 'XY']
+
 export const KV_SCOUT = ['100', '120', '140']
 export const PLANOS_SCOUT = ['0', '90', '180']
 export const MA_MIN = 10
