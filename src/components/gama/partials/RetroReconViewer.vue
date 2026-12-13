@@ -96,28 +96,17 @@
     <!-- ══ Parâmetros da reconstrução ══ -->
     <div class="retro-params-section">
       <div class="retro-params-row">
-        <div class="retro-btn-vertical">
-          <div class="retro-label-btn">Retro</div>
-          <button
-            class="retro-btn-toggle"
-            :class="{ active: retroActive }"
-            :aria-pressed="retroActive"
-            :disabled="estadoRecon === 'rodando'"
-            title="Liga a edição dos parâmetros e o botão Recon"
-            @click="retroActive = !retroActive"
-          >{{ retroActive ? 'Y' : 'N' }}</button>
-        </div>
-
         <div class="retro-table-wrap" :class="{ desligada: !retroActive }">
           <div class="retro-table-preheader">
-            <div class="retro-th vazio" v-for="n in 12" :key="'sp1-'+n"></div>
+            <div class="retro-th vazio" v-for="n in 13" :key="'sp1-'+n"></div>
             <div class="retro-axial-tab">
               <img v-show="!axialImgError" :src="BASE_URL + 'imagens/abd_recon.png'" alt="Corte Axial TC" class="retro-axial-img" @error="axialImgError = true">
             </div>
-            <div class="retro-th vazio" v-for="n in 2" :key="'sp2-'+n"></div>
+            <div class="retro-th vazio" v-for="n in 3" :key="'sp2-'+n"></div>
           </div>
 
           <div class="retro-table-header">
+            <div class="retro-th th-retro">Retro</div>
             <div class="retro-th">Scan Type</div>
             <div class="retro-th">Retro Start</div>
             <div class="retro-th">Retro End</div>
@@ -134,9 +123,20 @@
             <div class="retro-th">Matrix Size</div>
             <div class="retro-th">Recon Option</div>
             <div class="retro-th">Graphic Retro</div>
+            <div class="retro-th">Auto View</div>
           </div>
 
           <div class="retro-table-values">
+            <div class="retro-td">
+              <button
+                class="retro-btn-toggle"
+                :class="{ active: retroActive }"
+                :aria-pressed="retroActive"
+                :disabled="estadoRecon === 'rodando'"
+                title="Liga a edição dos parâmetros e o botão Recon"
+                @click="retroActive = !retroActive"
+              >{{ retroActive ? 'Y' : 'N' }}</button>
+            </div>
             <div class="retro-td"><span class="retro-param-text">Helical Plus</span></div>
             <div class="retro-td"><CampoEnter v-model="retroStart" class="retro-param-input" rotulo="Retro Start" :validar="validarLocal" :disabled="bloqueado" @erro="aviso = $event" @update:model-value="recalcImages" /></div>
             <div class="retro-td"><CampoEnter v-model="retroEnd" class="retro-param-input" rotulo="Retro End" :validar="validarLocal" :disabled="bloqueado" @erro="aviso = $event" @update:model-value="recalcImages" /></div>
@@ -172,6 +172,16 @@
                 {{ graphicRetro ? 'Y' : 'N' }}
               </button>
             </div>
+            <div class="retro-td">
+              <button
+                class="retro-btn-toggle"
+                :class="{ active: autoView }"
+                :aria-pressed="autoView"
+                :disabled="bloqueado"
+                title="On: o vídeo roda durante a reconstrução. Off: só a imagem estática e um aviso no fim."
+                @click="autoView = !autoView"
+              >{{ autoView ? 'On' : 'Off' }}</button>
+            </div>
           </div>
         </div>
       </div>
@@ -186,14 +196,6 @@
     <div class="retro-bottom-bar">
       <button class="retro-btn-quit" @click="handleQuit">Quit</button>
       <button class="retro-btn-action" @click="handleListExams">List Exams</button>
-      <button
-        class="retro-btn-toggle"
-        :class="{ active: autoView }"
-        :aria-pressed="autoView"
-        :disabled="bloqueado"
-        title="On: o vídeo roda durante a reconstrução. Off: só a imagem estática e um aviso no fim."
-        @click="autoView = !autoView"
-      >Auto View {{ autoView ? 'On' : 'Off' }}</button>
     </div>
 
     <!-- MODAL: Recon Options (edita uma cópia: OK aplica, Cancel descarta, Enter = OK) -->
@@ -405,16 +407,36 @@ function iniciarRecon() {
   alertaFim.value = false
   estadoRecon.value = 'rodando'
   const v = videoPlayer.value
-  const pronto = temVideo.value && v && v.readyState >= 1 && Number.isFinite(v.duration)
-  if (autoView.value && pronto) {
-    // Auto View On: o vídeo roda junto com a reconstrução.
-    reconPeloVideo = true
-    v.currentTime = 0
-    v.play().catch(() => { reconPeloVideo = false; simular(v.duration) })
+  const pronto = () => v && v.readyState >= 1 && Number.isFinite(v.duration)
+  reconPeloVideo = false
+  if (autoView.value && temVideo.value && v) {
+    // Auto View On: o vídeo roda junto com a reconstrução. Se ainda não carregou, espera (até 8 s).
+    if (pronto()) tocarRecon(v)
+    else esperarVideo(v, () => tocarRecon(v), () => simular(4))
   } else {
-    reconPeloVideo = false
-    simular(pronto ? v.duration : 4)
+    simular(temVideo.value && pronto() ? v.duration : 4)
   }
+}
+function tocarRecon(v) {
+  if (estadoRecon.value !== 'rodando') return
+  reconPeloVideo = true
+  v.currentTime = 0
+  v.play().catch(() => { reconPeloVideo = false; simular(Number.isFinite(v.duration) ? v.duration : 4) })
+}
+let cancelarEspera = null
+function esperarVideo(v, ok, falha) {
+  const fim = (fn) => () => { cancelarEspera?.(); fn() }
+  const aoCarregarMeta = fim(ok), aoFalhar = fim(falha)
+  const limite = setTimeout(aoFalhar, 8000)
+  v.addEventListener('loadedmetadata', aoCarregarMeta, { once: true })
+  v.addEventListener('error', aoFalhar, { once: true })
+  cancelarEspera = () => {
+    clearTimeout(limite)
+    v.removeEventListener('loadedmetadata', aoCarregarMeta)
+    v.removeEventListener('error', aoFalhar)
+    cancelarEspera = null
+  }
+  if (v.readyState === 0) v.load()
 }
 function simular(segundos) {
   const inicio = performance.now()
@@ -432,11 +454,11 @@ function concluirRecon() {
   pararTimer()
   progresso.value = 1
   estadoRecon.value = 'pronto'
-  // Auto View On: o usuário viu o vídeo terminar. Off (ou sem vídeo): aviso de recon finalizada.
-  if (!reconPeloVideo) alertaFim.value = true
+  // O aviso de recon finalizada é só para Auto View Off; com On, o status abaixo da imagem confirma o fim.
+  if (!autoView.value) alertaFim.value = true
   reconPeloVideo = false
 }
-function pararTimer() { clearInterval(timerRecon); timerRecon = null }
+function pararTimer() { clearInterval(timerRecon); timerRecon = null; cancelarEspera?.() }
 
 // ── Graphic Retro: círculo sobre a imagem (frações do quadro) ──
 const circulo = ref({ cx: 0.5, cy: 0.5, r: 0.3 })
@@ -548,12 +570,11 @@ function handleQuit() { videoPlayer.value?.pause(); emit('quit') }
 /* parâmetros */
 .retro-params-section { flex-shrink: 0; }
 .retro-params-row { display: flex; gap: 6px; align-items: flex-start; }
-.retro-btn-vertical { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; padding-top: 104px; }
-.retro-label-btn { padding: 6px 10px; background: #0b2c5d; border: 1px solid #3c6eac; color: #f39c12; border-radius: 3px; font-weight: bold; text-align: center; }
 .retro-table-wrap { flex: 1; overflow-x: auto; overflow-y: hidden; min-width: 0; }
-.retro-table-wrap.desligada .retro-table-values { opacity: .55; }
+.retro-table-wrap.desligada .retro-table-values .retro-td:not(:first-child) { opacity: .55; }
+.th-retro { color: #f39c12; font-weight: bold; }
 /* Colunas de largura fixa e iguais nas 3 linhas: o cabeçalho rola junto com os valores. */
-.retro-table-preheader, .retro-table-header, .retro-table-values { display: grid; grid-template-columns: repeat(16, 75px); gap: 2px; width: max-content; }
+.retro-table-preheader, .retro-table-header, .retro-table-values { display: grid; grid-template-columns: repeat(18, 70px); gap: 2px; width: max-content; }
 .retro-table-preheader { margin-bottom: 2px; }
 .retro-th.vazio { background: transparent; border-color: transparent; }
 .retro-axial-tab { grid-column: span 2; display: flex; align-items: flex-end; justify-content: center; background: #0b2c5d; border: 1px solid #3c6eac; border-bottom: none; border-radius: 6px 6px 0 0; padding: 4px; min-height: 62px; }
@@ -581,7 +602,6 @@ function handleQuit() { videoPlayer.value?.pause(); emit('quit') }
 .retro-btn-quit:hover { background: #c82333; }
 .retro-btn-action { padding: 8px 14px; background: #3c6eac; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: var(--gama-font, 13px); font-weight: bold; }
 .retro-btn-action:hover { background: #2e5a8e; }
-.retro-bottom-bar .retro-btn-toggle { padding: 8px 14px; }
 
 /* modais */
 .retro-modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
