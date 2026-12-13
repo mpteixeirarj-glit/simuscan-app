@@ -22,11 +22,23 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.22.0'
+export const APP_VERSION = 'v0.23.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.23.0', data: '2026-12-13', titulo: "Gama: protocolo do exame com Bolus Tracking, Show Localizer e Enter",
+    itens: [
+      { tipo: 'Correção', texto: "Protocolo do exame: as opções da lista SFOV apareciam em branco e só ficavam legíveis com o mouse por cima." },
+      { tipo: 'Visual', texto: "mA Control: os botões OK, Cancel e Reset agora seguem o padrão dos outros quadros." },
+      { tipo: 'Simulação', texto: "As caixas de texto do protocolo (Start, End, No. Img, Interval, Tilt, Time, Prep Group e Window) só aceitam a edição depois do Enter, como no equipamento. Esc ou sair do campo desfaz, e um valor inválido mostra o motivo. Start e End digitados também movem a marcação no topograma." },
+      { tipo: 'Simulação', texto: "kV agora é uma lista com 100, 120 e 140 kV." },
+      { tipo: 'Simulação', texto: "Show Localizer vem ligado e mostra o topograma. Desligado, o topograma sai e o Dose Information aparece no lugar." },
+      { tipo: 'Novo', texto: "Bolus Tracking começa desligado. No quadro, as opções só ficam disponíveis com On ligado. Com On e Show Localizer, aparece no topograma uma linha de monitoramento sempre horizontal, que pode ser movida e ter o comprimento mudado. A altura dela é o Monitor Location." },
+      { tipo: 'Simulação', texto: "Breath Hold e Breath Time ficam em S quando Voice Command, Breathing Light e Timer estão ligados no Voice Lights Timer, e em N quando algum deles está desligado." }
+    ]
+  },
   {
     versao: 'v0.22.0', data: '2026-12-13', titulo: "Gama: topograma e marcação do exame no protocolo do exame",
     itens: [

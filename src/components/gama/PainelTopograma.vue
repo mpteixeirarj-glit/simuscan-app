@@ -59,6 +59,24 @@
               @pointerdown.stop="iniciar($event, a)"
             ></span>
           </div>
+
+          <!-- Linha de monitoramento do Bolus Tracking: sempre horizontal; muda posição e comprimento. -->
+          <div
+            v-if="linha"
+            class="linha-bolus"
+            :style="{ left: pct(linha.x), top: pct(linha.y), width: pct(linha.w) }"
+            tabindex="0"
+            role="slider"
+            aria-label="Linha de monitoramento do Bolus Tracking: arraste para mover; use as pontas para mudar o comprimento. Setas movem; Shift + esquerda/direita mudam o comprimento."
+            :aria-valuetext="rotuloLinha || undefined"
+            @pointerdown="iniciarLinha($event, 'mover')"
+            @keydown="tecladoLinha"
+          >
+            <span class="linha-traco"></span>
+            <span v-if="rotuloLinha" class="linha-rotulo">{{ rotuloLinha }}</span>
+            <span class="linha-ponta linha-ponta-w" @pointerdown.stop="iniciarLinha($event, 'w')"></span>
+            <span class="linha-ponta linha-ponta-e" @pointerdown.stop="iniciarLinha($event, 'e')"></span>
+          </div>
         </div>
         <span class="topo-legenda">{{ vistaAtual }}<template v-if="topograma"> · {{ topograma.nome }}</template> · Scout {{ vista + 1 }}<template v-if="!real"> (simulado)</template></span>
       </template>
@@ -81,9 +99,12 @@ const props = defineProps({
   // Marcação editável { x, y, w, h } em frações da imagem; null = sem marcação.
   marcacao: { type: Object, default: null },
   // Textos das bordas da marcação, ex.: { topo: 'S80.00', base: 'I40.00' }.
-  rotulos: { type: Object, default: null }
+  rotulos: { type: Object, default: null },
+  // Linha horizontal { x, y, w } (Bolus Tracking); null = sem linha.
+  linha: { type: Object, default: null },
+  rotuloLinha: { type: String, default: '' }
 })
-const emit = defineEmits(['update:vista', 'update:marcacao'])
+const emit = defineEmits(['update:vista', 'update:marcacao', 'update:linha'])
 
 const BASE_URL = import.meta.env.BASE_URL
 const ALCAS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
@@ -163,6 +184,45 @@ function teclado(ev) {
   ev.preventDefault()
   emit('update:marcacao', ev.shiftKey ? aplicar(d[1] ? 's' : 'e', props.marcacao, d[0], d[1]) : aplicar('mover', props.marcacao, d[0], d[1]))
 }
+
+// ── linha do Bolus Tracking: move em x/y, muda só o comprimento; nunca inclina ──
+let arrasteLinha = null
+function iniciarLinha(ev, modo) {
+  if (!props.linha || !quadro.value) return
+  ev.preventDefault()
+  const r = quadro.value.getBoundingClientRect()
+  arrasteLinha = { modo, x0: ev.clientX, y0: ev.clientY, larg: r.width, alt: r.height, ini: { ...props.linha } }
+  window.addEventListener('pointermove', moverLinha)
+  window.addEventListener('pointerup', pararLinha)
+  window.addEventListener('pointercancel', pararLinha)
+}
+function aplicarLinha(modo, ini, dx, dy) {
+  let { x, y, w } = ini
+  if (modo === 'mover') return { x: limitar(x + dx, 0, 1 - w), y: limitar(y + dy, 0, 1), w }
+  if (modo === 'w') { const nx = limitar(x + dx, 0, x + w - MIN); w += x - nx; x = nx }
+  if (modo === 'e') w = limitar(w + dx, MIN, 1 - x)
+  return { x, y, w }
+}
+function moverLinha(ev) {
+  if (!arrasteLinha) return
+  const { modo, ini } = arrasteLinha
+  emit('update:linha', aplicarLinha(modo, ini, (ev.clientX - arrasteLinha.x0) / arrasteLinha.larg, (ev.clientY - arrasteLinha.y0) / arrasteLinha.alt))
+}
+function pararLinha() {
+  arrasteLinha = null
+  window.removeEventListener('pointermove', moverLinha)
+  window.removeEventListener('pointerup', pararLinha)
+  window.removeEventListener('pointercancel', pararLinha)
+}
+function tecladoLinha(ev) {
+  const passo = 0.01
+  const d = { ArrowUp: [0, -passo], ArrowDown: [0, passo], ArrowLeft: [-passo, 0], ArrowRight: [passo, 0] }[ev.key]
+  if (!d || !props.linha) return
+  ev.preventDefault()
+  if (ev.shiftKey && d[0]) emit('update:linha', aplicarLinha('e', props.linha, d[0], 0))
+  else if (!ev.shiftKey) emit('update:linha', aplicarLinha('mover', props.linha, d[0], d[1]))
+}
+onUnmounted(pararLinha)
 </script>
 
 <style scoped>
@@ -194,6 +254,14 @@ function teclado(ev) {
 .alca-sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
 .alca-nw { top: -7px; left: -7px; cursor: nwse-resize; }
 .alca-se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+/* Linha do Bolus Tracking (área de toque de 16 px em volta do traço) */
+.linha-bolus { position: absolute; height: 16px; margin-top: -8px; cursor: move; touch-action: none; }
+.linha-bolus:focus-visible { outline: 2px solid #f39c12; outline-offset: 1px; }
+.linha-traco { position: absolute; left: 0; right: 0; top: 7px; border-top: 2px solid #3fd2ff; pointer-events: none; }
+.linha-rotulo { position: absolute; right: 0; bottom: 12px; padding: 0 4px; background: rgba(0,0,0,.7); color: #3fd2ff; font-size: 11px; font-family: monospace; white-space: nowrap; pointer-events: none; }
+.linha-ponta { position: absolute; top: 3px; width: 10px; height: 10px; background: #3fd2ff; border: 1px solid #0b2c5d; border-radius: 50%; cursor: ew-resize; touch-action: none; }
+.linha-ponta-w { left: -6px; }
+.linha-ponta-e { right: -6px; }
 @media (pointer: coarse) { .alca { width: 20px; height: 20px; } .alca-n, .alca-s { left: calc(50% - 10px); } .alca-e, .alca-w { top: calc(50% - 10px); } }
 @media (prefers-reduced-motion: reduce) { .topo-cortina { transition: none; } }
 </style>
