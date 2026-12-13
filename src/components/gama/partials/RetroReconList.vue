@@ -12,7 +12,7 @@
               <tr>
                 <th>PATIENT ID</th>
                 <th>PATIENT NAME</th>
-                <th>EXAM#</th>
+                <th>EXAM</th>
                 <th>DATE</th>
                 <th>TIME</th>
                 <th>SUITE</th>
@@ -27,7 +27,7 @@
               >
                 <td>{{ exam.patientId }}</td>
                 <td>{{ exam.patientName }}</td>
-                <td>{{ exam.examNum }}</td>
+                <td>{{ exam.examDesc }}</td>
                 <td>{{ exam.date }}</td>
                 <td>{{ exam.time }}</td>
                 <td>{{ exam.suite }}</td>

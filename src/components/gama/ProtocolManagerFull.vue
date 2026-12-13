@@ -184,10 +184,7 @@
               <td><CampoEnter v-model="s.tilt" rotulo="Tilt" :validar="validarNumero(-30, 30)" @erro="avisoCampo = $event" /></td>
               <td>
                 <select v-model="s.sfov">
-                  <option>PED Head</option><option>PED Body</option>
-                  <option>Small Head</option><option>Head</option>
-                  <option>Small Body</option><option>Medium Body</option>
-                  <option>Large Body</option>
+                  <option v-for="o in SFOVS" :key="o">{{ o }}</option>
                 </select>
               </td>
               <td>
@@ -233,17 +230,13 @@
           <!-- Recon -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'recon' }">
             <div class="data-pair"><div class="data-pair-label">Recon Type</div>
-              <select class="data-pair-value">
-                <option>Soft</option><option selected>Standard</option><option>Lung</option>
-                <option>Chest</option><option>Detail</option><option>Bone</option>
-                <option>Bone Plus</option><option>Edge</option>
+              <select class="data-pair-value" v-model="reconTypeProt">
+                <option v-for="o in RECON_TYPES" :key="o">{{ o }}</option>
               </select>
             </div>
             <div class="data-pair"><div class="data-pair-label">Kernel</div>
-              <select class="data-pair-value">
-                <option>Body Smooth</option><option selected>Body Standard</option><option>Body Sharp</option>
-                <option>Body Very Sharp</option><option>Body Ultra Sharp</option><option>Head Smooth</option>
-                <option>Head Standard</option><option>Head Sharp</option>
+              <select class="data-pair-value" v-model="kernelProt">
+                <option v-for="o in KERNELS" :key="o">{{ o }}</option>
               </select>
             </div>
             <div class="data-pair"><div class="data-pair-label">Window</div><CampoEnter v-model="janelaRecon" class="data-pair-value" rotulo="Window (WW/WL)" :validar="validarJanela" @erro="avisoCampo = $event" /></div>
@@ -487,6 +480,7 @@ import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import CampoEnter from '@/components/gama/CampoEnter.vue'
+import { SFOVS, RECON_TYPES, KERNELS } from '@/data/gama/reconstrucao.js'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
 import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero } from '@/data/gama/protocolos.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
@@ -832,6 +826,8 @@ const dicaRespiracao = 'Ligado (S) quando Voice Command, Breathing Light e Timer
 const avisoCampo = ref('')
 const prepGroup = ref('0.0')
 const janelaRecon = ref('400/50')
+const reconTypeProt = ref('Standard')
+const kernelProt = ref('Body Standard')
 const opcoesKv = (kv) => (KV_SCOUT.includes(String(kv)) ? KV_SCOUT : [...KV_SCOUT, String(kv)])
 function validarLocal(t) {
   const m = /^([SI])\s*(\d+(?:[.,]\d+)?)$/i.exec(String(t).trim())
