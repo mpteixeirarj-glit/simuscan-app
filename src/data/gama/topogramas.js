@@ -1,6 +1,11 @@
 // Imagens de topograma (scout) por região, enviadas pelo dono para imagens/ (AP e perfil).
-// O protocolo do exame ("2.2 TORAX ROTINA") escolhe a região pelo número; sem número, por palavra-chave.
+// Cada protocolo da lista única (protocolos.js) diz a sua região de topograma; para nomes fora da
+// lista (ex.: protocolos de usuário), a região sai por palavra-chave.
 // Cotovelos (6.3) usam a imagem do antebraço, que mostra a articulação, até haver uma imagem própria.
+import { acharProtocolo } from '@/data/gama/protocolos.js'
+
+// Região do topograma por região do corpo, para protocolos novos criados no Protocol Manager.
+export const TOPOGRAMA_DA_AREA = { cranio: 'cranio', torax: 'torax', abd_plv: 'abdplv', joelhos: 'mmii', pes: 'tornozeloPe', ombros: 'braco' }
 
 const REGIOES = {
   cranio:      { nome: 'Crânio',               ap: 'cranio-ap.png',       perfil: 'cranio-perfil.png' },
@@ -19,15 +24,6 @@ const REGIOES = {
   antebraco:   { nome: 'Antebraço',            ap: 'antibraco-ap.png',    perfil: 'antibraco-perfil.png' },
   mao:         { nome: 'Mão',                  ap: 'mão-ap.png',          perfil: 'mão-perfil.png' },
   punho:       { nome: 'Punho',                ap: 'punho-ap.png',        perfil: 'punho-perfil.png' }
-}
-
-const POR_NUMERO = {
-  '1.1': 'cranio', '1.2': 'cranio', '1.3': 'cranio', '1.4': 'cranio', '1.5': 'cranio', '1.6': 'cranio',
-  '2.1': 'cervical', '2.2': 'torax', '2.3': 'torax', '2.4': 'txAbdPlv', '2.5': 'torax', '2.6': 'txAbdPlv',
-  '3.1': 'abdplv', '3.2': 'abdplv', '3.3': 'abdplv', '3.4': 'pelveBacia', '3.5': 'txAbdPlv',
-  '4.1': 'joelhos', '4.2': 'joelhos', '4.3': 'coxa', '4.4': 'perna', '4.5': 'mmii',
-  '5.1': 'tornozeloPe', '5.2': 'tornozeloPe',
-  '6.1': 'ombros', '6.2': 'braco', '6.3': 'antebraco', '6.4': 'antebraco', '6.5': 'punho', '6.6': 'mao'
 }
 
 // Ordem importa: o mais específico primeiro.
@@ -55,8 +51,7 @@ const normalizar = (txt) => String(txt || '').normalize('NFD').replace(/[̀-ͯ]/
 
 export function topogramaDoProtocolo(protocolo) {
   const texto = normalizar(protocolo)
-  const numero = /^\s*(\d+\.\d+)/.exec(texto)?.[1]
-  const chave = (numero && POR_NUMERO[numero]) || POR_PALAVRA.find(([re]) => re.test(texto))?.[1]
+  const chave = acharProtocolo(protocolo)?.topograma || POR_PALAVRA.find(([re]) => re.test(texto))?.[1]
   const regiao = chave && REGIOES[chave]
   if (!regiao) return null
   const base = import.meta.env.BASE_URL + 'imagens/'

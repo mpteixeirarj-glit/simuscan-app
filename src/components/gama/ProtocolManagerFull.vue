@@ -22,7 +22,7 @@
                 :key="i"
                 :class="{ selected: selectedIndex === i }"
                 @click="selectProtocol(i)"
-              >{{ p.name }}</li>
+              >{{ p.name }}<span v-if="p.editado" class="marca-editado" title="Protocolo alterado por você"> · editado</span></li>
             </ul>
           </div>
         </div>
@@ -58,6 +58,16 @@
       </div>
 
       <div class="mgmt-buttons">
+        <p class="nota-salvar">
+          <template v-if="protocolos.alterado">As alterações nos protocolos estão salvas e valem nos exames simulados até você sair do SimuScan.</template>
+          <template v-else>Lista padrão do SimuScan. As alterações que você salvar aqui valem nos exames simulados até você sair do SimuScan.</template>
+        </p>
+        <button
+          class="btn-restaurar"
+          :disabled="!protocolos.alterado"
+          :title="protocolos.alterado ? 'Volta todos os protocolos ao padrão do SimuScan (função só do simulador)' : 'Nenhuma alteração para desfazer'"
+          @click="pedirRestauracao"
+        >Restaurar padrão SimuScan</button>
         <button @click="createNewProtocol">Novo</button>
         <button
           :disabled="!selectedProtocol || currentTab === 'service'"
@@ -406,8 +416,18 @@
     <div class="modal" v-show="showSuccessModal">
       <div class="modal-content">
         <h3>{{ exame ? '✓ Séries do exame confirmadas' : '✓ Protocolo salvo com sucesso!' }}</h3>
-        <p>{{ exame ? 'A aquisição das séries do exame é a próxima etapa do simulador (em breve).' : 'As alterações foram aplicadas ao protocolo.' }}</p>
+        <p>{{ exame ? 'A aquisição das séries do exame é a próxima etapa do simulador (em breve).' : 'As alterações foram salvas no protocolo e aparecem nos exames simulados até você sair do SimuScan.' }}</p>
         <button @click="showSuccessModal = false">OK</button>
+      </div>
+    </div>
+
+    <!-- Padrão restaurado -->
+    <div class="modal" v-if="showRestaurado" @click.self="showRestaurado = false">
+      <div class="modal-content modal-restaurado" role="alertdialog" aria-labelledby="restaurado-titulo">
+        <h3 id="restaurado-titulo">Padrão do SimuScan restaurado</h3>
+        <p>Todos os protocolos voltaram aos valores originais do simulador.</p>
+        <p class="aviso-educacional">Lembrete: esta função existe só no SimuScan, para fins educacionais. Nos aparelhos reais não há como voltar ao padrão: alterações de protocolo devem ser feitas somente com supervisão, e lá elas são permanentes.</p>
+        <button @click="showRestaurado = false">OK</button>
       </div>
     </div>
 
@@ -429,6 +449,8 @@ import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
+import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero } from '@/data/gama/protocolos.js'
+import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
 import '@/assets/css/gama-tela.css'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 
@@ -488,50 +510,13 @@ const thicknessCfg = reactive({ detectorCoverage: '40.0', helicalThickness: '1.2
 const smartPrepCfg = reactive({ on: true, dynamicTransition: false, showLocalizer: false, autoVoice: false, autoMinDelay: false, monitorLocation: 'I400.00', ma: 40, monitoringDelay: 10.0, monitoringISD: 2.5, enhancementThreshold: 50, diagnosticDelay: 8.2 })
 
 // ── Protocol database ──────────────────────────────────────────────────────
-const protocolDatabase = reactive({
-  gama: [
-    { name: 'CRANIO ROTINA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'CRANIO ANGIO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'CRANIO PERFUSAO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'FACE', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'SEIOS DA FACE', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'OUVIDO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'PESCOCO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'TORAX ROTINA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'TORAX ALTA RESOLUCAO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'TORAX ANGIO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'ABDOME ROTINA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'ABDOME MULTIFASICO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'PELVE', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'COLUNA CERVICAL', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'COLUNA TORACICA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'COLUNA LOMBAR', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'EXTREMIDADES SUP', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Small Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'COTOVELOS', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Small Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'PUNHOS', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Small Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'MAOS', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Small Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'EXTREMIDADES INF', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Small Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'ANGIOGRAFIA CORONARIA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'SCORE DE CALCIO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'PEDIATRICO CRANIO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'PED Head', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'PEDIATRICO TORAX', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'PED Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'PEDIATRICO ABDOME', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'PED Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'UROGRAFIA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'ENTEROGRAFIA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'COLONOGRAFIA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'BIOPSIA GUIADA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'CORPO INTEIRO', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-    { name: 'DENSIDADE OSSEA', images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' },
-  ],
-  user: [
-    { name: 'USER PROTOCOL 1', images: '1-20', scanType: 'Helical Full', start: 'I350.00', end: 'I150.00', noImg: '20', thick: '2.5', interval: '2.5', tilt: '0', sfov: 'Medium Body', kv: '120', ma: '400', time: '0.8', ctdivol: '65.20', dlp: '980.50', doseEff: '75.40' },
-    { name: 'USER PROTOCOL 2', images: '1-25', scanType: 'Helical Full', start: 'I300.00', end: 'I100.00', noImg: '25', thick: '1.5', interval: '1.5', tilt: '0', sfov: 'Large Body', kv: '120', ma: '350', time: '0.7', ctdivol: '58.90', dlp: '850.75', doseEff: '68.20' },
-  ],
-  service: PROTOCOLOS_SERVICO.map(p => ({ name: p.nome, description: p.descricao })),
-})
+// Gama e User vêm da lista única (protocolos.js), com as alterações salvas até o usuário sair.
+const protocolos = useProtocolos()
+const protocolosServico = PROTOCOLOS_SERVICO.map(p => ({ name: p.nome, description: p.descricao }))
+const listaDaAba = (tab) => (tab === 'service' ? protocolosServico : protocolos[tab])
 
 // ── Computed ───────────────────────────────────────────────────────────────
-const currentProtocols = computed(() => protocolDatabase[currentTab.value] || [])
+const currentProtocols = computed(() => listaDaAba(currentTab.value) || [])
 const selectedProtocol = computed(() => selectedIndex.value >= 0 ? currentProtocols.value[selectedIndex.value] : null)
 
 const cabecalhoEditor = computed(() => {
@@ -558,42 +543,47 @@ function selectProtocol(i) {
 }
 
 function createNewProtocol() {
+  // Na aba Gama, o protocolo novo entra na região do protocolo selecionado, com o próximo número.
+  const extra = {}
+  if (currentTab.value === 'gama') {
+    const area = selectedProtocol.value?.regiao || 'cranio'
+    const numero = proximoNumero(area)
+    Object.assign(extra, { numero, regiao: area, topograma: TOPOGRAMA_DA_AREA[area], name: `${numero} NOVO PROTOCOLO` })
+  }
   selectedIndex.value = -1
   openEditor({
     name: 'NOVO PROTOCOLO',
     images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00',
     noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head',
     kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31',
+    ...extra
   })
 }
 
 function deleteSelected() {
   if (!selectedProtocol.value || currentTab.value === 'service') return
   showConfirm('Tem certeza que deseja excluir este protocolo?', () => {
-    protocolDatabase[currentTab.value].splice(selectedIndex.value, 1)
+    listaDaAba(currentTab.value).splice(selectedIndex.value, 1)
     selectedIndex.value = -1
+    salvarProtocolos()
   })
 }
 
 // ── Editor actions ─────────────────────────────────────────────────────────
+const SERIE_CAMPOS = ['images', 'scanType', 'start', 'end', 'noImg', 'thick', 'interval', 'tilt', 'sfov', 'kv', 'ma', 'time']
+const PADRAO_SERIE = { images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head', kv: '120', ma: '450', time: '0.6' }
+
 function openEditor(protocol) {
   editorProtocol.value = protocol
-  seriesData.value = [
-    {
-      images: protocol.images || '1-29',
-      scanType: protocol.scanType || 'Helical Full',
-      start: protocol.start || 'I400.00',
-      end: protocol.end || 'I200.00',
-      noImg: protocol.noImg || '29',
-      thick: protocol.thick || '1.25',
-      interval: protocol.interval || '1.25',
-      tilt: protocol.tilt || '0',
-      sfov: protocol.sfov || 'Head',
-      kv: protocol.kv || '120',
-      ma: protocol.ma || '450',
-      time: protocol.time || '0.6',
-    }
-  ]
+  // Protocolo já editado: volta com as séries, o posicionamento, os botões e a voz salvos.
+  seriesData.value = protocol.series?.length
+    ? protocol.series.map(x => ({ ...x }))
+    : [Object.fromEntries(SERIE_CAMPOS.map(k => [k, protocol[k] || PADRAO_SERIE[k]]))]
+  dir.value = protocol.dir || 'HF'
+  posIdx.value = protocol.posIdx ?? 0
+  anatRef.value = protocol.anatRef || 'OM'
+  toggles.value = { autoStore: true, autoPacs: false, doseReport: false, doseSr: false, ...(protocol.toggles || {}) }
+  voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || {}) }
   currentSeriesNum.value = 1
   activeIconTab.value = 'prep'
   showEditor.value = true
@@ -610,28 +600,54 @@ function cancelEdit() {
 function acceptEdit() {
   const tab = currentTab.value
   if (tab === 'service') { showEditor.value = false; return }
+  // No exame, o Accept confirma só as séries deste exame: o protocolo salvo não muda.
+  if (props.exame) { showSuccessModal.value = true; return }
+  const lista = listaDaAba(tab)
   const idx = selectedIndex.value
-  const updated = { ...editorProtocol.value, ...seriesData.value[0] }
-  if (idx >= 0 && idx < protocolDatabase[tab].length) {
-    protocolDatabase[tab][idx] = updated
-  } else {
-    protocolDatabase[tab].push(updated)
+  const updated = {
+    ...editorProtocol.value,
+    ...seriesData.value[0],
+    series: seriesData.value.map(x => ({ ...x })),
+    dir: dir.value,
+    posIdx: posIdx.value,
+    anatRef: anatRef.value,
+    toggles: { ...toggles.value },
+    voz: { ...voiceCfg.value },
+    editado: true
   }
+  if (idx >= 0 && idx < lista.length) {
+    lista[idx] = updated
+  } else {
+    lista.push(updated)
+    if (tab === 'gama') lista.sort(compararNumero)
+  }
+  salvarProtocolos()
   showSuccessModal.value = true
-  if (props.exame) return
   setTimeout(() => { showSuccessModal.value = false; showEditor.value = false }, 1500)
 }
 
-// Nomes da Seleção ("1.1 CRANIO ROTINA") e do Protocol Manager ("CRANIO ROTINA") ainda diferem (Bloco 12).
+function pedirRestauracao() {
+  showConfirm(AVISO_RESTAURAR, () => {
+    restaurarPadrao()
+    selectedIndex.value = -1
+    showRestaurado.value = true
+  })
+}
+const showRestaurado = ref(false)
+const AVISO_RESTAURAR = 'Restaurar o padrão do SimuScan? Todas as alterações feitas nos protocolos serão apagadas. '
+  + 'Esta função existe somente no simulador, para fins educacionais. Nos aparelhos reais ela não existe: '
+  + 'alterações de protocolo devem ser feitas somente com supervisão, e lá elas são permanentes.'
+
 const normalizarNome = (nome) => String(nome || '').replace(/^\s*\d+(\.\d+)*\s*/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()
 
 onMounted(() => {
   if (!props.exame) return
   currentTab.value = 'gama'
   const alvo = normalizarNome(props.exame.protocolo)
-  const idx = protocolDatabase.gama.findIndex(p => normalizarNome(p.name) === alvo)
+  const achado = acharProtocolo(props.exame.protocolo)
+  const idx = achado ? protocolos.gama.indexOf(achado) : -1
   selectedIndex.value = idx
-  openEditor(idx >= 0 ? protocolDatabase.gama[idx] : {
+  openEditor(achado || {
     name: alvo || 'PROTOCOLO DO EXAME',
     images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00',
     noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body',
@@ -730,6 +746,15 @@ function applyThickness() {
 .mgmt-buttons .btn-delete:hover:not(:disabled) { background: #c82333; }
 .mgmt-buttons .cancel { background: #dc3545; }
 .mgmt-buttons .cancel:hover { background: #c82333; }
+.mgmt-buttons .nota-salvar { margin: 0 auto 0 0; align-self: center; max-width: 520px; color: #aac4e6; font-size: var(--gama-font, 13px); line-height: 1.35; }
+.mgmt-buttons .btn-restaurar { background: #6c4a00; border: 1px solid #f39c12; }
+.mgmt-buttons .btn-restaurar:hover:not(:disabled) { background: #8a5f00; }
+.mgmt-buttons .btn-restaurar:disabled { border-color: transparent; }
+.marca-editado { color: #f39c12; font-size: .85em; font-weight: normal; }
+#protocol-list-manager li.selected .marca-editado { color: #000; }
+.modal-restaurado { max-width: 480px; }
+.modal-restaurado p { line-height: 1.45; }
+.aviso-educacional { background: rgba(243,156,18,.15); border: 1px solid #f39c12; border-radius: 6px; padding: 10px; }
 
 /* EDITOR VIEW */
 .pm-wrapper.modo-exame { min-height: 0; height: 100%; overflow-y: auto; }

@@ -55,6 +55,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useProtocolos, REGIOES_PROTOCOLO } from '@/data/gama/protocolos.js'
 const emit = defineEmits(['close', 'start-exam'])
 
 const firstNames = ['João','Maria','Pedro','Ana','Carlos','Mariana','Ricardo','Camila','Felipe','Juliana','Rafael','Helena','Heitor','Arthur','Aurora','Gustav','Rebeca','Iris','Ravi']
@@ -62,14 +63,16 @@ const lastNames = ['Nascimento Silva','Silva Santos','Oliveira Machado','Souza L
 const referringPhysicians = ['Dr. Rafael','Dr. Leticia','Dra. Renata','Dr. Bruno','Dra. Fernando']
 const radiologist = ['Dr. Grance','Dra. Virgilio']
 const operator = ['Marcos','Raquel','Oliver']
-const histories = ['Dor abdominal','Trauma na cabeça','Acompanhamento pós-cirúrgico','Dores no joelho','Suspeita de fratura']
-const examDescriptions = [
-  { desc: 'CRANIO', protocol: '1.1 CRANIO ROTINA' },
-  { desc: 'TORAX', protocol: '2.2 TORAX ROTINA' },
-  { desc: 'ABDOME TOTAL', protocol: '3.1 ABD PELVE ROTINA' },
-  { desc: 'JOELHO DIREITO', protocol: '4.1 JOELHOS' },
-  { desc: 'OMBRO ESQUERDO', protocol: '6.1 OMBROS' }
-]
+// Histórias clínicas plausíveis por região do corpo.
+const HISTORIAS = {
+  cranio: ['Cefaleia intensa', 'Trauma craniano', 'Tontura e perda de equilíbrio'],
+  torax: ['Dispneia', 'Tosse persistente', 'Dor torácica'],
+  abd_plv: ['Dor abdominal', 'Acompanhamento pós-cirúrgico', 'Suspeita de cálculo renal'],
+  joelhos: ['Dores no joelho', 'Suspeita de fratura', 'Trauma em membro inferior'],
+  pes: ['Entorse de tornozelo', 'Suspeita de fratura', 'Dor no pé ao apoiar'],
+  ombros: ['Dor no ombro', 'Suspeita de fratura', 'Trauma em membro superior']
+}
+const protocolos = useProtocolos()
 
 const patients = ref([])
 const selectedIndex = ref(-1)
@@ -77,9 +80,8 @@ const selected = computed(() => selectedIndex.value >= 0 ? patients.value[select
 
 function rand(arr) { return arr[Math.floor(Math.random() * arr.length)] }
 
-function generatePatient() {
+function generatePatient(exam) {
   const fn = rand(firstNames), ln = rand(lastNames)
-  const exam = rand(examDescriptions)
   const year = 1945 + Math.floor(Math.random() * 50)
   return {
     name: `${fn} ${ln}`,
@@ -91,18 +93,27 @@ function generatePatient() {
     age: new Date().getFullYear() - year,
     weight: (Math.random() * 50 + 50).toFixed(1),
     height: (Math.random() * 50 + 150).toFixed(0),
-    examDescription: exam.desc,
-    protocol: exam.protocol,
+    examDescription: exam.name.replace(/^\d+(\.\d+)*\s*/, ''),
+    protocol: exam.name,
     referringPhysician: rand(referringPhysicians),
     radiologist: rand(radiologist),
     operator: rand(operator),
-    history: rand(histories)
+    history: rand(HISTORIAS[exam.regiao] || ['Investigação clínica'])
   }
 }
 
+// Um ou dois exames de cada região do corpo (o protocolo pode repetir), em ordem aleatória.
 function generate() {
-  const n = 5 + Math.floor(Math.random() * 4)
-  patients.value = Array.from({ length: n }, generatePatient)
+  const exames = REGIOES_PROTOCOLO.flatMap(r => {
+    const daRegiao = protocolos.gama.filter(p => p.regiao === r.area)
+    if (!daRegiao.length) return []
+    return Array.from({ length: 1 + Math.floor(Math.random() * 2) }, () => rand(daRegiao))
+  })
+  for (let i = exames.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [exames[i], exames[j]] = [exames[j], exames[i]]
+  }
+  patients.value = exames.map(exam => generatePatient(exam))
   selectedIndex.value = -1
 }
 
