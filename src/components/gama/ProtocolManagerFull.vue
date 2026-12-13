@@ -225,7 +225,12 @@
             <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Hold</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
             <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Time</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
             <div class="data-pair"><div class="data-pair-label">Voice Lights Timer</div><button class="data-pair-value" @click="showVoiceLightsModal = true">Configure</button></div>
-            <div class="data-pair"><div class="data-pair-label">Cine Duration</div><div class="data-pair-value">2.0</div></div>
+            <!-- Cine Duration = vídeo do protocolo (página seguinte) + Prep Group + Preset Delay do Voice Lights Timer -->
+            <div class="data-pair" :title="dicaCine">
+              <div class="data-pair-label">Cine Duration (s)</div>
+              <div class="data-pair-value">{{ cineDuration.toFixed(2) }}</div>
+              <small class="cine-detalhe">{{ detalheCine }}</small>
+            </div>
           </div>
           <!-- Recon -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'recon' }">
@@ -416,25 +421,27 @@
         <h3 id="bolus-titulo">Bolus Tracking</h3>
         <div class="modal-row">
           <div class="modal-column right">
-            <button class="toggle-button" :class="{ active: bolus.on }" :aria-pressed="bolus.on" @click="bolus.on = !bolus.on">{{ bolus.on ? 'On' : 'Off' }}</button><br>
+            <button class="toggle-button" :class="{ active: bolus.on }" :aria-pressed="bolus.on" @click="alternarBolus">{{ bolus.on ? 'On' : 'Off' }}</button><br>
             <button class="toggle-button" :class="{ active: bolus.dynamicTransition }" :disabled="!bolus.on" @click="bolus.dynamicTransition = !bolus.dynamicTransition">Dynamic Transition</button>
           </div>
           <div class="modal-column">
             <button class="toggle-button" :class="{ active: bolus.showLocalizer }" :disabled="!bolus.on" @click="bolus.showLocalizer = !bolus.showLocalizer">Show Localizer</button><br>
             <button class="toggle-button" :class="{ active: bolus.autoVoice }" :disabled="!bolus.on" @click="bolus.autoVoice = !bolus.autoVoice">Voice Command Pre-Message</button><br>
-            <button class="toggle-button" :class="{ active: bolus.autoMinDelay }" :disabled="!bolus.on" @click="bolus.autoMinDelay = !bolus.autoMinDelay">Auto Minimum Delay</button>
+            <button class="toggle-button" :class="{ active: bolus.autoMinDelay }" :disabled="!bolus.on" @click="alternarAutoMinDelay">Auto Minimum Delay</button>
           </div>
         </div>
         <p v-if="!bolus.on" class="nota-bolus">Ligue <strong>On</strong> para configurar o Bolus Tracking.</p>
         <p v-else-if="bolus.showLocalizer" class="nota-bolus">Show Localizer: a linha de monitoramento aparece no topograma. Arraste para mudar a posição e use as pontas para mudar o tamanho; ela fica sempre na horizontal.</p>
-        <div class="modal-grid" style="grid-template-columns:repeat(3,1fr);margin:20px 0" @keydown.enter.prevent="aceitarBolus">
-          <div class="input-group"><label>Monitor Location</label><input type="text" v-model="bolus.monitorLocation" :disabled="!bolus.on"></div>
-          <div class="input-group"><label>mA</label><input type="number" v-model="bolus.ma" :disabled="!bolus.on"></div>
-          <div class="input-group"><label>Monitoring Delay</label><input type="number" v-model="bolus.monitoringDelay" step="0.1" :disabled="!bolus.on"></div>
-          <div class="input-group"><label>Monitoring ISD</label><input type="number" v-model="bolus.monitoringISD" step="0.1" :disabled="!bolus.on"></div>
-          <div class="input-group"><label>Enhancement Threshold</label><input type="number" v-model="bolus.enhancementThreshold" :disabled="!bolus.on"></div>
-          <div class="input-group"><label>Diagnostic Delay</label><input type="number" v-model="bolus.diagnosticDelay" step="0.1" :disabled="!bolus.on"></div>
+        <!-- Caixas no padrão do console: Enter aceita só a caixa (não fecha o quadro); Accept/Cancel fecham. -->
+        <div class="modal-grid" style="grid-template-columns:repeat(3,1fr);margin:20px 0">
+          <div class="input-group"><label>Monitor Location</label><CampoEnter v-model="bolus.monitorLocation" rotulo="Monitor Location" :validar="validarLocal" :disabled="!bolus.on" @erro="erroBolus = $event" /></div>
+          <div class="input-group"><label>mA</label><CampoEnter v-model="bolus.ma" rotulo="mA" :validar="validarNumero(10, 600, 0)" :disabled="!bolus.on" @erro="erroBolus = $event" /></div>
+          <div class="input-group"><label>Monitoring Delay (s)</label><CampoEnter v-model="bolus.monitoringDelay" rotulo="Monitoring Delay" :validar="validarNumero(0, 60, 1)" :disabled="!bolus.on" @erro="erroBolus = $event" /></div>
+          <div class="input-group"><label>Monitoring ISD (s)</label><CampoEnter v-model="bolus.monitoringISD" rotulo="Monitoring ISD" :validar="validarNumero(0.5, 10, 1)" :disabled="!bolus.on" @erro="erroBolus = $event" /></div>
+          <div class="input-group"><label>Enhancement Threshold (HU)</label><CampoEnter v-model="bolus.enhancementThreshold" rotulo="Enhancement Threshold" :validar="validarNumero(10, 500, 0)" :disabled="!bolus.on" @erro="erroBolus = $event" /></div>
+          <div class="input-group"><label>Diagnostic Delay (s)</label><CampoEnter v-model="bolus.diagnosticDelay" rotulo="Diagnostic Delay" :validar="validarNumero(0, 60, 1)" :disabled="!bolus.on" @erro="erroBolus = $event" /></div>
         </div>
+        <p v-if="bolus.on && bolus.autoMinDelay" class="nota-bolus">Auto Minimum Delay: o Diagnostic Delay ficou {{ bolus.reducaoAuto }} s menor.</p>
         <p v-if="erroBolus" class="aviso-campo" role="alert">⚠ {{ erroBolus }}</p>
         <div class="modal-acoes">
           <button class="btn-modal" @click="aceitarBolus">Accept</button>
@@ -482,6 +489,7 @@ import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { SFOVS, RECON_TYPES, KERNELS } from '@/data/gama/reconstrucao.js'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
+import { videosDoProtocolo, duracaoVideo } from '@/data/gama/videos.js'
 import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero } from '@/data/gama/protocolos.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
 import '@/assets/css/gama-tela.css'
@@ -543,7 +551,7 @@ const scanTypeCfg = reactive({ scanType: 'Axial', cardiacMode: '', rotationTime:
 const maCfg = reactive({ autoMa: true, manualMa: false, refNoiseIndex: 21.45, doseSteps: 6, noiseIndex: 15.01, maMin: 10, maMax: 500, doseReductionAuto: 30, smartMa: true, manualRef: 450, manualAct: 450, doseReductionManual: 0 })
 const voiceCfg = ref(configVozPadrao())
 const thicknessCfg = reactive({ detectorCoverage: '40.0', helicalThickness: '1.25', pitchSpeed: '0.984:1 39.37', rotationTime: '0.6' })
-const BOLUS_PADRAO = { on: false, dynamicTransition: false, showLocalizer: false, autoVoice: false, autoMinDelay: false, monitorLocation: 'I400.00', ma: 40, monitoringDelay: 10.0, monitoringISD: 2.5, enhancementThreshold: 50, diagnosticDelay: 8.2 }
+const BOLUS_PADRAO = { on: false, dynamicTransition: false, showLocalizer: false, autoVoice: false, autoMinDelay: false, reducaoAuto: 0, monitorLocation: 'I400.00', ma: '40', monitoringDelay: '10.0', monitoringISD: '2.5', enhancementThreshold: '50', diagnosticDelay: '8.2' }
 const smartPrepCfg = reactive({ ...BOLUS_PADRAO })
 
 // ── Protocol database ──────────────────────────────────────────────────────
@@ -787,6 +795,24 @@ function abrirBolus() {
   erroBolus.value = ''
   showSmartPrepModal.value = true
 }
+// On liga junto o Show Localizer (a linha de monitoramento); Off bloqueia todas as outras opções.
+function alternarBolus() {
+  bolus.on = !bolus.on
+  bolus.showLocalizer = bolus.on
+}
+// Auto Minimum Delay: tira 3,5 s do Diagnostic Delay (sem passar de zero); desligado, devolve o que tirou.
+const REDUCAO_AUTO_MIN = 3.5
+function alternarAutoMinDelay() {
+  const atual = Number(bolus.diagnosticDelay) || 0
+  if (!bolus.autoMinDelay) {
+    bolus.reducaoAuto = Math.min(REDUCAO_AUTO_MIN, atual)
+    bolus.diagnosticDelay = (atual - bolus.reducaoAuto).toFixed(1)
+  } else {
+    bolus.diagnosticDelay = (atual + (bolus.reducaoAuto || 0)).toFixed(1)
+    bolus.reducaoAuto = 0
+  }
+  bolus.autoMinDelay = !bolus.autoMinDelay
+}
 function aceitarBolus() {
   if (bolus.on && !/^[SI]\s*\d+(\.\d+)?$/i.test(String(bolus.monitorLocation).trim())) {
     erroBolus.value = 'Monitor Location: use S ou I seguido da posição em mm (ex.: I120 ou S35.5).'
@@ -827,6 +853,24 @@ const avisoCampo = ref('')
 const prepGroup = ref('0.0')
 const janelaRecon = ref('400/50')
 const reconTypeProt = ref('Standard')
+
+// ── Cine Duration ──
+const duracaoVideoProtocolo = ref(null)
+watch(() => editorProtocol.value?.name, async (nome) => {
+  const serie = videosDoProtocolo(nome || props.exame?.protocolo)[0]
+  duracaoVideoProtocolo.value = null
+  if (serie) {
+    const d = await duracaoVideo(serie.chave)
+    if (editorProtocol.value?.name === nome) duracaoVideoProtocolo.value = d
+  }
+}, { immediate: true })
+const presetDelay = computed(() => { const d = Number(voiceCfg.value.delay); return Number.isFinite(d) ? d : 3 })
+const cineDuration = computed(() => (duracaoVideoProtocolo.value || 0) + (Number(prepGroup.value) || 0) + presetDelay.value)
+const detalheCine = computed(() => {
+  const video = duracaoVideoProtocolo.value == null ? 'sem vídeo' : `vídeo ${duracaoVideoProtocolo.value.toFixed(2)}`
+  return `${video} + prep ${(Number(prepGroup.value) || 0).toFixed(1)} + delay ${presetDelay.value}`
+})
+const dicaCine = 'Tempo do vídeo da aquisição deste protocolo + Prep Group + Preset Delay Time (Voice Lights Timer), em segundos.'
 const kernelProt = ref('Body Standard')
 const opcoesKv = (kv) => (KV_SCOUT.includes(String(kv)) ? KV_SCOUT : [...KV_SCOUT, String(kv)])
 function validarLocal(t) {
@@ -968,6 +1012,7 @@ function applyThickness() {
 .aviso-campo { color: #ffb3b3; font-weight: bold; }
 .estado-resp { color: #9aa9bd; }
 .estado-resp.ligado { color: #f39c12; }
+.cine-detalhe { display: block; margin-top: 2px; color: #8aa0bd; font-size: 11px; }
 .nota-bolus { margin: 8px 0 0; color: #aac4e6; font-size: .9em; line-height: 1.4; }
 .modal-acoes { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
 .toggle-button:disabled, .toggle-button:disabled:hover { opacity: .4; cursor: not-allowed; background: #1c4e8c; }

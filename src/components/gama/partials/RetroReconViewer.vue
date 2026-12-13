@@ -198,9 +198,9 @@
       <button class="retro-btn-action" @click="handleListExams">List Exams</button>
     </div>
 
-    <!-- MODAL: Recon Options (edita uma cópia: OK aplica, Cancel descarta, Enter = OK) -->
+    <!-- MODAL: Recon Options (edita uma cópia: Enter aceita só a caixa; OK aplica, Cancel descarta) -->
     <div v-if="reconOptsRascunho" class="retro-modal" @click.self="reconOptsRascunho = null">
-      <div class="retro-modal-box" role="dialog" aria-labelledby="recon-opt-titulo" @keydown.enter.prevent="aplicarReconOptions">
+      <div class="retro-modal-box" role="dialog" aria-labelledby="recon-opt-titulo">
         <h3 id="recon-opt-titulo">Recon Options</h3>
         <label class="recon-opt-row">
           <span class="recon-opt-label">Filtro (Recon Type)</span>
@@ -216,15 +216,15 @@
         </label>
         <label class="recon-opt-row">
           <span class="recon-opt-label">Janela (WW)</span>
-          <input type="number" class="recon-opt-input" v-model.number="reconOptsRascunho.janela">
+          <CampoEnter v-model="reconOptsRascunho.janela" class="recon-opt-input" rotulo="Janela (WW)" :validar="validarInteiro(1, 4000)" @erro="avisoModal = $event" />
         </label>
         <label class="recon-opt-row">
           <span class="recon-opt-label">Center (WL)</span>
-          <input type="number" class="recon-opt-input" v-model.number="reconOptsRascunho.center">
+          <CampoEnter v-model="reconOptsRascunho.center" class="recon-opt-input" rotulo="Center (WL)" :validar="validarInteiro(-1000, 3000)" @erro="avisoModal = $event" />
         </label>
         <label class="recon-opt-row">
           <span class="recon-opt-label">Filtro de Ruído</span>
-          <input type="text" class="recon-opt-input" v-model="reconOptsRascunho.filtroRuido">
+          <CampoEnter v-model="reconOptsRascunho.filtroRuido" class="recon-opt-input" rotulo="Filtro de Ruído" :validar="validarRuido" @erro="avisoModal = $event" />
         </label>
         <div class="recon-opt-row">
           <span class="recon-opt-label">Ativo</span>
@@ -232,6 +232,7 @@
             {{ reconOptsRascunho.ativo ? 'Y' : 'N' }}
           </button>
         </div>
+        <p v-if="avisoModal" class="aviso-campo" role="alert">⚠ {{ avisoModal }}</p>
         <div class="retro-modal-acoes">
           <button class="retro-btn-modal" @click="aplicarReconOptions">OK</button>
           <button class="retro-btn-modal" @click="reconOptsRascunho = null">Cancel</button>
@@ -364,7 +365,18 @@ const totalImagens = computed(() => Number(noOfImages.value) || 0)
 
 // ── Recon Options ──
 const reconOptsRascunho = ref(null)
-function abrirReconOptions() { reconOptsRascunho.value = { ...reconOpts, reconType: reconType.value } }
+const avisoModal = ref('')
+function abrirReconOptions() { avisoModal.value = ''; reconOptsRascunho.value = { ...reconOpts, reconType: reconType.value } }
+const validarInteiro = (min, max) => (t) => {
+  const n = Number(String(t).trim())
+  if (String(t).trim() === '' || !Number.isInteger(n)) return { erro: 'digite um número inteiro' }
+  if (n < min || n > max) return { erro: `use de ${min} a ${max}` }
+  return { valor: n }
+}
+function validarRuido(t) {
+  const v = String(t).trim().toUpperCase()
+  return /^[A-Z0-9]{1,6}$/.test(v) ? { valor: v } : { erro: 'de 1 a 6 letras ou números (ex.: SS30)' }
+}
 function aplicarReconOptions() {
   const { reconType: rt, ...resto } = reconOptsRascunho.value
   Object.assign(reconOpts, resto)

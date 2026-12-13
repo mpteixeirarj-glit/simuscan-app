@@ -22,11 +22,21 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.24.1'
+export const APP_VERSION = 'v0.25.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.25.0', data: '2026-12-13', titulo: "Gama: Preset Delay, Cine Duration e Bolus Tracking no padrão",
+    itens: [
+      { tipo: 'Correção', texto: "Aquisição do scout: ao terminar o último scout, o protocolo do exame abre na hora (antes havia uma espera de 4 s)." },
+      { tipo: 'Simulação', texto: "Preset Delay Time (Voice Command & Breathing Lights) agora vale 3 s por padrão e é a espera entre o comando de voz Pre e o raio X. O topograma já usa esse tempo, que entra no Delay Timer, no tempo total e no More Info. A caixa só aceita a edição com Enter." },
+      { tipo: 'Simulação', texto: "Protocolo do exame: Cine Duration mostra o tempo exato do vídeo da aquisição do protocolo, somado ao Prep Group (segundos) e ao Preset Delay, com o detalhe da conta embaixo." },
+      { tipo: 'Simulação', texto: "Bolus Tracking: ligar On já ativa o Show Localizer. Auto Minimum Delay diminui 3,5 s do Diagnostic Delay, e desligá-lo devolve o tempo." },
+      { tipo: 'Correção', texto: "Bolus Tracking e Recon Options (Retro Recon): o Enter aceita só a caixa, com borda laranja, sem fechar o quadro. O quadro fecha com Accept/OK ou Cancel." }
+    ]
+  },
   {
     versao: 'v0.24.1', data: '2026-12-13', titulo: "Gama: Retro Recon com Auto View corrigido e lista completa",
     itens: [
