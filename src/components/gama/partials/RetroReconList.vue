@@ -118,19 +118,19 @@ const firstNames = ['João','Maria','Pedro','Ana','Carlos','Mariana','Ricardo','
 const lastNames = ['Nascimento Silva','Silva Santos','Oliveira Machado','Souza Lima','Pereira Gomes','Ferreira Lima','Almeida da Silva','Rodrigues Gomes','Gomes Lima','Pereira Alves','Teixeira da Silva','Amaral Lopes']
 
 const examTypes = [
-  { type: 'cranio',    desc: 'Crânio S/C',         video: 'cranio.mp4' },
-  { type: 'face',      desc: 'Face',                video: 'face.mp4' },
-  { type: 'pescoco',   desc: 'Pescoço S/C',         video: 'pescoco.mp4' },
-  { type: 'torax',     desc: 'Tórax',               video: 'torax.mp4' },
-  { type: 'abd_sc',    desc: 'Abdômen e Pelve S/C', video: 'abdomen_sc.mp4' },
-  { type: 'abd_cc',    desc: 'Abdômen e Pelve C/C', video: 'abdomen_cc.mp4' },
-  { type: 'col_cerv',  desc: 'Col. Cervical',       video: 'col_cervical.mp4' },
-  { type: 'col_dors',  desc: 'Col. Dorsal',         video: 'col_dorsal.mp4' },
-  { type: 'col_lomb',  desc: 'Col. Lombar',         video: 'col_lombar.mp4' },
-  { type: 'bacia',     desc: 'Bacia',               video: 'bacia.mp4' },
-  { type: 'joelho',    desc: 'Joelho',              video: 'joelho.mp4' },
-  { type: 'tornozelo', desc: 'Tornozelo',           video: 'tornozelo.mp4' },
-  { type: 'pe',        desc: 'Pé',                  video: 'pe.mp4' },
+  { type: 'cranio',    desc: 'Crânio S/C' },
+  { type: 'face',      desc: 'Face' },
+  { type: 'pescoco',   desc: 'Pescoço S/C' },
+  { type: 'torax',     desc: 'Tórax' },
+  { type: 'abd_sc',    desc: 'Abdômen e Pelve S/C' },
+  { type: 'abd_cc',    desc: 'Abdômen e Pelve C/C' },
+  { type: 'col_cerv',  desc: 'Col. Cervical' },
+  { type: 'col_dors',  desc: 'Col. Dorsal' },
+  { type: 'col_lomb',  desc: 'Col. Lombar' },
+  { type: 'bacia',     desc: 'Bacia' },
+  { type: 'joelho',    desc: 'Joelho' },
+  { type: 'tornozelo', desc: 'Tornozelo' },
+  { type: 'pe',        desc: 'Pé' },
 ]
 
 const seriesPorTipo = {
@@ -194,7 +194,6 @@ function generateList() {
         suite:       'Gama Healthcare',
         examType:    et.type,
         examDesc:    et.desc,
-        videoFile:   et.video,
       })
     }
   }

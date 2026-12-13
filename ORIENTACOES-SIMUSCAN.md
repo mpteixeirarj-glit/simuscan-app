@@ -338,3 +338,84 @@ _(anote aqui o que encontrar fora do escopo do bloco)_
 
 (Troque **N** pelo número do bloco. Ordem recomendada: 1 → 11, depois 13. O 12 só quando os dados estiverem
 prontos, e o 14 só com a sua decisão.)
+
+---
+
+## 6. Vídeos de exame: cobertura dos protocolos e plano de aquisição (13/12/2026)
+
+Base para a **próxima página: aquisição de imagens** (depois do protocolo do exame), que vai tocar os vídeos.
+Os vídeos ficam no `simuscan-assets/videos/` (GitHub Pages) e o catálogo no app é `src/data/gama/videos.js`
+(`VIDEOS` e `VIDEOS_POR_PROTOCOLO`). **Os nomes dos 13 vídeos atuais são o padrão** (decisão do dono).
+
+### 6.1 Os 13 vídeos atuais (todos MP4 H.264, 512×512, sem áudio, 0,4 a 7,2 MB, sem identificação)
+
+| Arquivo | Conteúdo | Sentido dos cortes |
+|---|---|---|
+| `cranio-sem-contraste.mp4` | Crânio sem contraste, janela de cérebro, de C2 ao vértice | sobe (pescoço → vértice) |
+| `angio-cranio-arterial.mp4` | Angio de crânio, fase arterial, mesmo trecho | sobe |
+| `angio-cranio-venosa.mp4` | Angio de crânio, fase venosa, mesmo trecho | sobe |
+| `spn.mp4` | Face/crânio em janela óssea, cortes finos (235 quadros), da mandíbula ao vértice | sobe |
+| `coronaria.mp4` | Angio de coronárias, da raiz da aorta à base do coração | desce |
+| `mediastino-tx.mp4` / `pulmao-tx.mp4` | Tórax sem contraste, janelas de mediastino e de pulmão | desce |
+| `mediastino-tx.abd.plv.mp4` / `pulmao-tx.abd.plv.mp4` | Tórax, abdome e pelve sem contraste (o de pulmão cobre só o tórax) | desce |
+| `abdplv-sem-contraste.mp4` | Abdome e pelve sem contraste, da base do coração ao acetábulo | desce |
+| `abdplv-nefrografica.portal.mp4` | Mesmo trecho, fase portal (nefrográfica) | desce |
+| `abdplv-tardia.mp4` | Mesmo trecho, fase tardia (= excretora: só nomes diferentes da mesma fase) | desce |
+| `entero.mp4` | Enterografia com contraste, até a raiz das coxas | desce |
+
+### 6.2 Cobertura dos 53 protocolos
+
+- ✅ **Cobertos (11) — já associados em `VIDEOS_POR_PROTOCOLO`:** 1.1 CRANIO ROTINA, 1.2 SEIOS DA FACE,
+  1.7 FACE, 1.8 CRANIO ANGIO (arterial + venosa), 2.2 TORAX ROTINA (mediastino + pulmão), 2.10 ANGIOGRAFIA
+  CORONARIA, 3.1 ABD PELVE ROTINA (sem contraste + portal), 3.5 TX ABD PELVE, 3.6 ABDOME ROTINA,
+  3.9 UROGRAFIA (sem contraste + nefrográfica + tardia/excretora), 3.10 ENTEROGRAFIA.
+- ⚠ **Em parte ou com vídeo parecido (14) — ainda sem associação:** 1.3 ORBITAS, 1.4 MASTOIDES, 1.5 ATM e
+  1.10 OUVIDO (aparecem no `spn`, sem corte dedicado); 2.8 TORAX ALTA RESOLUCAO (`pulmao-tx`); 2.3 TORAX TRAUMA
+  (tórax sem contraste); 3.2 ABD PELVE TRIFASICO e 3.7 ABDOME MULTIFASICO (**falta a fase arterial**);
+  3.8 PELVE (final do abdome); 3.14 CORPO INTEIRO (crânio + TAP); 3.15 DENSIDADE OSSEA (abdome na altura da
+  coluna lombar); 1.11, 2.12 e 3.12 PEDIÁTRICOS (usam o de adulto).
+- ❌ **Sem vídeo (28):** 1.6 HIPOFISE, 1.9 CRANIO PERFUSAO, 2.1 COLUNA CERVICAL, 2.4 COLUNA TORACICA,
+  2.5 ANGIO TEP, 2.6 ANGIO AORTA TOTAL, 2.7 PESCOCO, 2.9 TORAX ANGIO, 2.11 SCORE DE CALCIO, 3.3 COLUNA LOMBAR,
+  3.4 PELVE/BACIA/QUADRIL, 3.11 COLONOGRAFIA, 3.13 BIOPSIA GUIADA e todos os membros (4.1–4.6, 5.1–5.2, 6.1–6.7).
+- Decidir com o dono se os ⚠ entram em `VIDEOS_POR_PROTOCOLO` como "vídeo aproximado" ou esperam o vídeo próprio.
+
+### 6.3 Vídeos a adquirir (19 para cobrir todos, ao menos em parte)
+
+Mesmas regras do `videos/README.md`; de preferência 512×512 e com os cortes **descendo** (cabeça → pés).
+
+| Prioridade | Arquivo sugerido | Protocolos |
+|---|---|---|
+| ⬜ 1 | `coluna-cervical.mp4` (janela óssea) | 2.1 |
+| ⬜ 1 | `coluna-dorsal.mp4` | 2.4 |
+| ⬜ 1 | `coluna-lombar.mp4` | 3.3, ajuda o 3.15 |
+| ⬜ 1 | `pescoco-contraste.mp4` | 2.7 |
+| ⬜ 1 | `angio-tep.mp4` (artérias pulmonares) | 2.5, 2.9, trauma com contraste (2.3) |
+| ⬜ 1 | `angio-aorta-total.mp4` (fase arterial, tórax à pelve) | 2.6 e a fase arterial do 3.2/3.7 |
+| ⬜ 1 | `bacia-quadril.mp4` (janela óssea) | 3.4, 3.8 |
+| ⬜ 1 | `joelho.mp4` | 4.1, 4.2 TAGT |
+| ⬜ 1 | `tornozelo-pe.mp4` | 5.1, 5.2 |
+| ⬜ 1 | `ombro.mp4` | 6.1 |
+| ⬜ 1 | `punho-mao.mp4` | 6.5, 6.6 |
+| ⬜ 2 | `mmii.mp4` (membro inferior inteiro) | 4.5, 4.6; coxa/perna em parte (4.3, 4.4) |
+| ⬜ 2 | `cotovelo.mp4` | 6.3, 6.4; braço/extremidade superior em parte (6.2, 6.7) |
+| ⬜ 2 | `score-calcio.mp4` | 2.11 |
+| ⬜ 2 | `colonografia.mp4` | 3.11 |
+| ⬜ 2 | `ouvido-mastoide.mp4` (alta resolução) | 1.4, 1.10 |
+| ⬜ 2 | `hipofise.mp4` | 1.6 |
+| ⬜ 3 | `perfusao-cranio.mp4` (mapa colorido ou série cine numa altura) | 1.9 |
+| ⬜ 3 | `biopsia.mp4` (poucos cortes com a agulha) | 3.13 |
+
+Opcionais para trocar ⚠ por ✅: `coxa.mp4`, `perna.mp4`, `braco.mp4`, `antebraco.mp4`, `orbitas.mp4`.
+Ao subir um vídeo novo: incluir em `VIDEOS` e em `VIDEOS_POR_PROTOCOLO` (sobe a versão) e marcar ✅ aqui.
+
+### 6.4 Notas para a página de aquisição de imagens
+
+- Usar `videosDoProtocolo(protocolo)` (`src/data/gama/videos.js`): devolve as séries do protocolo com URL, fase,
+  janela e sentido. Sem séries → aviso "Vídeo em produção".
+- **Sentido dos cortes:** os 3 vídeos de crânio e o `spn` sobem; os outros descem. A página deve tocar no sentido
+  da varredura (Start → End da série) e inverter quando precisar.
+- **Janela e fase:** os pares mediastino/pulmão e as fases do abdome permitem botões de janela e de fase na mesma série.
+- **Seguir a marcação:** com 36 a 235 quadros por vídeo, dá para mostrar só o trecho entre o Start e o End marcados
+  no topograma do protocolo do exame.
+- A tela Retro Recon já usa o catálogo: crânio, face, tórax e abdome com/sem contraste tocam; pescoço, colunas,
+  bacia, joelho, tornozelo e pé seguem com "Vídeo em produção" até os vídeos chegarem.

@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.23.1'
+export const APP_VERSION = 'v0.23.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.23.2', data: '2026-12-13', titulo: "Gama: vídeos de exame com os nomes novos e ligados aos protocolos",
+    itens: [
+      { tipo: 'Correção', texto: "Retro Recon: os vídeos de crânio, face, tórax e abdome com e sem contraste voltam a tocar. Eles foram publicados com nomes novos, e a tela ainda procurava os nomes antigos." },
+      { tipo: 'Conteúdo', texto: "Os 13 vídeos de exame estão ligados aos protocolos que eles cobrem (crânio, seios da face, face, angio de crânio, tórax, coronárias, abdome e pelve, tórax-abdome-pelve, urografia e enterografia), prontos para a futura página de aquisição de imagens." }
+    ]
+  },
   {
     versao: 'v0.23.1', data: '2026-12-13', titulo: "Gama: marcação do topograma com posição própria no AP e no Perfil",
     itens: [
