@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.23.0'
+export const APP_VERSION = 'v0.23.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.23.1', data: '2026-12-13', titulo: "Gama: marcação do topograma com posição própria no AP e no Perfil",
+    itens: [
+      { tipo: 'Simulação', texto: "Protocolo do exame: a marcação do exame tem posição própria no AP e no Perfil. Só o tamanho é replicado: mudar o tamanho numa vista muda na outra, mas mover numa vista não mexe na outra." },
+      { tipo: 'Simulação', texto: "O Start e o End da série 1 seguem a marcação que foi mexida por último. Start/End digitados movem a marcação da vista que está na tela." }
+    ]
+  },
   {
     versao: 'v0.23.0', data: '2026-12-13', titulo: "Gama: protocolo do exame com Bolus Tracking, Show Localizer e Enter",
     itens: [
