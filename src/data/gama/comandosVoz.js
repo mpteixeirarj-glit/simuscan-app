@@ -49,7 +49,7 @@ export const FRASES = {
 export const nomeComando = (chave) => COMANDOS.find(c => c.chave === chave)?.nome || ''
 
 export const configVozPadrao = () => ({
-  idioma: 'pt-BR', pre: '', pos: '', delay: 5,
+  idioma: 'pt-BR', pre: '', pos: '', delay: 3,
   autoVoice: true, breathingLight: true, timer: true
 })
 

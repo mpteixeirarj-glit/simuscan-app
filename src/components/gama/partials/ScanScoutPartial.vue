@@ -124,7 +124,6 @@
     <div class="status">
       <span class="relogio">{{ relogio }}</span>
       <span class="status-msg">{{ msgStatus }}</span>
-      <button v-if="autoAvanco > 0" class="mini" @click="cancelarAvanco">Ficar nesta tela</button>
     </div>
 
     <!-- ══ MODAIS ══ -->
@@ -162,16 +161,16 @@
       <div class="modal-caixa" role="dialog" aria-labelledby="info-titulo">
         <h3 id="info-titulo">Scan Information</h3>
         <table class="tabela tabela-info">
-          <thead><tr><th>#</th><th>View</th><th>Plane</th><th>kV</th><th>mA</th><th>Start</th><th>End</th><th>Length</th><th>Scan</th><th>Voice Pre / Post</th><th>Pre</th><th>Post</th><th>Total</th></tr></thead>
+          <thead><tr><th>#</th><th>View</th><th>Plane</th><th>kV</th><th>mA</th><th>Start</th><th>End</th><th>Length</th><th>Scan</th><th>Voice Pre / Post</th><th>Pre</th><th>Delay</th><th>Post</th><th>Total</th></tr></thead>
           <tbody>
             <tr v-for="(s, i) in series" :key="s.id">
               <td>{{ i + 1 }}</td><td>{{ vistaDe(i) }}</td><td>{{ s.scoutPlane }}°</td><td>{{ s.kv }}</td><td>{{ s.ma }}</td><td>{{ s.startLoc }}</td><td>{{ s.endLoc }}</td>
               <td>{{ comprimento(s).toFixed(0) }} mm</td><td>{{ duracao(s).toFixed(1) }} s</td><td>{{ vozTitulo(s) }}</td>
-              <td>{{ fmt(durVoz(s, 'pre')) }}</td><td>{{ fmt(durVoz(s, 'pos')) }}</td><td>{{ fmt(totalSerie(s)) }}</td>
+              <td>{{ fmt(durVoz(s, 'pre')) }}</td><td>{{ fmt(presetDelay(s)) }}</td><td>{{ fmt(durVoz(s, 'pos')) }}</td><td>{{ fmt(totalSerie(s)) }}</td>
             </tr>
           </tbody>
         </table>
-        <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Pre/Post = duração do áudio do comando de voz. A contagem do Delay Timer soma, para cada série, Pre + scan + Post, mais {{ INTERVALO_SCOUTS }} s de deslocamento da mesa entre um scout e o próximo.</p>
+        <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Pre/Post = duração do áudio do comando de voz; Delay = Preset Delay Time do quadro de voz (padrão 3 s). A contagem do Delay Timer soma, para cada série, Pre + Delay + scan + Post, mais {{ INTERVALO_SCOUTS }} s de deslocamento da mesa entre um scout e o próximo.</p>
         <button class="acao" @click="infoAberta = false">Close</button>
       </div>
     </div>
@@ -212,7 +211,6 @@ const emit = defineEmits(['end-exam', 'voltar', 'proxima', 'voz-alterada'])
 const BASE_URL = import.meta.env.BASE_URL
 const VELOCIDADE_MESA = 100
 const TICK = 0.1
-const AVANCO_SEGUNDOS = 4
 // Intervalo entre um scout e o próximo (mesa indo para a posição seguinte).
 const INTERVALO_SCOUTS = 2.5
 
@@ -233,11 +231,10 @@ const aviso = ref(null)
 const local = ref(null)
 const campoNumero = ref(null)
 const linhaVoz = ref(null)
-const autoAvanco = ref(0)
 const topograma = topogramaDoProtocolo(props.patient?.protocol)
 const imagemVista = ref(null)
 
-const FASES_ATIVAS = ['pre', 'exposicao', 'pos', 'mesa']
+const FASES_ATIVAS = ['pre', 'delay', 'exposicao', 'pos', 'mesa']
 const emAndamento = computed(() => ['carregando', ...FASES_ATIVAS, 'pausado'].includes(estado.value))
 const concluido = computed(() => estado.value === 'concluido')
 const algumFeito = computed(() => progresso.value.some(p => p > 0))
@@ -276,9 +273,11 @@ const vozCurta = (s) => (vozOk(s) ? `${nomeComando(s.voz.pre)} / ${nomeComando(s
 const duracoesVoz = reactive({})
 const chaveVoz = (s, campo) => `${s.voz.idioma}|${s.voz[campo]}`
 const durVoz = (s, campo) => (vozOk(s) ? duracoesVoz[chaveVoz(s, campo)] : undefined)
+// Preset Delay Time (quadro de voz): espera entre o comando Pre e o raio X. Padrão 3 s.
+const presetDelay = (s) => { const d = Number(s.voz?.delay); return Number.isFinite(d) && d >= 0 ? d : 3 }
 const totalSerie = (s) => {
   const pre = durVoz(s, 'pre'), pos = durVoz(s, 'pos')
-  return pre == null || pos == null ? undefined : pre + duracao(s) + pos
+  return pre == null || pos == null ? undefined : pre + presetDelay(s) + duracao(s) + pos
 }
 const fmt = (seg) => (seg == null ? '…' : `${seg.toFixed(1)} s`)
 async function carregarDuracoes(lista) {
@@ -335,6 +334,7 @@ const msgPaciente = computed(() => {
     case 'pronto': return 'Position the patient at the landmark, then press [Start Scan].'
     case 'carregando': return 'Preparing the voice commands…'
     case 'pre': return `Voice command: "${nomeComando(s.voz.pre)}"`
+    case 'delay': return 'Patient must hold the breath and remain still. X-ray starts after the preset delay.'
     case 'exposicao': return 'Patient must hold the breath and remain still.'
     case 'pos': return `Voice command: "${nomeComando(s.voz.pos)}"`
     case 'mesa': return 'Table moving to the next scout position. Patient must remain still.'
@@ -349,11 +349,12 @@ const msgScan = computed(() => {
     case 'pronto': {
       const prox = series.value[Math.max(0, proximaPendente())]
       return vozOk(prox)
-        ? `Prep Delay after [Start Scan] will be ${fmt(durVoz(prox, 'pre'))}. Total scan time: ${fmt(totalPrevisto.value)}`
+        ? `Prep Delay after [Start Scan] will be ${fmt(durVoz(prox, 'pre') == null ? undefined : durVoz(prox, 'pre') + presetDelay(prox))}. Total scan time: ${fmt(totalPrevisto.value)}`
         : 'Select the voice command of each series to calculate the scan time.'
     }
     case 'carregando': return 'Calculating the scan time…'
     case 'pre': return `Prep Delay — voice command before scout ${atual.value + 1} of ${total}`
+    case 'delay': return `Preset Delay (${presetDelay(s).toFixed(1)} s) — X-ray for scout ${atual.value + 1} of ${total} starts next`
     case 'exposicao': return `X-RAY ON — Scout ${atual.value + 1} of ${total} · ${s.kv} kV · ${s.ma} mA · Plane ${s.scoutPlane}`
     case 'pos': return `Scout ${atual.value + 1} of ${total} done — voice command after scan`
     case 'mesa': return `Interscan delay (${INTERVALO_SCOUTS.toFixed(1)} s) — next: scout ${atual.value + 1} of ${total}`
@@ -362,7 +363,6 @@ const msgScan = computed(() => {
   }
 })
 const msgStatus = computed(() => {
-  if (autoAvanco.value > 0) return `Scout complete. Opening the exam protocol in ${autoAvanco.value} s…`
   if (estado.value === 'exposicao') return 'Exposure in progress'
   if (concluido.value) return `Scout complete: ${series.value.length} image(s) acquired`
   if (emAndamento.value) return 'Scanning'
@@ -388,7 +388,7 @@ function tocarRaio() {
 function pararRaio() { if (somRaio) { somRaio.pause(); somRaio = null } }
 
 // ── máquina de estados ──
-// Cada Start Scan monta as fases das séries pendentes: Pre (áudio) → exposição (scan) → Post (áudio).
+// Cada Start Scan monta as fases das séries pendentes: Pre (áudio) → Preset Delay → exposição (scan) → Post (áudio).
 // O Delay Timer mostra a soma do que falta de todas as fases, desde o clique até o fim.
 let timer = null
 const fases = ref([])
@@ -412,7 +412,7 @@ function entrarNaFase(k) {
   if (f.tipo === 'exposicao') {
     imagemVista.value = f.serie
     tocarRaio()
-  } else if (f.tipo === 'mesa') {
+  } else if (f.tipo === 'mesa' || f.tipo === 'delay') {
     pararRaio()
     vozTerminou = true
   } else {
@@ -428,7 +428,8 @@ function encerrarAquisicao() {
   pararRaio()
   faseAtual.value = -1
   estado.value = 'concluido'
-  iniciarAvanco()
+  // Scout completo: abre o protocolo do exame na hora (sem espera).
+  proxima()
 }
 function passo() {
   agora.value = Date.now()
@@ -455,6 +456,7 @@ async function iniciarAquisicao() {
   fases.value = lista.flatMap(({ s, i }, k) => [
     ...(k > 0 ? [{ tipo: 'mesa', serie: i, dur: INTERVALO_SCOUTS }] : []),
     { tipo: 'pre', serie: i, dur: durVoz(s, 'pre') },
+    ...(presetDelay(s) > 0 ? [{ tipo: 'delay', serie: i, dur: presetDelay(s) }] : []),
     { tipo: 'exposicao', serie: i, dur: duracao(s) },
     { tipo: 'pos', serie: i, dur: durVoz(s, 'pos') }
   ])
@@ -477,8 +479,8 @@ function acionarDisparo() {
     if (estadoAntesPausa.value === 'exposicao') {
       estado.value = 'exposicao'
       tocarRaio()
-    } else if (estadoAntesPausa.value === 'mesa') {
-      estado.value = 'mesa'
+    } else if (estadoAntesPausa.value === 'mesa' || estadoAntesPausa.value === 'delay') {
+      estado.value = estadoAntesPausa.value
     } else {
       entrarNaFase(faseAtual.value)
     }
@@ -496,21 +498,6 @@ function definirVoz(linha, v) {
   else series.value[linha].voz = v ? { ...v } : null
 }
 
-// ── avanço automático para a próxima tela ──
-let avancoTimer = null
-function iniciarAvanco() {
-  autoAvanco.value = AVANCO_SEGUNDOS
-  avancoTimer = setInterval(() => {
-    autoAvanco.value--
-    if (autoAvanco.value <= 0) { cancelarAvanco(); proxima() }
-  }, 1000)
-}
-function cancelarAvanco() {
-  clearInterval(avancoTimer)
-  avancoTimer = null
-  autoAvanco.value = 0
-}
-
 function planoAtual() {
   return {
     ...props.plano,
@@ -525,22 +512,20 @@ function planoAtual() {
 }
 
 function repetirUltima() {
-  cancelarAvanco()
   const ultima = series.value.length - 1
   progresso.value[ultima] = 0
   atual.value = ultima
   estado.value = 'pronto'
 }
 function repetirGrupo() {
-  cancelarAvanco()
   progresso.value = series.value.map(() => 0)
   atual.value = 0
   imagemVista.value = null
   estado.value = 'pronto'
 }
-function voltar() { cancelarAvanco(); emit('voltar', planoAtual()) }
-function proxima() { cancelarAvanco(); emit('proxima', planoAtual()) }
-function pedirFim() { cancelarAvanco(); confirmarFim.value = true }
+function voltar() { emit('voltar', planoAtual()) }
+function proxima() { emit('proxima', planoAtual()) }
+function pedirFim() { confirmarFim.value = true }
 function encerrar() { confirmarFim.value = false; emit('end-exam') }
 
 onMounted(() => {
@@ -549,7 +534,6 @@ onMounted(() => {
 })
 onUnmounted(() => {
   clearInterval(timer)
-  cancelarAvanco()
   pararRaio()
   pararVoz()
 })

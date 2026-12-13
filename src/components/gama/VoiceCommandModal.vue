@@ -17,9 +17,9 @@
           <div class="vc-campo">
             <span>Preset Delay Time:</span>
             <div class="vc-incremento">
-              <button @click="local.delay = Math.max(0, local.delay - 1)">-</button>
-              <input type="number" v-model.number="local.delay" min="0" max="20">
-              <button @click="local.delay = Math.min(20, local.delay + 1)">+</button>
+              <button aria-label="Diminuir o Preset Delay" @click="local.delay = Math.max(0, Number(local.delay) - 1)">-</button>
+              <CampoEnter v-model="local.delay" rotulo="Preset Delay Time (s)" :validar="validarDelay" />
+              <button aria-label="Aumentar o Preset Delay" @click="local.delay = Math.min(20, Number(local.delay) + 1)">+</button>
             </div>
           </div>
         </div>
@@ -97,6 +97,14 @@
 <script setup>
 import { reactive, ref, onMounted, onUnmounted } from 'vue'
 import { IDIOMAS, COMANDOS, FRASES, nomeComando, configVozPadrao, falarComando, pararVoz } from '@/data/gama/comandosVoz.js'
+import CampoEnter from '@/components/gama/CampoEnter.vue'
+// Preset Delay Time: segundos de espera antes do raio X (topograma e exame). Padrão 3 s.
+function validarDelay(t) {
+  const n = Number(String(t).trim().replace(',', '.'))
+  if (String(t).trim() === '' || !Number.isFinite(n)) return { erro: 'digite um número de segundos' }
+  if (n < 0 || n > 20) return { erro: 'use de 0 a 20 s' }
+  return { valor: n }
+}
 
 const props = defineProps({ modelValue: { type: Object, default: null } })
 const emit = defineEmits(['update:modelValue', 'close'])

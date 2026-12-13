@@ -5,22 +5,23 @@ import { acharProtocolo } from '@/data/gama/protocolos.js'
 
 export const VIDEOS_URL = 'https://mpteixeirarj-glit.github.io/simuscan-assets/videos/'
 
+// duracao: segundos do vídeo (medido no arquivo; a tela confirma lendo o próprio vídeo).
 // direcao: sentido dos cortes no vídeo. 'sup-inf' = começa em cima (cabeça) e desce; 'inf-sup' = sobe.
 // fase: contraste; janela: janela de visualização.
 export const VIDEOS = {
-  cranioSemContraste:   { arquivo: 'cranio-sem-contraste.mp4',       nome: 'Crânio sem contraste',             fase: 'Sem contraste',  janela: 'Cérebro',     direcao: 'inf-sup' },
-  angioCranioArterial: { arquivo: 'angio-cranio-arterial.mp4',      nome: 'Angio de crânio, fase arterial',   fase: 'Arterial',       janela: 'Angio',       direcao: 'inf-sup' },
-  angioCranioVenosa:   { arquivo: 'angio-cranio-venosa.mp4',        nome: 'Angio de crânio, fase venosa',     fase: 'Venosa',         janela: 'Angio',       direcao: 'inf-sup' },
-  spn:                 { arquivo: 'spn.mp4',                        nome: 'Seios da face (SPN)',              fase: 'Sem contraste',  janela: 'Óssea',       direcao: 'inf-sup' },
-  coronaria:           { arquivo: 'coronaria.mp4',                  nome: 'Angio de coronárias',              fase: 'Arterial',       janela: 'Angio',       direcao: 'sup-inf' },
-  mediastinoTx:        { arquivo: 'mediastino-tx.mp4',              nome: 'Tórax, mediastino',                fase: 'Sem contraste',  janela: 'Mediastino',  direcao: 'sup-inf' },
-  pulmaoTx:            { arquivo: 'pulmao-tx.mp4',                  nome: 'Tórax, pulmão',                    fase: 'Sem contraste',  janela: 'Pulmão',      direcao: 'sup-inf' },
-  mediastinoTxAbdPlv:  { arquivo: 'mediastino-tx.abd.plv.mp4',      nome: 'Tórax, abdome e pelve',            fase: 'Sem contraste',  janela: 'Partes moles', direcao: 'sup-inf' },
-  pulmaoTxAbdPlv:      { arquivo: 'pulmao-tx.abd.plv.mp4',          nome: 'Tórax, abdome e pelve: pulmão',    fase: 'Sem contraste',  janela: 'Pulmão',      direcao: 'sup-inf' },
-  abdplvSemContraste:  { arquivo: 'abdplv-sem-contraste.mp4',       nome: 'Abdome e pelve sem contraste',     fase: 'Sem contraste',  janela: 'Partes moles', direcao: 'sup-inf' },
-  abdplvPortal:        { arquivo: 'abdplv-nefrografica.portal.mp4', nome: 'Abdome e pelve, fase portal (nefrográfica)', fase: 'Portal / nefrográfica', janela: 'Partes moles', direcao: 'sup-inf' },
-  abdplvTardia:        { arquivo: 'abdplv-tardia.mp4',              nome: 'Abdome e pelve, fase tardia (excretora)',   fase: 'Tardia / excretora',    janela: 'Partes moles', direcao: 'sup-inf' },
-  entero:              { arquivo: 'entero.mp4',                     nome: 'Enterografia',                     fase: 'Enterográfica',  janela: 'Partes moles', direcao: 'sup-inf' }
+  cranioSemContraste:   { arquivo: 'cranio-sem-contraste.mp4', duracao: 2.4,       nome: 'Crânio sem contraste',             fase: 'Sem contraste',  janela: 'Cérebro',     direcao: 'inf-sup' },
+  angioCranioArterial: { arquivo: 'angio-cranio-arterial.mp4', duracao: 2.4,      nome: 'Angio de crânio, fase arterial',   fase: 'Arterial',       janela: 'Angio',       direcao: 'inf-sup' },
+  angioCranioVenosa:   { arquivo: 'angio-cranio-venosa.mp4', duracao: 2.4,        nome: 'Angio de crânio, fase venosa',     fase: 'Venosa',         janela: 'Angio',       direcao: 'inf-sup' },
+  spn:                 { arquivo: 'spn.mp4', duracao: 11.75,                        nome: 'Seios da face (SPN)',              fase: 'Sem contraste',  janela: 'Óssea',       direcao: 'inf-sup' },
+  coronaria:           { arquivo: 'coronaria.mp4', duracao: 2.4,                  nome: 'Angio de coronárias',              fase: 'Arterial',       janela: 'Angio',       direcao: 'sup-inf' },
+  mediastinoTx:        { arquivo: 'mediastino-tx.mp4', duracao: 2.25,              nome: 'Tórax, mediastino',                fase: 'Sem contraste',  janela: 'Mediastino',  direcao: 'sup-inf' },
+  pulmaoTx:            { arquivo: 'pulmao-tx.mp4', duracao: 2.25,                  nome: 'Tórax, pulmão',                    fase: 'Sem contraste',  janela: 'Pulmão',      direcao: 'sup-inf' },
+  mediastinoTxAbdPlv:  { arquivo: 'mediastino-tx.abd.plv.mp4', duracao: 4.8,      nome: 'Tórax, abdome e pelve',            fase: 'Sem contraste',  janela: 'Partes moles', direcao: 'sup-inf' },
+  pulmaoTxAbdPlv:      { arquivo: 'pulmao-tx.abd.plv.mp4', duracao: 2.4,          nome: 'Tórax, abdome e pelve: pulmão',    fase: 'Sem contraste',  janela: 'Pulmão',      direcao: 'sup-inf' },
+  abdplvSemContraste:  { arquivo: 'abdplv-sem-contraste.mp4', duracao: 3.75,       nome: 'Abdome e pelve sem contraste',     fase: 'Sem contraste',  janela: 'Partes moles', direcao: 'sup-inf' },
+  abdplvPortal:        { arquivo: 'abdplv-nefrografica.portal.mp4', duracao: 3.75, nome: 'Abdome e pelve, fase portal (nefrográfica)', fase: 'Portal / nefrográfica', janela: 'Partes moles', direcao: 'sup-inf' },
+  abdplvTardia:        { arquivo: 'abdplv-tardia.mp4', duracao: 3.75,              nome: 'Abdome e pelve, fase tardia (excretora)',   fase: 'Tardia / excretora',    janela: 'Partes moles', direcao: 'sup-inf' },
+  entero:              { arquivo: 'entero.mp4', duracao: 6.25,                     nome: 'Enterografia',                     fase: 'Enterográfica',  janela: 'Partes moles', direcao: 'sup-inf' }
 }
 
 // Séries de vídeo de cada protocolo COBERTO (número da lista única de protocolos.js), na ordem do exame.
@@ -45,4 +46,25 @@ export const urlDoVideo = (chave) => (VIDEOS[chave] ? VIDEOS_URL + VIDEOS[chave]
 export function videosDoProtocolo(nome) {
   const numero = acharProtocolo(nome)?.numero
   return (VIDEOS_POR_PROTOCOLO[numero] || []).map(chave => ({ chave, ...VIDEOS[chave], url: urlDoVideo(chave) }))
+}
+
+// Duração real do vídeo (lida do arquivo publicado, com cache); se não carregar, usa a `duracao` do catálogo.
+const cacheDuracao = {}
+export function duracaoVideo(chave) {
+  const v = VIDEOS[chave]
+  if (!v) return Promise.resolve(0)
+  if (!cacheDuracao[chave]) {
+    cacheDuracao[chave] = new Promise((resolve) => {
+      if (typeof document === 'undefined') { resolve(v.duracao); return }
+      const el = document.createElement('video')
+      const fim = (d) => { clearTimeout(limite); el.removeAttribute('src'); el.load(); resolve(d) }
+      const limite = setTimeout(() => fim(v.duracao), 6000)
+      el.preload = 'metadata'
+      el.muted = true
+      el.onloadedmetadata = () => fim(Number.isFinite(el.duration) && el.duration > 0 ? el.duration : v.duracao)
+      el.onerror = () => fim(v.duracao)
+      el.src = urlDoVideo(chave)
+    })
+  }
+  return cacheDuracao[chave]
 }
