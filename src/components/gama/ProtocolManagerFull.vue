@@ -115,11 +115,30 @@
           <div class="printer-setup-area">
             <span>Impressora:</span><strong>{{ currentPrinter }}</strong>
           </div>
+          <!-- No exame, o topograma ocupa o lugar do Dose Information: a dose fica resumida aqui. -->
+          <div v-if="exame" class="dose-compacta" aria-label="Dose Information">
+            <span>CTDIvol <strong>{{ editorProtocol?.ctdivol || '73.33' }}</strong> mGy</span>
+            <span>DLP <strong>{{ editorProtocol?.dlp || '1164.33' }}</strong> mGy·cm</span>
+          </div>
           <button class="smart-prep-button" @click="showSmartPrepModal = true">Bolus Tracking</button>
         </section>
 
+        <!-- Exame: os topogramas adquiridos, com a marcação do exame (mesma do AP e do Perfil) -->
+        <PainelTopograma
+          v-if="exame"
+          :topograma="topogramaExame"
+          :imagens="imagensScout"
+          :progresso="exame.scout?.progresso || []"
+          v-model:vista="vistaTopo"
+          :marcacao="imagensScout.length ? marcacao : null"
+          :rotulos="rotulosMarcacao"
+          @update:marcacao="moverMarcacao"
+        >
+          <template #vazio>Nenhum topograma adquirido. Use Cancel para voltar à aquisição e fazer o scout.</template>
+        </PainelTopograma>
+
         <!-- Dose info -->
-        <section class="gm-caixa dose-info-area">
+        <section v-else class="gm-caixa dose-info-area">
           <h3 class="gm-caixa-titulo">Dose Information</h3>
           <div class="dose-item"><span>CTDIvol (mGy):</span> <strong>{{ editorProtocol?.ctdivol || '73.33' }}</strong></div>
           <div class="dose-item"><span>DLP (mGy·cm):</span> <strong>{{ editorProtocol?.dlp || '1164.33' }}</strong></div>
@@ -453,10 +472,13 @@ import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proxi
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
 import '@/assets/css/gama-tela.css'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
+import PainelTopograma from '@/components/gama/PainelTopograma.vue'
+import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
+import { lerLocal, formatarLocal } from '@/data/gama/posicionamento.js'
 
 // Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
 const props = defineProps({ exame: { type: Object, default: null } })
-const emit = defineEmits(['voltar'])
+const emit = defineEmits(['voltar', 'marcacao'])
 
 const router = useRouter()
 const BASE_URL = import.meta.env.BASE_URL
@@ -659,7 +681,39 @@ onMounted(() => {
   if (props.exame.anatRef) anatRef.value = props.exame.anatRef
   if (props.exame.toggles) toggles.value = { ...toggles.value, ...props.exame.toggles }
   if (props.exame.voz) voiceCfg.value = { ...configVozPadrao(), ...props.exame.voz }
+  // A marcação no topograma define o Start/End da série 1 desde o início.
+  vistaTopo.value = imagensScout.value[0] ?? null
+  if (imagensScout.value.length) aplicarMarcacaoNaSerie()
 })
+
+// ── Topograma do exame e marcação ──
+// A marcação (frações da imagem) é a mesma no AP e no Perfil. A borda de cima e a de baixo viram o
+// Start e o End da série 1, pela faixa que o scout varreu (startLoc no topo da imagem, endLoc embaixo).
+const topogramaExame = props.exame ? topogramaDoProtocolo(props.exame.protocolo) : null
+const imagensScout = computed(() => (props.exame?.scout?.progresso || []).map((p, i) => (p > 0 ? i : -1)).filter(i => i >= 0))
+const vistaTopo = ref(null)
+const marcacao = ref({ x: 0.2, y: 0.25, w: 0.6, h: 0.5, ...(props.exame?.marcacao || {}) })
+const faixaScout = computed(() => {
+  const s = props.exame?.scout?.series?.[vistaTopo.value ?? 0]
+  return s ? { ini: lerLocal(s.startLoc), fim: lerLocal(s.endLoc) } : null
+})
+const rotulosMarcacao = computed(() => {
+  const f = faixaScout.value
+  if (!f) return null
+  const local = (y) => formatarLocal(f.ini + (f.fim - f.ini) * y)
+  return { topo: local(marcacao.value.y), base: local(marcacao.value.y + marcacao.value.h) }
+})
+function aplicarMarcacaoNaSerie() {
+  const r = rotulosMarcacao.value
+  if (!r || !seriesData.value[0]) return
+  seriesData.value[0].start = r.topo
+  seriesData.value[0].end = r.base
+}
+function moverMarcacao(m) {
+  marcacao.value = m
+  aplicarMarcacaoNaSerie()
+  emit('marcacao', { ...m })
+}
 
 function createNewSeries() {
   if (seriesData.value.length >= 4) return
@@ -772,6 +826,8 @@ function applyThickness() {
 .smart-prep-button { min-height: 40px; background: #f39c12; color: black; border: 1px solid #3c6eac; border-radius: 4px; padding: 6px 15px; cursor: pointer; font-weight: bold; transition: background .2s; }
 .smart-prep-button:hover { background: #e67e22; }
 .dose-info-area { text-align: center; justify-content: space-between; }
+.dose-compacta { display: flex; justify-content: space-around; gap: 8px; flex-wrap: wrap; padding: 6px; border-top: 1px solid #3c6eac; border-bottom: 1px solid #3c6eac; color: #aac4e6; }
+.dose-compacta strong { color: #f39c12; }
 .dose-item { display: flex; justify-content: space-between; }
 .dose-item strong { color: #f39c12; }
 .dose-info-area p { margin: 0; border-top: 1px solid #3c6eac; padding-top: 8px; }

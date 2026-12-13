@@ -34,34 +34,13 @@
         </div>
       </section>
 
-      <!-- 3. Topograma -->
-      <section class="gm-caixa topo-panel">
-        <div class="topo-cab">
-          <h3 class="gm-caixa-titulo">Topogram</h3>
-          <div class="topo-abas" v-if="imagensProntas.length > 1">
-            <button v-for="i in imagensProntas" :key="i" :class="{ ativo: imagemVista === i }" @click="imagemVista = i">{{ vistaDe(i) }}</button>
-          </div>
-        </div>
-        <div class="topo-imagem">
-          <template v-if="imagemVista !== null">
-            <div class="topo-quadro" :class="{ real: temImagemReal(imagemVista) }" :style="{ '--revelado': (revelacao(imagemVista) * 100) + '%' }">
-              <img v-if="temImagemReal(imagemVista)" :src="topograma[vistaDe(imagemVista)]" class="topo-img" :alt="`Topograma ${vistaDe(imagemVista)} — ${topograma.nome}`" @error="falhou[vistaDe(imagemVista)] = true">
-              <img v-else-if="vistaDe(imagemVista) === 'AP'" :src="BASE_URL + 'imagens/esqueleto-simples.png'" class="topo-img topo-simulado" alt="Topograma AP (simulado)">
-              <svg v-else class="topo-img topo-perfil-svg" viewBox="0 0 100 220" role="img" aria-label="Topograma em perfil (simulado)">
-                <defs><radialGradient id="osso" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f0f0f0"/><stop offset="1" stop-color="#9a9a9a"/></radialGradient></defs>
-                <path d="M50 6 C66 6 72 18 70 30 C69 38 64 42 60 44 L60 52 C70 56 74 66 72 84 C70 102 66 112 66 124 C66 138 70 150 68 168 C66 186 62 200 60 214 L46 214 C46 196 44 182 44 168 C44 150 40 138 38 124 C36 108 34 92 36 74 C38 60 42 54 46 50 L44 44 C34 40 30 30 32 20 C34 10 40 6 50 6 Z" fill="#5d5d5d"/>
-                <path d="M54 52 C58 70 60 88 58 106 C56 120 56 132 58 146" fill="none" stroke="url(#osso)" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 2"/>
-                <ellipse cx="50" cy="24" rx="15" ry="17" fill="none" stroke="#e8e8e8" stroke-width="3"/>
-                <path d="M46 74 C40 84 40 98 46 108" fill="none" stroke="#bdbdbd" stroke-width="3"/>
-                <path d="M52 168 L52 210" stroke="url(#osso)" stroke-width="6" stroke-linecap="round"/>
-              </svg>
-              <div class="topo-cortina"></div>
-            </div>
-            <span class="topo-legenda">{{ vistaDe(imagemVista) }}<template v-if="topograma"> · {{ topograma.nome }}</template> · Scout {{ imagemVista + 1 }}<template v-if="!temImagemReal(imagemVista)"> (simulado)</template></span>
-          </template>
-          <p v-else class="topo-vazio">A imagem do topograma aparece aqui durante o scan.</p>
-        </div>
-      </section>
+      <!-- 3. Topograma (mesmo painel do protocolo do exame) -->
+      <PainelTopograma
+        :topograma="topograma"
+        :imagens="imagensProntas"
+        :progresso="progresso"
+        v-model:vista="imagemVista"
+      />
     </div>
 
     <!-- ══ SCAN PROGRESS ══ -->
@@ -200,7 +179,7 @@
     <VoiceCommandModal
       v-if="linhaVoz !== null"
       :model-value="series[linhaVoz].voz"
-      @update:model-value="v => { series[linhaVoz].voz = v }"
+      @update:model-value="v => definirVoz(linhaVoz, v)"
       @close="fecharVoz"
     />
 
@@ -218,6 +197,7 @@ import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from
 import '@/assets/css/gama-tela.css'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
+import PainelTopograma from '@/components/gama/PainelTopograma.vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
@@ -255,7 +235,6 @@ const campoNumero = ref(null)
 const linhaVoz = ref(null)
 const autoAvanco = ref(0)
 const topograma = topogramaDoProtocolo(props.patient?.protocol)
-const falhou = reactive({ AP: false, Perfil: false })
 const imagemVista = ref(null)
 
 const FASES_ATIVAS = ['pre', 'exposicao', 'pos', 'mesa']
@@ -285,7 +264,6 @@ const duracao = (s) => Math.min(10, Math.max(1, comprimento(s) / VELOCIDADE_MESA
 const escala = computed(() => Math.max(10, Math.ceil(Math.max(...series.value.map(duracao)))))
 const opcoesKv = (s) => (KV_SCOUT.includes(String(s.kv)) ? KV_SCOUT : [String(s.kv), ...KV_SCOUT])
 const vistaDe = (i) => (i % 2 === 0 ? 'AP' : 'Perfil')
-const temImagemReal = (i) => !!topograma && !falhou[vistaDe(i)]
 
 const vozOk = (s) => !!(s.voz && s.voz.pre && s.voz.pos)
 const nomeIdioma = (codigo) => IDIOMAS.find(i => i.codigo === codigo)?.nome || codigo
@@ -342,7 +320,6 @@ function salvarLocal() {
 
 // ── topograma ──
 const imagensProntas = computed(() => progresso.value.map((p, i) => (p > 0 ? i : -1)).filter(i => i >= 0))
-const revelacao = (i) => progresso.value[i] || 0
 
 // ── mensagens ──
 const proximaPendente = () => progresso.value.findIndex(p => p < 1)
@@ -513,6 +490,11 @@ function acionarDisparo() {
   }
 }
 function fecharVoz() { linhaVoz.value = null }
+// Como no Scout: o comando da série 1 é replicado nas outras.
+function definirVoz(linha, v) {
+  if (linha === 0) series.value.forEach(s => { s.voz = v ? { ...v } : null })
+  else series.value[linha].voz = v ? { ...v } : null
+}
 
 // ── avanço automático para a próxima tela ──
 let avancoTimer = null
@@ -588,22 +570,6 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 .rt-caixa.timer { width: 100px; min-height: 34px; box-sizing: border-box; text-align: center; font-size: 20px; font-weight: bold; font-family: monospace; }
 .rt-caixa.timer.contando { background: #f39c12; color: #000; }
 
-.topo-panel { padding: 6px; }
-.topo-cab { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.topo-abas { display: flex; gap: 4px; justify-content: center; }
-.topo-abas button { padding: 2px 10px; background: #1c4e8c; color: #fff; border: 1px solid #3c6eac; border-radius: 4px; cursor: pointer; font-size: 12px; }
-.topo-abas button.ativo { background: #f39c12; color: #000; font-weight: bold; }
-/* A área tem altura própria (a da linha): a imagem se ajusta a ela e não estica o painel. */
-.topo-imagem { position: relative; flex: 1 1 0; min-height: 0; background: #000; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.topo-quadro { position: absolute; top: 4px; bottom: 22px; left: 50%; transform: translateX(-50%); aspect-ratio: 1 / 2; }
-.topo-quadro.real { left: 4px; right: 4px; transform: none; aspect-ratio: auto; }
-.topo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.topo-simulado { object-fit: cover; object-position: center; filter: grayscale(1) contrast(1.4) brightness(.95); }
-/* A cortina cobre a parte ainda não adquirida: a imagem "desce" conforme o scan avança. */
-.topo-cortina { position: absolute; left: 0; right: 0; bottom: 0; top: var(--revelado); background: #000; transition: top .1s linear; }
-.topo-legenda { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; color: #aac4e6; font-size: 12px; }
-.topo-vazio { color: #6f87a8; text-align: center; margin: 0; padding: 0 8px; }
-
 /* progresso */
 .progress-panel { flex: 1 0 auto; min-height: 130px; display: flex; gap: 12px; padding: 6px 10px; }
 .progress-esq { flex: 1.3; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -676,6 +642,6 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
   .disparo.ativo .trefoil { animation: none; }
-  .barra-feito, .topo-cortina { transition: none; }
+  .barra-feito { transition: none; }
 }
 </style>

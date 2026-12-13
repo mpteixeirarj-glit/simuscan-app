@@ -39,7 +39,7 @@
             <button class="voz-btn" @click="linhaVoz = ri">{{ vozOk(row) ? 'Alterar' : 'Selecionar' }}</button>
           </li>
         </ul>
-        <button v-if="seriesData.length > 1 && vozOk(seriesData[0])" class="voz-btn voz-todas" @click="copiarVozParaTodas">Usar o do Scout 1 em todos</button>
+        <p v-if="seriesData.length > 1" class="voz-dica">O comando escolhido no Scout 1 vale também para os outros scouts.</p>
       </section>
     </div>
 
@@ -104,7 +104,7 @@
     <VoiceCommandModal
       v-if="linhaVoz !== null"
       :model-value="seriesData[linhaVoz].voz"
-      @update:model-value="v => { seriesData[linhaVoz].voz = v }"
+      @update:model-value="v => definirVoz(linhaVoz, v)"
       @close="linhaVoz = null"
     />
   </div>
@@ -190,9 +190,10 @@ const tituloVoz = (row) => vozOk(row)
   : 'Sem comando de voz (clique para selecionar)'
 const faltaVoz = computed(() => seriesData.value.some(r => !vozOk(r)))
 
-function copiarVozParaTodas() {
-  const v = seriesData.value[0].voz
-  seriesData.value.forEach((r, i) => { if (i > 0) r.voz = copiaVoz(v) })
+// O comando escolhido no Scout 1 é replicado nos outros scouts; os demais podem ser trocados um a um depois.
+function definirVoz(linha, v) {
+  if (linha === 0) seriesData.value.forEach(r => { r.voz = copiaVoz(v) })
+  else seriesData.value[linha].voz = copiaVoz(v)
 }
 
 watch(() => seriesData.value.map(r => r.voz), (vozes) => emit('voz-alterada', vozes.map(copiaVoz)), { deep: true })
@@ -242,7 +243,7 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado, verificarVoz
 .voz-btn { padding: 3px 10px; background: #1c4e8c; color: #fff; border: 1px solid #5c8ebc; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .voz-btn:hover { background: #2a5d9c; }
 .voz-lista li.falta .voz-btn { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
-.voz-todas { align-self: center; }
+.voz-dica { margin: 0; color: #aac4e6; font-size: 12px; text-align: center; }
 
 /* Grade das séries: espaço para 4 scouts (máximo), sem mexer nos retângulos de cima. */
 .series-grid-wrap { flex-shrink: 0; overflow: auto; min-height: calc(5 * 48px + 4px); }
