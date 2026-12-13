@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.21.0'
+export const APP_VERSION = 'v0.21.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.21.1', data: '2026-12-13', titulo: "Gama: vídeos do Retro Recon no repositório de mídias",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Retro Recon: os vídeos de exame agora vêm do repositório de mídias do SimuScan (o mesmo dos comandos de voz). Assim que o vídeo de um exame for publicado lá, ele passa a tocar no simulador, sem precisar de nova versão." },
+      { tipo: 'Conteúdo', texto: "Enquanto o vídeo de um exame ainda não estiver publicado, continua aparecendo o aviso \"Vídeo em produção\"." }
+    ]
+  },
   {
     versao: 'v0.21.0', data: '2026-12-13', titulo: "Gama: lista única de protocolos e alterações salvas",
     itens: [
