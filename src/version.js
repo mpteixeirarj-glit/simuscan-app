@@ -22,11 +22,25 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.23.2'
+export const APP_VERSION = 'v0.24.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.24.0', data: '2026-12-13', titulo: "Gama: Retro Recon no padrão, com Recon, Auto View e Graphic Retro",
+    itens: [
+      { tipo: 'Simulação', texto: "Retro Recon: o botão Retro vem desligado (N). Desligado, só Quit e List Exams funcionam. Ligado (Y), libera a edição dos parâmetros, Auto View, Graphic Retro e o botão Recon." },
+      { tipo: 'Simulação', texto: "Retro Recon: as caixas de texto (Retro Start/End, Gantry Tilt, DFOV, R/L e A/P Center, Anatomical Reference e Series Description) só aceitam a edição depois do Enter, com borda laranja tracejada enquanto há edição pendente. Valor inválido mostra o motivo." },
+      { tipo: 'Novo', texto: "Retro Recon: Graphic Retro ligado mostra um círculo sobre a imagem, que pode ser arrastado e ter o tamanho mudado pela alça." },
+      { tipo: 'Simulação', texto: "Retro Recon: o botão Play agora se chama Recon e simula a reconstrução, com barra de progresso e a contagem de imagens." },
+      { tipo: 'Simulação', texto: "Retro Recon: Auto View vem Off e alterna entre Off e On. Off mostra só a imagem parada e, no fim, um aviso de recon finalizada. On mostra o vídeo rodando durante a reconstrução até o fim." },
+      { tipo: 'Visual', texto: "Retro Recon: a parte de cima segue o padrão das outras telas do exame (mesa, dados do exame e imagem do mesmo tamanho), com o botão Recon maior, centralizado logo abaixo da imagem." },
+      { tipo: 'Simulação', texto: "Retro Recon: SFOV virou uma lista com as mesmas opções do protocolo e já vem de acordo com o exame (Head no crânio, Large Body no tórax e abdome, Medium Body nas colunas, Small Body nos membros inferiores)." },
+      { tipo: 'Simulação', texto: "Retro Recon: Recon Options agora tem os filtros do Recon Type e os Kernels do protocolo, com OK e Cancel. O exame de tórax escolhe o vídeo pela série (mediastino ou pulmão), e o abdome com contraste pela fase (sem contraste, portal ou tardia)." },
+      { tipo: 'Correção', texto: "Lista do Retro Recon: a coluna EXAM mostra a descrição do exame (Crânio, Face, Tórax…) no lugar do número." }
+    ]
+  },
   {
     versao: 'v0.23.2', data: '2026-12-13', titulo: "Gama: vídeos de exame com os nomes novos e ligados aos protocolos",
     itens: [
