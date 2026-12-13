@@ -265,25 +265,29 @@ const videoPlayer = ref(null)
 const videoError  = ref(false)
 const isPlaying   = ref(false)
 
+// Vídeos de exame: hospedados no GitHub Pages do repositório simuscan-assets (pasta videos/).
+// Se o arquivo ainda não existir lá, o player mostra "Vídeo em produção".
+const VIDEOS_URL = 'https://mpteixeirarj-glit.github.io/simuscan-assets/videos/'
+
 const VIDEO_MAP = {
-  cranio:    'videos/cranio.mp4',
-  face:      'videos/face.mp4',
-  pescoco:   'videos/pescoco.mp4',
-  torax:     'videos/torax.mp4',
-  abd_sc:    'videos/abdomen_sc.mp4',
-  abd_cc:    'videos/abdomen_cc.mp4',
-  col_cerv:  'videos/col_cervical.mp4',
-  col_dors:  'videos/col_dorsal.mp4',
-  col_lomb:  'videos/col_lombar.mp4',
-  bacia:     'videos/bacia.mp4',
-  joelho:    'videos/joelho.mp4',
-  tornozelo: 'videos/tornozelo.mp4',
-  pe:        'videos/pe.mp4',
+  cranio:    'cranio.mp4',
+  face:      'face.mp4',
+  pescoco:   'pescoco.mp4',
+  torax:     'torax.mp4',
+  abd_sc:    'abdomen_sc.mp4',
+  abd_cc:    'abdomen_cc.mp4',
+  col_cerv:  'col_cervical.mp4',
+  col_dors:  'col_dorsal.mp4',
+  col_lomb:  'col_lombar.mp4',
+  bacia:     'bacia.mp4',
+  joelho:    'joelho.mp4',
+  tornozelo: 'tornozelo.mp4',
+  pe:        'pe.mp4',
 }
 
 const currentVideoSrc = computed(() => {
   const file = VIDEO_MAP[selectedExam.value?.examType]
-  return file ? BASE_URL + file : ''
+  return file ? VIDEOS_URL + file : ''
 })
 
 const SFOV_OPTIONS = ['Large Body', 'Small Body', 'Head']
