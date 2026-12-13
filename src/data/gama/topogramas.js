@@ -32,7 +32,8 @@ const POR_NUMERO = {
 
 // Ordem importa: o mais específico primeiro.
 const POR_PALAVRA = [
-  [/TX\.?\s*ABD|TORAX.*ABD.*PELVE|AORTA TOTAL|CORPO INTEIRO|DORSAL|TORACICA/, 'txAbdPlv'],
+  [/TX\.?\s*ABD|TORAX.*ABD.*PELVE|AORTA TOTAL|CORPO INTEIRO|DORSAL|TORACICA|BIOPSIA/, 'txAbdPlv'],
+  [/DENSIDADE OSSEA|DENSITOMETRIA/, 'abdplv'],
   [/OMBRO/, 'ombros'],
   [/ANTEBRACO|COTOVELO/, 'antebraco'],
   [/\bMAOS?\b/, 'mao'],
