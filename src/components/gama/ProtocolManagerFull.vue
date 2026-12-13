@@ -116,23 +116,28 @@
             <span>Impressora:</span><strong>{{ currentPrinter }}</strong>
           </div>
           <!-- No exame, o topograma ocupa o lugar do Dose Information: a dose fica resumida aqui. -->
-          <div v-if="exame" class="dose-compacta" aria-label="Dose Information">
+          <div v-if="exame && mostrarLocalizador" class="dose-compacta" aria-label="Dose Information">
             <span>CTDIvol <strong>{{ editorProtocol?.ctdivol || '73.33' }}</strong> mGy</span>
             <span>DLP <strong>{{ editorProtocol?.dlp || '1164.33' }}</strong> mGy·cm</span>
           </div>
-          <button class="smart-prep-button" @click="showSmartPrepModal = true">Bolus Tracking</button>
+          <button class="smart-prep-button" :class="{ ativo: smartPrepCfg.on }" :aria-pressed="smartPrepCfg.on" @click="abrirBolus">
+            Bolus Tracking <span class="estado-bolus">{{ smartPrepCfg.on ? 'On' : 'Off' }}</span>
+          </button>
         </section>
 
         <!-- Exame: os topogramas adquiridos, com a marcação do exame (mesma do AP e do Perfil) -->
         <PainelTopograma
-          v-if="exame"
+          v-if="exame && mostrarLocalizador"
           :topograma="topogramaExame"
           :imagens="imagensScout"
           :progresso="exame.scout?.progresso || []"
           v-model:vista="vistaTopo"
           :marcacao="imagensScout.length ? marcacao : null"
           :rotulos="rotulosMarcacao"
+          :linha="mostrarLinhaBolus ? linhaBolus : null"
+          :rotulo-linha="`Monitor ${smartPrepCfg.monitorLocation}`"
           @update:marcacao="moverMarcacao"
+          @update:linha="moverLinhaBolus"
         >
           <template #vazio>Nenhum topograma adquirido. Use Cancel para voltar à aquisição e fazer o scout.</template>
         </PainelTopograma>
@@ -171,12 +176,12 @@
             <tr v-for="(s, idx) in seriesData" :key="idx">
               <td>{{ s.images }}</td>
               <td><button @click="openScanType(idx)">{{ s.scanType }}</button></td>
-              <td><input type="text" v-model="s.start"></td>
-              <td><input type="text" v-model="s.end"></td>
-              <td><input type="text" v-model="s.noImg" @change="recalcImages(idx)"></td>
+              <td><CampoEnter v-model="s.start" rotulo="Start" :validar="validarLocal" @erro="avisoCampo = $event" /></td>
+              <td><CampoEnter v-model="s.end" rotulo="End" :validar="validarLocal" @erro="avisoCampo = $event" /></td>
+              <td><CampoEnter v-model="s.noImg" rotulo="No. Img" :validar="validarNumero(1, 2000, 0)" @update:model-value="recalcImages(idx)" @erro="avisoCampo = $event" /></td>
               <td><button @click="openThickness(idx)">{{ s.thick }}</button></td>
-              <td><input type="text" v-model="s.interval"></td>
-              <td><input type="text" v-model="s.tilt"></td>
+              <td><CampoEnter v-model="s.interval" rotulo="Interval" :validar="validarNumero(0.1, 20)" @erro="avisoCampo = $event" /></td>
+              <td><CampoEnter v-model="s.tilt" rotulo="Tilt" :validar="validarNumero(-30, 30)" @erro="avisoCampo = $event" /></td>
               <td>
                 <select v-model="s.sfov">
                   <option>PED Head</option><option>PED Body</option>
@@ -185,12 +190,20 @@
                   <option>Large Body</option>
                 </select>
               </td>
-              <td><input type="text" v-model="s.kv"></td>
+              <td>
+                <select v-model="s.kv" :aria-label="`kV da série ${idx + 1}`">
+                  <option v-for="k in opcoesKv(s.kv)" :key="k">{{ k }}</option>
+                </select>
+              </td>
               <td><button @click="openMaControl(idx)">{{ s.ma }}</button></td>
-              <td><input type="text" v-model="s.time"></td>
+              <td><CampoEnter v-model="s.time" rotulo="Time(s)" :validar="validarNumero(0.35, 2)" @erro="avisoCampo = $event" /></td>
             </tr>
           </tbody>
         </table>
+        <p class="dica-campo">
+          <span v-if="avisoCampo" class="aviso-campo" role="alert">⚠ {{ avisoCampo }}</span>
+          <span v-else>Caixas de texto: digite e tecle <kbd>Enter</kbd> para aceitar (<kbd>Esc</kbd> desfaz).</span>
+        </p>
       </div>
 
       <!-- Icon tabs -->
@@ -209,10 +222,11 @@
         <div class="icon-tabs-content">
           <!-- Prep -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'prep' }">
-            <div class="data-pair"><div class="data-pair-label">Prep Group</div><input type="text" class="data-pair-value" value="0.0"></div>
+            <div class="data-pair"><div class="data-pair-label">Prep Group</div><CampoEnter v-model="prepGroup" class="data-pair-value" rotulo="Prep Group" :validar="validarNumero(0, 60, 1)" @erro="avisoCampo = $event" /></div>
             <div class="data-pair"><div class="data-pair-label">ISD</div><div class="data-pair-value">1.3</div></div>
-            <div class="data-pair"><div class="data-pair-label">Breath Hold</div><select class="data-pair-value"><option value="N" selected>N</option><option value="S">S</option></select></div>
-            <div class="data-pair"><div class="data-pair-label">Breath Time</div><select class="data-pair-value"><option value="S" selected>S</option><option value="N">N</option></select></div>
+            <!-- Ligados só quando Voice Command, Breathing Light e Timer estão ligados no Voice Lights Timer. -->
+            <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Hold</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
+            <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Time</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
             <div class="data-pair"><div class="data-pair-label">Voice Lights Timer</div><button class="data-pair-value" @click="showVoiceLightsModal = true">Configure</button></div>
             <div class="data-pair"><div class="data-pair-label">Cine Duration</div><div class="data-pair-value">2.0</div></div>
           </div>
@@ -232,7 +246,7 @@
                 <option>Head Standard</option><option>Head Sharp</option>
               </select>
             </div>
-            <div class="data-pair"><div class="data-pair-label">Window</div><input type="text" class="data-pair-value" value="400/50"></div>
+            <div class="data-pair"><div class="data-pair-label">Window</div><CampoEnter v-model="janelaRecon" class="data-pair-value" rotulo="Window (WW/WL)" :validar="validarJanela" @erro="avisoCampo = $event" /></div>
           </div>
           <!-- Photo -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'photo' }">
@@ -330,7 +344,7 @@
             <label style="display:block;margin-bottom:10px">Reference Noise Index</label>
             <div class="modal-row">
               <input type="number" v-model="maCfg.refNoiseIndex" step="0.01" class="modal-input">
-              <button @click="maCfg.refNoiseIndex = 21.45">Reset</button>
+              <button class="btn-modal" @click="maCfg.refNoiseIndex = 21.45">Reset</button>
               <div class="increment-controls">
                 <button class="increment-btn" @click="maCfg.doseSteps = Math.max(-10, maCfg.doseSteps - 1)">-</button>
                 <input type="number" v-model="maCfg.doseSteps" class="modal-input" style="width:60px">
@@ -360,9 +374,9 @@
             <div class="input-group"><label>% Dose Reduction</label><input type="number" v-model="maCfg.doseReductionManual" class="modal-input" :disabled="!maCfg.manualMa"></div>
           </div>
         </div>
-        <div style="margin-top:20px">
-          <button @click="applyMaControl">OK</button>
-          <button @click="showMaModal = false">Cancel</button>
+        <div class="modal-acoes">
+          <button class="btn-modal" @click="applyMaControl">OK</button>
+          <button class="btn-modal" @click="showMaModal = false">Cancel</button>
         </div>
       </div>
     </div>
@@ -403,31 +417,36 @@
       </div>
     </div>
 
-    <!-- Bolus Tracking Modal -->
-    <div class="modal" v-show="showSmartPrepModal" @click.self="showSmartPrepModal = false">
-      <div class="modal-content" style="width:600px">
-        <h3>Bolus Tracking</h3>
+    <!-- Bolus Tracking Modal: começa desligado; com On desligado, as outras opções ficam bloqueadas. -->
+    <div class="modal" v-if="showSmartPrepModal" @click.self="showSmartPrepModal = false">
+      <div class="modal-content" style="width:600px" role="dialog" aria-labelledby="bolus-titulo">
+        <h3 id="bolus-titulo">Bolus Tracking</h3>
         <div class="modal-row">
           <div class="modal-column right">
-            <span class="toggle-button" :class="{ active: smartPrepCfg.on }" @click="smartPrepCfg.on = !smartPrepCfg.on">On</span><br>
-            <span class="toggle-button" :class="{ active: smartPrepCfg.dynamicTransition }" @click="smartPrepCfg.dynamicTransition = !smartPrepCfg.dynamicTransition">Dynamic Transition</span>
+            <button class="toggle-button" :class="{ active: bolus.on }" :aria-pressed="bolus.on" @click="bolus.on = !bolus.on">{{ bolus.on ? 'On' : 'Off' }}</button><br>
+            <button class="toggle-button" :class="{ active: bolus.dynamicTransition }" :disabled="!bolus.on" @click="bolus.dynamicTransition = !bolus.dynamicTransition">Dynamic Transition</button>
           </div>
           <div class="modal-column">
-            <span class="toggle-button" :class="{ active: smartPrepCfg.showLocalizer }" @click="smartPrepCfg.showLocalizer = !smartPrepCfg.showLocalizer">Show Localizer</span><br>
-            <span class="toggle-button" :class="{ active: smartPrepCfg.autoVoice }" @click="smartPrepCfg.autoVoice = !smartPrepCfg.autoVoice">Voice Command Pre-Message</span><br>
-            <span class="toggle-button" :class="{ active: smartPrepCfg.autoMinDelay }" @click="smartPrepCfg.autoMinDelay = !smartPrepCfg.autoMinDelay">Auto Minimum Delay</span>
+            <button class="toggle-button" :class="{ active: bolus.showLocalizer }" :disabled="!bolus.on" @click="bolus.showLocalizer = !bolus.showLocalizer">Show Localizer</button><br>
+            <button class="toggle-button" :class="{ active: bolus.autoVoice }" :disabled="!bolus.on" @click="bolus.autoVoice = !bolus.autoVoice">Voice Command Pre-Message</button><br>
+            <button class="toggle-button" :class="{ active: bolus.autoMinDelay }" :disabled="!bolus.on" @click="bolus.autoMinDelay = !bolus.autoMinDelay">Auto Minimum Delay</button>
           </div>
         </div>
-        <div class="modal-grid" style="grid-template-columns:repeat(3,1fr);margin:20px 0">
-          <div class="input-group"><label>Monitor Location</label><input type="text" v-model="smartPrepCfg.monitorLocation"></div>
-          <div class="input-group"><label>mA</label><input type="number" v-model="smartPrepCfg.ma"></div>
-          <div class="input-group"><label>Monitoring Delay</label><input type="number" v-model="smartPrepCfg.monitoringDelay" step="0.1"></div>
-          <div class="input-group"><label>Monitoring ISD</label><input type="number" v-model="smartPrepCfg.monitoringISD" step="0.1"></div>
-          <div class="input-group"><label>Enhancement Threshold</label><input type="number" v-model="smartPrepCfg.enhancementThreshold"></div>
-          <div class="input-group"><label>Diagnostic Delay</label><input type="number" v-model="smartPrepCfg.diagnosticDelay" step="0.1"></div>
+        <p v-if="!bolus.on" class="nota-bolus">Ligue <strong>On</strong> para configurar o Bolus Tracking.</p>
+        <p v-else-if="bolus.showLocalizer" class="nota-bolus">Show Localizer: a linha de monitoramento aparece no topograma. Arraste para mudar a posição e use as pontas para mudar o tamanho; ela fica sempre na horizontal.</p>
+        <div class="modal-grid" style="grid-template-columns:repeat(3,1fr);margin:20px 0" @keydown.enter.prevent="aceitarBolus">
+          <div class="input-group"><label>Monitor Location</label><input type="text" v-model="bolus.monitorLocation" :disabled="!bolus.on"></div>
+          <div class="input-group"><label>mA</label><input type="number" v-model="bolus.ma" :disabled="!bolus.on"></div>
+          <div class="input-group"><label>Monitoring Delay</label><input type="number" v-model="bolus.monitoringDelay" step="0.1" :disabled="!bolus.on"></div>
+          <div class="input-group"><label>Monitoring ISD</label><input type="number" v-model="bolus.monitoringISD" step="0.1" :disabled="!bolus.on"></div>
+          <div class="input-group"><label>Enhancement Threshold</label><input type="number" v-model="bolus.enhancementThreshold" :disabled="!bolus.on"></div>
+          <div class="input-group"><label>Diagnostic Delay</label><input type="number" v-model="bolus.diagnosticDelay" step="0.1" :disabled="!bolus.on"></div>
         </div>
-        <button @click="showSmartPrepModal = false">Accept</button>
-        <button @click="showSmartPrepModal = false">Cancel</button>
+        <p v-if="erroBolus" class="aviso-campo" role="alert">⚠ {{ erroBolus }}</p>
+        <div class="modal-acoes">
+          <button class="btn-modal" @click="aceitarBolus">Accept</button>
+          <button class="btn-modal" @click="showSmartPrepModal = false">Cancel</button>
+        </div>
       </div>
     </div>
 
@@ -462,11 +481,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
+import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
 import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero } from '@/data/gama/protocolos.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
@@ -474,11 +494,11 @@ import '@/assets/css/gama-tela.css'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import PainelTopograma from '@/components/gama/PainelTopograma.vue'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
-import { lerLocal, formatarLocal } from '@/data/gama/posicionamento.js'
+import { lerLocal, formatarLocal, KV_SCOUT } from '@/data/gama/posicionamento.js'
 
 // Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
 const props = defineProps({ exame: { type: Object, default: null } })
-const emit = defineEmits(['voltar', 'marcacao'])
+const emit = defineEmits(['voltar', 'marcacao', 'bolus'])
 
 const router = useRouter()
 const BASE_URL = import.meta.env.BASE_URL
@@ -520,7 +540,7 @@ const autoScan = ref(false)
 
 // Copy/Auto Store/PACS/Dose ficam no painel de posicionamento (iguais às telas do Scout e da aquisição).
 const functionButtons = reactive([
-  { key: 'showLoc', label: 'Show Localizer', active: false },
+  { key: 'showLoc', label: 'Show Localizer', active: true },
   { key: 'autoFilm', label: 'AUTO Film Setup', active: false },
 ])
 
@@ -529,7 +549,8 @@ const scanTypeCfg = reactive({ scanType: 'Axial', cardiacMode: '', rotationTime:
 const maCfg = reactive({ autoMa: true, manualMa: false, refNoiseIndex: 21.45, doseSteps: 6, noiseIndex: 15.01, maMin: 10, maMax: 500, doseReductionAuto: 30, smartMa: true, manualRef: 450, manualAct: 450, doseReductionManual: 0 })
 const voiceCfg = ref(configVozPadrao())
 const thicknessCfg = reactive({ detectorCoverage: '40.0', helicalThickness: '1.25', pitchSpeed: '0.984:1 39.37', rotationTime: '0.6' })
-const smartPrepCfg = reactive({ on: true, dynamicTransition: false, showLocalizer: false, autoVoice: false, autoMinDelay: false, monitorLocation: 'I400.00', ma: 40, monitoringDelay: 10.0, monitoringISD: 2.5, enhancementThreshold: 50, diagnosticDelay: 8.2 })
+const BOLUS_PADRAO = { on: false, dynamicTransition: false, showLocalizer: false, autoVoice: false, autoMinDelay: false, monitorLocation: 'I400.00', ma: 40, monitoringDelay: 10.0, monitoringISD: 2.5, enhancementThreshold: 50, diagnosticDelay: 8.2 }
+const smartPrepCfg = reactive({ ...BOLUS_PADRAO })
 
 // ── Protocol database ──────────────────────────────────────────────────────
 // Gama e User vêm da lista única (protocolos.js), com as alterações salvas até o usuário sair.
@@ -606,6 +627,8 @@ function openEditor(protocol) {
   anatRef.value = protocol.anatRef || 'OM'
   toggles.value = { autoStore: true, autoPacs: false, doseReport: false, doseSr: false, ...(protocol.toggles || {}) }
   voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || {}) }
+  functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
+  Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
   currentSeriesNum.value = 1
   activeIconTab.value = 'prep'
   showEditor.value = true
@@ -635,6 +658,8 @@ function acceptEdit() {
     anatRef: anatRef.value,
     toggles: { ...toggles.value },
     voz: { ...voiceCfg.value },
+    botoes: Object.fromEntries(functionButtons.map(fb => [fb.key, fb.active])),
+    bolus: { ...smartPrepCfg },
     editado: true
   }
   if (idx >= 0 && idx < lista.length) {
@@ -683,6 +708,10 @@ onMounted(() => {
   if (props.exame.voz) voiceCfg.value = { ...configVozPadrao(), ...props.exame.voz }
   // A marcação no topograma define o Start/End da série 1 desde o início.
   vistaTopo.value = imagensScout.value[0] ?? null
+  if (props.exame.bolus) {
+    Object.assign(smartPrepCfg, props.exame.bolus.cfg)
+    if (props.exame.bolus.linha) linhaBolus.value = { ...props.exame.bolus.linha }
+  }
   if (imagensScout.value.length) aplicarMarcacaoNaSerie()
 })
 
@@ -713,6 +742,98 @@ function moverMarcacao(m) {
   marcacao.value = m
   aplicarMarcacaoNaSerie()
   emit('marcacao', { ...m })
+}
+// Start/End digitados (Enter) movem a marcação; fora da faixa do scout, ela para na borda da imagem.
+const yDoLocal = (mm) => {
+  const f = faixaScout.value
+  return f && f.fim !== f.ini ? (mm - f.ini) / (f.fim - f.ini) : null
+}
+watch(() => [seriesData.value[0]?.start, seriesData.value[0]?.end], ([ini, fim]) => {
+  if (!imagensScout.value.length || ini == null || fim == null) return
+  const r = rotulosMarcacao.value
+  if (r && r.topo === ini && r.base === fim) return
+  let y1 = yDoLocal(lerLocal(ini)), y2 = yDoLocal(lerLocal(fim))
+  if (y1 == null || y2 == null) return
+  if (y1 > y2) [y1, y2] = [y2, y1]
+  y1 = Math.min(1, Math.max(0, y1)); y2 = Math.min(1, Math.max(0, y2))
+  if (y2 - y1 < 0.05) return
+  marcacao.value = { ...marcacao.value, y: y1, h: y2 - y1 }
+  emit('marcacao', { ...marcacao.value })
+})
+
+// ── Show Localizer: ligado mostra o topograma; desligado mostra o Dose Information no lugar ──
+const mostrarLocalizador = computed(() => !!functionButtons.find(fb => fb.key === 'showLoc')?.active)
+
+// ── Bolus Tracking ──
+// O modal edita uma cópia: Accept aplica, Cancel descarta. A linha de monitoramento (sempre horizontal)
+// aparece no topograma com On + Show Localizer, e a altura dela é o Monitor Location.
+const bolus = reactive({ ...BOLUS_PADRAO })
+const erroBolus = ref('')
+const linhaBolus = ref({ x: 0.15, y: 0.5, w: 0.7 })
+const mostrarLinhaBolus = computed(() => smartPrepCfg.on && smartPrepCfg.showLocalizer && imagensScout.value.length > 0)
+function abrirBolus() {
+  Object.assign(bolus, smartPrepCfg)
+  erroBolus.value = ''
+  showSmartPrepModal.value = true
+}
+function aceitarBolus() {
+  if (bolus.on && !/^[SI]\s*\d+(\.\d+)?$/i.test(String(bolus.monitorLocation).trim())) {
+    erroBolus.value = 'Monitor Location: use S ou I seguido da posição em mm (ex.: I120 ou S35.5).'
+    return
+  }
+  if (bolus.on) bolus.monitorLocation = formatarLocal(lerLocal(bolus.monitorLocation))
+  Object.assign(smartPrepCfg, bolus)
+  showSmartPrepModal.value = false
+  if (mostrarLinhaBolus.value) {
+    const y = yDoLocal(lerLocal(smartPrepCfg.monitorLocation))
+    if (y == null || y < 0 || y > 1) {
+      // Fora da faixa do scout: a linha começa no meio da marcação do exame.
+      linhaBolus.value = { ...linhaBolus.value, y: marcacao.value.y + marcacao.value.h / 2 }
+      atualizarMonitor()
+    } else {
+      linhaBolus.value = { ...linhaBolus.value, y }
+    }
+  }
+  emitirBolus()
+}
+function atualizarMonitor() {
+  const f = faixaScout.value
+  if (f) smartPrepCfg.monitorLocation = formatarLocal(f.ini + (f.fim - f.ini) * linhaBolus.value.y)
+}
+function moverLinhaBolus(l) {
+  linhaBolus.value = l
+  atualizarMonitor()
+  emitirBolus()
+}
+function emitirBolus() { emit('bolus', { cfg: { ...smartPrepCfg }, linha: { ...linhaBolus.value } }) }
+
+// ── Breath Hold / Breath Time ──
+const respiracaoAtiva = computed(() => !!(voiceCfg.value.autoVoice && voiceCfg.value.breathingLight && voiceCfg.value.timer))
+const dicaRespiracao = 'Ligado (S) quando Voice Command, Breathing Light e Timer estão ligados no Voice Lights Timer.'
+
+// ── Caixas editáveis (Enter aceita) ──
+const avisoCampo = ref('')
+const prepGroup = ref('0.0')
+const janelaRecon = ref('400/50')
+const opcoesKv = (kv) => (KV_SCOUT.includes(String(kv)) ? KV_SCOUT : [...KV_SCOUT, String(kv)])
+function validarLocal(t) {
+  const m = /^([SI])\s*(\d+(?:[.,]\d+)?)$/i.exec(String(t).trim())
+  if (!m) return { erro: 'use S ou I seguido da posição em mm (ex.: S150 ou I75.5)' }
+  const mm = parseFloat(m[2].replace(',', '.'))
+  if (mm > 2000) return { erro: 'posição até 2000 mm' }
+  return { valor: formatarLocal(m[1].toUpperCase() === 'S' ? mm : -mm) }
+}
+const validarNumero = (min, max, casas = null) => (t) => {
+  const txt = String(t).trim().replace(',', '.')
+  const n = Number(txt)
+  if (txt === '' || !Number.isFinite(n)) return { erro: 'digite um número' }
+  if (n < min || n > max) return { erro: `use um valor entre ${min} e ${max}` }
+  return { valor: casas == null ? String(n) : n.toFixed(casas) }
+}
+function validarJanela(t) {
+  const m = /^(\d+)\s*\/\s*(-?\d+)$/.exec(String(t).trim())
+  if (!m) return { erro: 'use WW/WL (ex.: 400/50)' }
+  return { valor: `${Number(m[1])}/${Number(m[2])}` }
 }
 
 function createNewSeries() {
@@ -823,8 +944,21 @@ function applyThickness() {
 .function-buttons-area .toggle-button.active { background: #f39c12; color: black; font-weight: bold; }
 .printer-setup-area { background: rgba(0,0,0,.2); padding: 8px; text-align: center; border-radius: 4px; border: 1px solid #3c6eac; }
 .printer-setup-area strong { color: #f39c12; margin-left: 5px; }
-.smart-prep-button { min-height: 40px; background: #f39c12; color: black; border: 1px solid #3c6eac; border-radius: 4px; padding: 6px 15px; cursor: pointer; font-weight: bold; transition: background .2s; }
-.smart-prep-button:hover { background: #e67e22; }
+.smart-prep-button { min-height: 40px; background: #1c4e8c; color: #fff; border: 1px solid #3c6eac; border-radius: 4px; padding: 6px 15px; cursor: pointer; font-weight: bold; transition: background .2s; }
+.smart-prep-button:hover { background: #2c5e9c; }
+.smart-prep-button.ativo { background: #f39c12; color: #000; }
+.smart-prep-button.ativo:hover { background: #e67e22; }
+.estado-bolus { margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: rgba(0,0,0,.25); font-size: 11px; }
+.pm-wrapper select option { background: #0b2c5d; color: #fff; }
+.dica-campo { margin: 6px 2px 0; font-size: 12px; color: #aac4e6; }
+.dica-campo kbd { padding: 0 4px; border: 1px solid #5c8ebc; border-radius: 3px; background: #0b2c5d; font-family: inherit; }
+.aviso-campo { color: #ffb3b3; font-weight: bold; }
+.estado-resp { color: #9aa9bd; }
+.estado-resp.ligado { color: #f39c12; }
+.nota-bolus { margin: 8px 0 0; color: #aac4e6; font-size: .9em; line-height: 1.4; }
+.modal-acoes { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.toggle-button:disabled, .toggle-button:disabled:hover { opacity: .4; cursor: not-allowed; background: #1c4e8c; }
+.input-group input:disabled { opacity: .45; cursor: not-allowed; }
 .dose-info-area { text-align: center; justify-content: space-between; }
 .dose-compacta { display: flex; justify-content: space-around; gap: 8px; flex-wrap: wrap; padding: 6px; border-top: 1px solid #3c6eac; border-bottom: 1px solid #3c6eac; color: #aac4e6; }
 .dose-compacta strong { color: #f39c12; }
@@ -869,7 +1003,7 @@ function applyThickness() {
 .modal { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.7); z-index: 1000; align-items: center; justify-content: center; }
 .modal-content { background: #0b2c5d; color: white; padding: 30px; border-radius: 8px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,.5); border: 2px solid #f39c12; max-width: 90%; max-height: 90vh; overflow-y: auto; }
 .modal-content h3 { margin-bottom: 20px; color: #f39c12; }
-.modal-content > button { background: #f39c12; color: black; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 5px; }
+.modal-content > button, .modal-content .btn-modal { background: #f39c12; color: black; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 5px; }
 .modal-grid { display: grid; gap: 15px; margin: 20px 0; }
 .modal-section { background: rgba(28,78,140,.3); padding: 15px; border-radius: 6px; border: 1px solid #3c6eac; margin: 10px 0; }
 .modal-section h4 { color: #f39c12; margin-bottom: 10px; font-size: 1.1em; }

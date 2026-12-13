@@ -45,6 +45,10 @@ Não entregar commit que mude o app sem a entrada correspondente.
   `RetroReconViewer.vue`). Arquivo ausente → aviso "Vídeo em produção". Não colocar vídeos em `public/` deste repositório.
 - O deploy também falha se o app mudou (src, public, index.html) sem subir `APP_VERSION`. Uploads só em `imagens/` e `sons/`
   da raiz passam sem versão nova; quando o código passar a usar um arquivo novo, a mudança no código sobe a versão.
+- Caixas editáveis de texto/número nas telas do console: a edição só vale depois do **Enter** (Esc ou sair do campo desfaz),
+  como no equipamento. Use `src/components/gama/CampoEnter.vue` com um `validar` (valor inválido mostra o motivo).
+  Em modais com OK/Accept, o botão (ou Enter dentro do modal) aplica tudo de uma vez.
+- kV: sempre oferecer as opções 100, 120 e 140 (`KV_SCOUT` em `src/data/gama/posicionamento.js`).
 - Nada de nome de fabricante real (GE, Siemens, Canon…) em telas, textos ou nomes de arquivo: use Gama/Sigma/Kappa.
 - `localStorage`: chave `landingVersion` (tema da landing). Nunca usar `localStorage.clear()`: o site divide a
   origem `mpteixeirarj-glit.github.io` com os apps Vigia.

@@ -75,6 +75,7 @@
             v-else-if="state.panel === 'protocolo_exame'"
             :exame="dadosExame"
             @marcacao="m => { state.marcacao = m }"
+            @bolus="v => { state.bolus = v }"
             @voltar="state.panel = 'scan_scout'"
           />
           <DataScreenPartial v-else-if="state.panel === 'data_screen'" @back="state.panel = 'initial'" />
@@ -173,7 +174,9 @@ const state = reactive({
   // Comando de voz escolhido no Scout: vale enquanto o mesmo protocolo estiver selecionado.
   vozProtocolo: null,
   // Marcação do exame sobre o topograma (frações da imagem), feita no protocolo do exame.
-  marcacao: null
+  marcacao: null,
+  // Bolus Tracking do exame: configuração e linha de monitoramento no topograma.
+  bolus: null
 })
 
 const topoAutoTransfer = ref(false)
@@ -224,6 +227,7 @@ function onPatientOk({ estado, ...patientData }) {
   state.retornando = false
   state.planoScout = null
   state.marcacao = null
+  state.bolus = null
   state.retomarTopo = false
   state.panel = 'topograma'
 }
@@ -265,7 +269,8 @@ const dadosExame = computed(() => {
     voz: p?.series?.find(s => s.voz?.pre && s.voz?.pos)?.voz ?? null,
     // Topogramas adquiridos e a marcação do exame feita sobre eles.
     scout: { series: p?.series || [], progresso: p?.progresso || [] },
-    marcacao: state.marcacao
+    marcacao: state.marcacao,
+    bolus: state.bolus
   }
 })
 function aceitarTopograma() {
