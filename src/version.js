@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.19.3'
+export const APP_VERSION = 'v0.19.4'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.19.4', data: '2026-12-01', titulo: "Gama: topogramas de biópsia e densitometria",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Gama: o protocolo de biópsia guiada usa o topograma de tórax, abdome e pelve, e o de densitometria (densidade óssea) usa o de abdome e pelve." }
+    ]
+  },
   {
     versao: 'v0.19.3', data: '2026-12-01', titulo: "Gama: protocolos de cotovelo, punho e mão",
     itens: [
