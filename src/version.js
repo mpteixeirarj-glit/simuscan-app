@@ -22,11 +22,24 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.19.5'
+export const APP_VERSION = 'v0.20.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.20.0', data: '2026-12-13', titulo: "Gama: Scout, aquisição e protocolo do exame no mesmo padrão",
+    itens: [
+      { tipo: 'Visual', texto: "Gama: as telas do Scout, da aquisição e do protocolo do exame agora têm os três retângulos de cima com o mesmo tamanho e no mesmo lugar. O painel da mesa, os botões Auto Store, PACS e Dose e os campos de posicionamento são iguais nas três." },
+      { tipo: 'Novo', texto: "Scout: Patient Orientation, Patient Position e Anatomical Reference agora são escolhidos em listas ao lado da mesa, e a imagem da mesa ficou maior. Os botões de girar e trocar pela imagem saíram." },
+      { tipo: 'Novo', texto: "Scout: novo quadro Voice Command, com alerta quando falta escolher o comando de voz. O Accept não segue para a aquisição sem o comando de voz de cada scout, e um botão copia o comando do Scout 1 para os outros." },
+      { tipo: 'Simulação', texto: "O comando de voz escolhido fica guardado enquanto o mesmo protocolo estiver selecionado: vale na volta para a seleção, na aquisição e no Voice Lights Timer do protocolo do exame." },
+      { tipo: 'Simulação', texto: "Aquisição do scout: agora há 2,5 s de deslocamento da mesa entre um scout e o próximo. Esse tempo entra na contagem do Delay Timer e no tempo total." },
+      { tipo: 'Simulação', texto: "O protocolo do exame herda do Scout a orientação, a posição, a referência anatômica e os botões Auto Store, PACS e Dose." },
+      { tipo: 'Visual', texto: "A barra de botões principal não aparece mais na aquisição do scout, que já tem os próprios botões, assim como o Scout e o protocolo do exame." },
+      { tipo: 'Correção', texto: "Protocolo 3.5 renomeado de \"TC TX ABD PELVE C/C\" para \"TX ABD PELVE\"." }
+    ]
+  },
   {
     versao: 'v0.19.5', data: '2026-12-01', titulo: "Gama: contagem do scan corrigida",
     itens: [

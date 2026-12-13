@@ -1,54 +1,46 @@
 <template>
-  <div class="topo-wrapper">
-    <div class="center-strip">
+  <div class="gm-tela">
+    <!-- ══ Linha superior: os mesmos 3 retângulos do Scan e do Protocolo do exame ══ -->
+    <div class="gm-linha-superior">
+      <PainelPosicionamento
+        :cabecalho="cabecalho"
+        v-model:dir="patientDir"
+        v-model:pos-idx="patientPosIdx"
+        v-model:anat-ref="anatRef"
+        v-model:toggles="toggles"
+      >
+        <template #rodape>
+          <label for="seriesDesc" class="rodape-rotulo">Series Description</label>
+          <input id="seriesDesc" class="rodape-campo" type="text" v-model="seriesDesc">
+        </template>
+      </PainelPosicionamento>
 
-      <!-- Left: interactive patient positioning -->
-      <div class="side-box mesa-box">
-        <div class="mesa-label">{{ patientDirLabel }} · {{ patientPosLabel }}</div>
-        <div class="mesa-interactive">
-          <div class="mesa-zone mesa-zone-top"    @click="cyclePosition"  title="Clique para girar posição"></div>
-          <div class="mesa-zone mesa-zone-bottom" @click="cyclePosition"  title="Clique para girar posição"></div>
-          <div class="mesa-zone mesa-zone-left"   @click="toggleDirection" title="Clique para Head/Feet First"></div>
-          <div class="mesa-zone mesa-zone-right"  @click="toggleDirection" title="Clique para Head/Feet First"></div>
-          <img :src="patientImgSrc" alt="Posicionamento do Paciente" class="mesa-img" @error="imgError = true">
-          <div v-if="imgError" class="mesa-fallback">
-            <div>{{ patientDirLabel }}</div>
-            <div>{{ patientPosLabel }}</div>
-          </div>
+      <section class="gm-caixa">
+        <h3 class="gm-caixa-titulo">Dados do Paciente</h3>
+        <div class="dados" v-if="patient">
+          <div class="dado"><span>Paciente</span><strong>{{ patient.name }}</strong></div>
+          <div class="dado"><span>ID</span><strong>{{ patient.id }}</strong></div>
+          <div class="dado"><span>Nascimento</span><strong>{{ patient.birthdate }}</strong></div>
+          <div class="dado"><span>Idade</span><strong>{{ patient.age }}</strong></div>
+          <div class="dado"><span>Sexo</span><strong>{{ patient.sex }}</strong></div>
+          <div class="dado"><span>Médico</span><strong>{{ patient.physician }}</strong></div>
+          <div class="dado"><span>Protocolo</span><strong>{{ patient.protocol }}</strong></div>
         </div>
-      </div>
+      </section>
 
-      <table class="center-table">
-        <tbody>
-          <tr>
-            <td><button class="toggle-btn" :class="{ active: toggles.om }" @click="toggles.om = !toggles.om" data-tooltip="Orientação do Paciente">OM</button></td>
-            <td><button class="toggle-btn" :class="{ active: toggles.autoStore }" @click="toggles.autoStore = !toggles.autoStore" data-tooltip="Armazenamento Automático">AUTO STORE</button></td>
-            <td><button class="toggle-btn" :class="{ active: toggles.autoPacs }" @click="toggles.autoPacs = !toggles.autoPacs" data-tooltip="Transferência Automática para PACS">Auto Transfer PACS</button></td>
-          </tr>
-          <tr>
-            <td><button class="toggle-btn" :class="{ active: toggles.doseReport }" @click="toggles.doseReport = !toggles.doseReport" data-tooltip="Transferência Automática do Relatório de Dose">Dose Report Auto Transfer</button></td>
-            <td><button class="toggle-btn" :class="{ active: toggles.doseSr }" @click="toggles.doseSr = !toggles.doseSr" data-tooltip="Transferência do Relatório de Dose SR">Dose SR Report Transfer</button></td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="side-box">
-        <div class="topo-patient-data" v-if="patient">
-          <div class="data-item"><span>Paciente:</span><span>{{ patient.name }}</span></div>
-          <div class="data-item"><span>ID:</span><span>{{ patient.id }}</span></div>
-          <div class="data-item"><span>Nascimento:</span><span>{{ patient.birthdate }}</span></div>
-          <div class="data-item"><span>Idade:</span><span>{{ patient.age }}</span></div>
-          <div class="data-item"><span>Sexo:</span><span>{{ patient.sex }}</span></div>
-          <div class="data-item"><span>Médico:</span><span>{{ patient.physician }}</span></div>
-          <div class="data-item"><span>Protocolo:</span><span>{{ patient.protocol }}</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="series-row">
-      <label for="seriesDesc">Series Description</label>
-      <input id="seriesDesc" type="text" v-model="seriesDesc">
+      <section class="gm-caixa voz-painel" :class="{ pendente: faltaVoz }" aria-live="polite">
+        <h3 class="gm-caixa-titulo">Voice Command</h3>
+        <p v-if="faltaVoz" class="voz-alerta" role="alert">⚠ Selecione o comando de voz de cada scout antes de aceitar.</p>
+        <p v-else class="voz-ok">✓ Comando de voz definido. Ele fica salvo enquanto este protocolo estiver selecionado.</p>
+        <ul class="voz-lista">
+          <li v-for="(row, ri) in seriesData" :key="row.id" :class="{ falta: !vozOk(row) }">
+            <span class="voz-num">Scout {{ ri + 1 }}</span>
+            <span class="voz-desc">{{ vozOk(row) ? `${nomeComando(row.voz.pre)} / ${nomeComando(row.voz.pos)}` : 'Não selecionado' }}</span>
+            <button class="voz-btn" @click="linhaVoz = ri">{{ vozOk(row) ? 'Alterar' : 'Selecionar' }}</button>
+          </li>
+        </ul>
+        <button v-if="seriesData.length > 1 && vozOk(seriesData[0])" class="voz-btn voz-todas" @click="copiarVozParaTodas">Usar o do Scout 1 em todos</button>
+      </section>
     </div>
 
     <div class="series-grid-wrap">
@@ -83,11 +75,11 @@
               </select>
             </td>
             <td>
-              <button class="voice-btn" :class="{ ativo: temVoz(row) }" :title="tituloVoz(row)" @click="linhaVoz = ri">
-                <template v-if="temVoz(row)">
+              <button class="voice-btn" :class="{ ativo: vozOk(row), falta: !vozOk(row) }" :title="tituloVoz(row)" @click="linhaVoz = ri">
+                <template v-if="vozOk(row)">
                   <span>{{ abrevia(row.voz.pre) }}</span><span>{{ abrevia(row.voz.pos) }}</span>
                 </template>
-                <template v-else>N</template>
+                <template v-else>Selecionar</template>
               </button>
             </td>
             <td><select v-model="row.lights"><option value="S">S</option><option value="N">N</option></select></td>
@@ -95,6 +87,18 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div v-if="alertaVoz !== null" class="modal-fundo" @click.self="alertaVoz = null">
+      <div class="modal-caixa" role="alertdialog" aria-labelledby="alerta-voz-titulo">
+        <h3 id="alerta-voz-titulo">Selecione o comando de voz</h3>
+        <p>Antes de seguir para a aquisição, escolha para cada scout o comando de voz Pre (início), o Post (fim) e o idioma.</p>
+        <p>O Scout {{ alertaVoz + 1 }} ainda não tem comando de voz.</p>
+        <div class="modal-acoes">
+          <button class="modal-btn destaque" @click="linhaVoz = alertaVoz; alertaVoz = null">Selecionar agora</button>
+          <button class="modal-btn" @click="alertaVoz = null">Cancelar</button>
+        </div>
+      </div>
     </div>
 
     <VoiceCommandModal
@@ -107,57 +111,61 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import '@/assets/css/gama-tela.css'
+import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
-import { POSICOES, rotuloDirecao, imagemPosicao, KV_SCOUT, PLANOS_SCOUT } from '@/data/gama/posicionamento.js'
+import { KV_SCOUT, PLANOS_SCOUT } from '@/data/gama/posicionamento.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
-  inicial: { type: Object, default: null }
+  inicial: { type: Object, default: null },
+  // Comandos de voz já escolhidos para este protocolo (um por scout), mantidos pelo console.
+  vozesSalvas: { type: Array, default: null }
 })
-defineEmits(['cancel', 'accept'])
+const emit = defineEmits(['cancel', 'accept', 'voz-alterada'])
 
-const seriesDesc = ref(props.inicial?.seriesDesc ?? 'SCOUT')
-const toggles = reactive({ om: false, autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...(props.inicial?.toggles || {}) })
+const ini = props.inicial
+const seriesDesc = ref(ini?.seriesDesc ?? 'SCOUT')
+const toggles = ref({ autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...(ini?.toggles || {}) })
+const anatRef = ref(ini?.anatRef ?? (ini?.toggles?.om ? 'OM' : 'XY'))
+const patientDir = ref(ini?.dir ?? 'HF')
+const patientPosIdx = ref(ini?.posIdx ?? 0)
 
-const patientDir = ref(props.inicial?.dir ?? 'HF')
-const patientPosIdx = ref(props.inicial?.posIdx ?? 0)
-const imgError = ref(false)
-
-const patientDirLabel = computed(() => rotuloDirecao(patientDir.value))
-const patientPosLabel = computed(() => POSICOES[patientPosIdx.value])
-const patientImgSrc = computed(() => imagemPosicao(patientDir.value, patientPosIdx.value))
-
-function toggleDirection() {
-  imgError.value = false
-  patientDir.value = patientDir.value === 'HF' ? 'FF' : 'HF'
-}
-
-function cyclePosition() {
-  imgError.value = false
-  patientPosIdx.value = (patientPosIdx.value + 1) % POSICOES.length
-}
+const cabecalho = computed(() => [
+  { rotulo: 'Name', valor: props.patient?.name },
+  { rotulo: 'ID', valor: props.patient?.id },
+  { rotulo: 'Protocol', valor: props.patient?.protocol },
+  { rotulo: 'Exam', valor: props.patient?.examNumber },
+  { rotulo: 'Series', valor: '1' }
+])
 
 let _rowId = 0
+const copiaVoz = (v) => (v ? { ...v } : null)
 const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: 'S150.00', endLoc: 'I100.00', kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
 
-const seriesData = ref(props.inicial?.series?.length
-  ? props.inicial.series.map(r => ({ ...r, id: ++_rowId, voz: r.voz ? { ...r.voz } : null }))
+const seriesData = ref(ini?.series?.length
+  ? ini.series.map(r => ({ ...r, id: ++_rowId, voz: copiaVoz(r.voz) }))
   : [defaultRow(), defaultRow()])
-if (!props.inicial?.series?.length) seriesData.value[1].scoutPlane = '0'
+if (!ini?.series?.length) {
+  seriesData.value[1].scoutPlane = '0'
+  // Mesmo protocolo de antes: reaproveita os comandos de voz já escolhidos.
+  const salvas = props.vozesSalvas || []
+  seriesData.value.forEach((r, i) => { r.voz = copiaVoz(salvas[i] ?? salvas[salvas.length - 1]) })
+}
 
 function createNewSeries() {
   if (seriesData.value.length >= 4) return
   const last = seriesData.value[seriesData.value.length - 1]
-  seriesData.value.push({ ...last, id: ++_rowId, voz: last.voz ? { ...last.voz } : null })
+  seriesData.value.push({ ...last, id: ++_rowId, voz: copiaVoz(last.voz) })
 }
 
 function repeatSeries() {
   if (seriesData.value.length < 2) return
   const src = { ...seriesData.value[0] }
   for (let i = 1; i < seriesData.value.length; i++) {
-    Object.assign(seriesData.value[i], src, { id: seriesData.value[i].id, voz: src.voz ? { ...src.voz } : null })
+    Object.assign(seriesData.value[i], src, { id: seriesData.value[i].id, voz: copiaVoz(src.voz) })
   }
 }
 
@@ -166,72 +174,90 @@ function deleteSeries() {
   seriesData.value.pop()
 }
 
+// ── comando de voz ──
 const linhaVoz = ref(null)
+const alertaVoz = ref(null)
 const ABREV = { inspiration: 'Insp', expiration: 'Exp', breathe: 'Brth', freeApnea: 'Free', holdBreath: 'Hold' }
-const temVoz = (row) => !!(row.voz && (row.voz.pre || row.voz.pos))
+const vozOk = (row) => !!(row.voz && row.voz.pre && row.voz.pos)
 const abrevia = (chave) => ABREV[chave] || '—'
-const tituloVoz = (row) => temVoz(row)
-  ? `Pre: ${nomeComando(row.voz.pre) || '—'} · Post: ${nomeComando(row.voz.pos) || '—'} (clique para alterar)`
-  : 'Sem comando de voz (clique para configurar)'
+const tituloVoz = (row) => vozOk(row)
+  ? `Pre: ${nomeComando(row.voz.pre)} · Post: ${nomeComando(row.voz.pos)} (clique para alterar)`
+  : 'Sem comando de voz (clique para selecionar)'
+const faltaVoz = computed(() => seriesData.value.some(r => !vozOk(r)))
+
+function copiarVozParaTodas() {
+  const v = seriesData.value[0].voz
+  seriesData.value.forEach((r, i) => { if (i > 0) r.voz = copiaVoz(v) })
+}
+
+watch(() => seriesData.value.map(r => r.voz), (vozes) => emit('voz-alterada', vozes.map(copiaVoz)), { deep: true })
+
+/** Abre o alerta se algum scout está sem comando de voz. Retorna true quando está tudo definido. */
+function verificarVoz() {
+  const i = seriesData.value.findIndex(r => !vozOk(r))
+  if (i === -1) return true
+  alertaVoz.value = i
+  return false
+}
 
 function estado() {
   return {
     seriesDesc: seriesDesc.value,
-    toggles: { ...toggles },
+    toggles: { ...toggles.value },
+    anatRef: anatRef.value,
     dir: patientDir.value,
     posIdx: patientPosIdx.value,
-    series: seriesData.value.map(r => ({ ...r, voz: r.voz ? { ...r.voz } : null }))
+    series: seriesData.value.map(r => ({ ...r, voz: copiaVoz(r.voz) }))
   }
 }
 
-defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado })
+defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado, verificarVoz })
 </script>
 
 <style scoped>
-.topo-wrapper { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 2px; padding: 12px; box-sizing: border-box; overflow: auto; }
-.center-strip { display: flex; align-items: stretch; gap: 24px; flex-grow: 1; margin-bottom: 2px; min-height: 180px; overflow: hidden; position: relative; }
-.side-box { flex: 1 1 0; border-radius: 10px; background: rgba(0,0,0,.25); outline: 1px dashed rgba(255,255,255,.3); outline-offset: -4px; padding: 10px; }
+.rodape-rotulo { white-space: nowrap; color: #aac4e6; }
+.rodape-campo { flex: 1; max-width: 260px; height: 26px; border-radius: 4px; border: 1px solid #ddd; background: #fff; color: #000; padding: 3px 8px; font-size: var(--gama-font, 13px); font-weight: bold; box-sizing: border-box; outline: none; }
+.rodape-campo:focus { outline: 2px solid #f39c12; }
 
-/* Patient data panel — ERRO 8 fix */
-.topo-patient-data { font-size: 13px; line-height: 1.4; color: #ccc; height: 100%; overflow-y: auto; padding: 6px 10px; }
-.topo-patient-data::-webkit-scrollbar { width: 4px; }
-.topo-patient-data::-webkit-scrollbar-track { background: transparent; }
-.topo-patient-data::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 2px; }
-.data-item { display: flex; justify-content: space-between; gap: 4px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; }
-.data-item span:first-child { color: #aaa; font-size: 13px; flex-shrink: 0; min-width: 90px; }
-.data-item span:last-child { color: #f39c12; font-size: 13px; font-weight: bold; text-align: right; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Dados do paciente */
+.dados { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-evenly; }
+.dado { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.06); white-space: nowrap; }
+.dado span { color: #aac4e6; flex-shrink: 0; }
+.dado strong { color: #f39c12; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: right; }
 
-/* Mesa interactive — ERRO 7 */
-.mesa-box { display: flex; flex-direction: column; gap: 6px; }
-.mesa-label { text-align: center; font-size: 13px; color: #f39c12; font-weight: bold; letter-spacing: 0.5px; flex-shrink: 0; }
-.mesa-interactive { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
-.mesa-img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; user-select: none; }
-.mesa-zone { position: absolute; z-index: 2; cursor: pointer; border-radius: 4px; transition: background .15s; }
-.mesa-zone:hover { background: rgba(243,156,18,.18); }
-.mesa-zone-top    { top: 0;    left: 20%; right: 20%; height: 22%; }
-.mesa-zone-bottom { bottom: 0; left: 20%; right: 20%; height: 22%; }
-.mesa-zone-left   { left: 0;  top: 22%; bottom: 22%; width: 20%; }
-.mesa-zone-right  { right: 0; top: 22%; bottom: 22%; width: 20%; }
-.mesa-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #f39c12; font-size: 13px; font-weight: bold; background: rgba(0,0,0,.4); border-radius: 6px; pointer-events: none; }
+/* Comando de voz */
+.voz-painel.pendente { border-color: #f39c12; box-shadow: inset 0 0 0 1px rgba(243,156,18,.5); }
+.voz-alerta { margin: 0; padding: 6px 8px; background: #f39c12; color: #000; font-weight: bold; border-radius: 4px; text-align: center; line-height: 1.3; }
+.voz-ok { margin: 0; padding: 6px 8px; background: rgba(79,195,120,.18); color: #9fe3a5; border-radius: 4px; text-align: center; line-height: 1.3; }
+.voz-lista { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.voz-lista li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 4px; background: rgba(255,255,255,.05); }
+.voz-lista li.falta .voz-desc { color: #f39c12; }
+.voz-num { font-weight: bold; white-space: nowrap; }
+.voz-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voz-btn { padding: 3px 10px; background: #1c4e8c; color: #fff; border: 1px solid #5c8ebc; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.voz-btn:hover { background: #2a5d9c; }
+.voz-lista li.falta .voz-btn { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
+.voz-todas { align-self: center; }
 
-.center-table { flex: 0 0 auto; align-self: center; border-collapse: separate; border-spacing: 10px; background: rgba(255,255,255,.06); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); }
-.center-table td { width: 150px; height: 50px; padding: 0; }
-.toggle-btn { width: 100%; height: 100%; background: rgba(0,0,0,.25); border-radius: 8px; border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: var(--gama-font, 13px); font-weight: bold; cursor: pointer; transition: background-color .2s; }
-.toggle-btn.active { background-color: #f39c12; color: #000; border-color: #f39c12; }
-
-.series-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-shrink: 0; }
-.series-row label { color: #fff; font-size: var(--gama-font, 13px); white-space: nowrap; flex-shrink: 0; }
-.series-row input { width: 160px; max-width: 200px; height: 28px; border-radius: 6px; border: 1px solid #ddd; background: #fff; color: #000; padding: 4px 8px; font-size: var(--gama-font, 13px); outline: none; box-sizing: border-box; }
-
-/* Espaço reservado para 4 séries (máximo): mesa e dados do paciente não mudam de tamanho. */
-.series-grid-wrap { flex-shrink: 0; overflow: auto; min-height: calc(5 * 60px + 4px); }
+/* Grade das séries: espaço para 4 scouts (máximo), sem mexer nos retângulos de cima. */
+.series-grid-wrap { flex-shrink: 0; overflow: auto; min-height: calc(5 * 48px + 4px); }
 .series-grid { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
-.series-grid td { width: 68px; height: 56px; padding: 4px 6px; text-align: center; vertical-align: middle; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #fff; font-size: var(--gama-font, 13px); }
-.series-grid td.scout { white-space: nowrap; padding: 4px 6px; font-weight: bold; }
+.series-grid td { width: 68px; height: 40px; padding: 2px 6px; text-align: center; vertical-align: middle; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #fff; font-size: var(--gama-font, 13px); }
+.series-grid td.scout { white-space: nowrap; font-weight: bold; }
 .series-grid input, .series-grid select { appearance: none; -webkit-appearance: none; width: 100%; height: 26px; background-color: transparent; border: none; color: white; text-align: center; font-size: var(--gama-font, 13px); font-family: Arial, sans-serif; padding: 3px 4px; min-width: 40px; }
 .series-grid input:focus, .series-grid select:focus { outline: 1px solid #f39c12; background-color: #2e2e2e; }
-.voice-btn { width: 100%; height: 44px; background: transparent; border: none; color: #fff; font-size: var(--gama-font, 13px); font-family: Arial, sans-serif; cursor: pointer; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
+.voice-btn { width: 100%; min-height: 36px; background: transparent; border: none; color: #fff; font-size: var(--gama-font, 13px); font-family: Arial, sans-serif; cursor: pointer; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
 .voice-btn:hover { background: rgba(243,156,18,.2); }
 .voice-btn.ativo { color: #f39c12; font-weight: bold; }
+.voice-btn.falta { color: #f39c12; text-decoration: underline; }
 .grid-header { font-weight: bold; color: #f39c12; font-size: var(--gama-font, 13px); text-align: center; vertical-align: middle; padding: 4px 6px; white-space: nowrap; }
+
+/* Alerta */
+.modal-fundo { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-caixa { max-width: 460px; background: #0b2c5d; border: 2px solid #f39c12; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; color: #e8eef7; }
+.modal-caixa h3 { margin: 0; color: #f39c12; }
+.modal-caixa p { margin: 0; line-height: 1.45; }
+.modal-acoes { display: flex; gap: 10px; justify-content: center; }
+.modal-btn { min-width: 84px; min-height: 40px; padding: 6px 12px; background: #1c4e8c; color: #fff; border: 1px solid #5c8ebc; border-radius: 6px; font-size: var(--gama-font, 13px); cursor: pointer; }
+.modal-btn.destaque { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
 </style>

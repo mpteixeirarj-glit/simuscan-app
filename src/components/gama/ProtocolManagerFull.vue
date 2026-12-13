@@ -75,44 +75,24 @@
 
     <!-- ═══════════════════════════════════════════════════════════ EDITOR VIEW -->
     <div v-show="showEditor" class="protocol-editor-container">
-      <div class="editor-header">
-        <div class="protocol-title-editor">Protocol: <span>{{ editorProtocol?.name }}</span></div>
-        <div class="series-info-editor">Series {{ currentSeriesNum }}</div>
-      </div>
-
-      <div class="editor-top-section">
-        <!-- Positioning -->
-        <div class="positioning-area">
-          <div class="patient-illustration">
-            <img :src="patientImageSrc" alt="Posicionamento do Paciente"
-                 @error="$event.target.style.display='none'">
-          </div>
-          <div class="positioning-controls">
-            <div class="anat-ref">
-              <label>Anatomical Reference</label>
-              <input type="text" v-model="anatRef">
-            </div>
-            <div class="patient-orientation">
-              <span>Patient Orientation:</span>
-              <select v-model="patientOrientation">
-                <option>Head First</option>
-                <option>Feet First</option>
-              </select>
-            </div>
-            <div class="patient-position">
-              <span>Patient Position:</span>
-              <select v-model="patientPos">
-                <option>Supine</option>
-                <option>Prone</option>
-                <option>Left Lateral</option>
-                <option>Right Lateral</option>
-              </select>
-            </div>
-          </div>
-        </div>
+      <div class="gm-linha-superior">
+        <!-- Positioning: o mesmo painel do Scout e da aquisição -->
+        <PainelPosicionamento
+          :cabecalho="cabecalhoEditor"
+          v-model:dir="dir"
+          v-model:pos-idx="posIdx"
+          v-model:anat-ref="anatRef"
+          v-model:toggles="toggles"
+        >
+          <template #rodape>
+            <span class="rodape-rotulo">Protocol</span>
+            <span class="rodape-valor">{{ editorProtocol?.name }}</span>
+          </template>
+        </PainelPosicionamento>
 
         <!-- Center controls -->
-        <div class="center-controls-wrapper">
+        <section class="gm-caixa center-controls-wrapper">
+          <h3 class="gm-caixa-titulo">Series Setup</h3>
           <div class="function-buttons-area">
             <button
               v-for="fb in functionButtons"
@@ -126,19 +106,17 @@
             <span>Impressora:</span><strong>{{ currentPrinter }}</strong>
           </div>
           <button class="smart-prep-button" @click="showSmartPrepModal = true">Bolus Tracking</button>
-        </div>
+        </section>
 
         <!-- Dose info -->
-        <div class="dose-info-wrapper">
-          <div class="dose-info-area">
-            <h4>Dose Information</h4>
-            <div class="dose-item"><span>CTDIvol (mGy):</span> <strong>{{ editorProtocol?.ctdivol || '73.33' }}</strong></div>
-            <div class="dose-item"><span>DLP (mGy·cm):</span> <strong>{{ editorProtocol?.dlp || '1164.33' }}</strong></div>
-            <div class="dose-item"><span>Dose Eff. %:</span> <strong>{{ editorProtocol?.doseEff || '89.31' }}</strong></div>
-            <p>SimuScan 64 Canais - 128 Virtuais</p>
-            <small>Accumulated: <span>{{ editorProtocol?.dlp || '1164.33' }}</span></small>
-          </div>
-        </div>
+        <section class="gm-caixa dose-info-area">
+          <h3 class="gm-caixa-titulo">Dose Information</h3>
+          <div class="dose-item"><span>CTDIvol (mGy):</span> <strong>{{ editorProtocol?.ctdivol || '73.33' }}</strong></div>
+          <div class="dose-item"><span>DLP (mGy·cm):</span> <strong>{{ editorProtocol?.dlp || '1164.33' }}</strong></div>
+          <div class="dose-item"><span>Dose Eff. %:</span> <strong>{{ editorProtocol?.doseEff || '89.31' }}</strong></div>
+          <p>SimuScan 64 Canais - 128 Virtuais</p>
+          <small>Accumulated: <span>{{ editorProtocol?.dlp || '1164.33' }}</span></small>
+        </section>
       </div>
 
       <!-- Technical table -->
@@ -451,7 +429,8 @@ import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
-import { POSICOES } from '@/data/gama/posicionamento.js'
+import '@/assets/css/gama-tela.css'
+import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 
 // Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
 const props = defineProps({ exame: { type: Object, default: null } })
@@ -487,20 +466,16 @@ const editSeriesIdx = ref(-1)
 
 // ── Editor state ───────────────────────────────────────────────────────────
 const anatRef = ref('OM')
-const patientOrientation = ref('Head First')
-const patientPos = ref('Supine')
+const dir = ref('HF')
+const posIdx = ref(0)
+const toggles = ref({ autoStore: true, autoPacs: false, doseReport: false, doseSr: false })
 const currentPrinter = ref('SimuPrint Dry 5500')
 const activeIconTab = ref('prep')
 const priorityRecon = ref(false)
 const autoScan = ref(false)
 
+// Copy/Auto Store/PACS/Dose ficam no painel de posicionamento (iguais às telas do Scout e da aquisição).
 const functionButtons = reactive([
-  { key: 'copyOrient', label: 'Copy Pt. Orient.', active: false },
-  { key: 'ptPosition', label: 'Pt. Position.', active: false },
-  { key: 'anatRef', label: 'Anat. Ref.', active: false },
-  { key: 'autoStore', label: 'Auto Store', active: true },
-  { key: 'autoPacs', label: 'Auto Transfer PACS', active: false },
-  { key: 'doseReport', label: 'Dose Report Auto Transfer', active: false },
   { key: 'showLoc', label: 'Show Localizer', active: false },
   { key: 'autoFilm', label: 'AUTO Film Setup', active: false },
 ])
@@ -559,23 +534,17 @@ const protocolDatabase = reactive({
 const currentProtocols = computed(() => protocolDatabase[currentTab.value] || [])
 const selectedProtocol = computed(() => selectedIndex.value >= 0 ? currentProtocols.value[selectedIndex.value] : null)
 
-const patientImageSrc = computed(() => {
-  const imageMap = {
-    'Head First': {
-      'Supine':        'HFsupine.png',
-      'Prone':         'HFprone.png',
-      'Left Lateral':  'HFLeft.png',
-      'Right Lateral': 'HFRight.png',
-    },
-    'Feet First': {
-      'Supine':        'FFsupine.png',
-      'Prone':         'FFprone.png',
-      'Left Lateral':  'FFLeft.png',
-      'Right Lateral': 'FFRight.png',
-    },
-  }
-  const filename = imageMap[patientOrientation.value]?.[patientPos.value] || 'HFsupine.png'
-  return BASE_URL + 'imagens/' + filename
+const cabecalhoEditor = computed(() => {
+  const pac = props.exame?.paciente
+  const base = pac
+    ? [
+        { rotulo: 'Name', valor: pac.name },
+        { rotulo: 'ID', valor: pac.id },
+        { rotulo: 'Protocol', valor: pac.protocol },
+        { rotulo: 'Exam', valor: pac.examNumber }
+      ]
+    : [{ rotulo: 'Protocol', valor: editorProtocol.value?.name }]
+  return [...base, { rotulo: 'Series', valor: String(currentSeriesNum.value + (pac ? 1 : 0)) }]
 })
 
 // ── List view actions ──────────────────────────────────────────────────────
@@ -668,8 +637,12 @@ onMounted(() => {
     noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body',
     kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31'
   })
-  if (props.exame.dir) patientOrientation.value = props.exame.dir === 'FF' ? 'Feet First' : 'Head First'
-  if (props.exame.posIdx != null) patientPos.value = POSICOES[props.exame.posIdx]
+  // Herda do Scout: posicionamento, botões e comando de voz.
+  if (props.exame.dir) dir.value = props.exame.dir
+  if (props.exame.posIdx != null) posIdx.value = props.exame.posIdx
+  if (props.exame.anatRef) anatRef.value = props.exame.anatRef
+  if (props.exame.toggles) toggles.value = { ...toggles.value, ...props.exame.toggles }
+  if (props.exame.voz) voiceCfg.value = { ...configVozPadrao(), ...props.exame.voz }
 })
 
 function createNewSeries() {
@@ -762,32 +735,21 @@ function applyThickness() {
 .pm-wrapper.modo-exame { min-height: 0; height: 100%; overflow-y: auto; }
 .modo-exame .protocol-editor-container { min-height: 100%; overflow: visible; }
 .modo-exame .bottom-actions-area { position: sticky; bottom: 0; z-index: 5; box-shadow: 0 -6px 12px rgba(0,0,0,.35); }
-.protocol-editor-container { background: #003366; padding: 15px; display: flex; flex-direction: column; gap: 15px; width: 100%; min-height: 100vh; box-sizing: border-box; overflow-y: auto; color: white; }
-.editor-header { display: flex; justify-content: space-between; align-items: center; background: #0b2c5d; padding: 8px 20px; border-radius: 6px; border: 1px solid #3c6eac; }
-.protocol-title-editor { font-size: 1.5em; font-weight: bold; color: #f39c12; }
-.series-info-editor { font-size: 1.3em; }
-.editor-top-section { display: flex; gap: 15px; align-items: stretch; }
-.positioning-area { flex: 1.5; background: rgba(11,44,93,.5); border-radius: 6px; padding: 10px; display: flex; gap: 15px; border: 1px solid #3c6eac; }
-.patient-illustration { flex: 0 0 55%; max-width: 480px; display: flex; align-items: center; justify-content: center; }
-.patient-illustration img { width: 100%; height: auto; max-height: 260px; object-fit: contain; border-radius: 4px; }
-.positioning-controls { flex-grow: 1; display: flex; flex-direction: column; justify-content: space-around; }
-.anat-ref label { display: block; font-size: .9em; margin-bottom: 5px; }
-.anat-ref input { width: 80%; background: #1c4e8c; border: 1px solid #3c6eac; color: white; border-radius: 4px; padding: 5px; font-size: 1em; }
-.patient-orientation, .patient-position { font-size: 1em; margin: 10px 0; }
-.patient-orientation select, .patient-position select { margin-left: 8px; background: #1c4e8c; border: 1px solid #3c6eac; color: white; border-radius: 4px; padding: 5px; font-size: 1em; }
-.center-controls-wrapper { flex: 1.5; display: flex; flex-direction: column; gap: 10px; }
-.function-buttons-area { display: flex; flex-wrap: wrap; gap: 8px; }
-.function-buttons-area .toggle-button { flex: 1 1 22%; font-size: .85em; background: #1c4e8c; color: white; border: 1px solid #3c6eac; border-radius: 5px; padding: 8px; text-align: center; cursor: pointer; transition: background .2s; }
+.protocol-editor-container { background: #003366; padding: 8px; display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 100vh; box-sizing: border-box; overflow-y: auto; color: white; }
+.rodape-rotulo { color: #aac4e6; white-space: nowrap; }
+.rodape-valor { flex: 1; min-width: 0; color: #f39c12; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.center-controls-wrapper { justify-content: space-between; }
+.function-buttons-area { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.function-buttons-area .toggle-button { margin: 0; min-height: 40px; font-size: 12px; background: #1c4e8c; color: white; border: 1px solid #3c6eac; border-radius: 5px; padding: 4px; text-align: center; cursor: pointer; transition: background .2s; }
 .function-buttons-area .toggle-button.active { background: #f39c12; color: black; font-weight: bold; }
-.printer-setup-area { background: rgba(11,44,93,.5); padding: 10px; text-align: center; border-radius: 4px; font-size: 1em; border: 1px solid #3c6eac; }
+.printer-setup-area { background: rgba(0,0,0,.2); padding: 8px; text-align: center; border-radius: 4px; border: 1px solid #3c6eac; }
 .printer-setup-area strong { color: #f39c12; margin-left: 5px; }
-.smart-prep-button { background: #f39c12; color: black; border: 1px solid #3c6eac; border-radius: 4px; padding: 8px 15px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: background .2s; }
+.smart-prep-button { min-height: 40px; background: #f39c12; color: black; border: 1px solid #3c6eac; border-radius: 4px; padding: 6px 15px; cursor: pointer; font-weight: bold; transition: background .2s; }
 .smart-prep-button:hover { background: #e67e22; }
-.dose-info-wrapper { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-.dose-info-area { background: rgba(11,44,93,.5); border-radius: 6px; padding: 15px; text-align: center; flex-grow: 1; border: 1px solid #3c6eac; }
-.dose-info-area h4 { margin: 0 0 15px; font-size: 1.1em; color: #f39c12; }
-.dose-item { display: flex; justify-content: space-between; font-size: 1em; margin-bottom: 8px; }
-.dose-info-area p { font-size: .9em; margin: 15px 0; border-top: 1px solid #3c6eac; padding-top: 10px; }
+.dose-info-area { text-align: center; justify-content: space-between; }
+.dose-item { display: flex; justify-content: space-between; }
+.dose-item strong { color: #f39c12; }
+.dose-info-area p { margin: 0; border-top: 1px solid #3c6eac; padding-top: 8px; }
 .dose-info-area small { font-size: var(--gama-font, 13px); color: #ccc; }
 .technical-table-area { background: rgba(11,44,93,.5); padding: 8px; border-radius: 6px; overflow-x: auto; border: 1px solid #3c6eac; }
 .technical-table-area table { width: 100%; border-collapse: collapse; font-size: .9em; text-align: center; }
@@ -798,7 +760,7 @@ function applyThickness() {
 .split-button-container { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .split-button-container button { background: #f39c12; color: black; border: none; border-radius: 3px; padding: 2px 8px; font-size: .8em; cursor: pointer; }
 .split-button-container button:disabled { background: #555; cursor: not-allowed; }
-.icon-tabs-container { margin-top: 10px; border: 1px solid #3c6eac; border-radius: 6px; }
+.icon-tabs-container { border: 1px solid #3c6eac; border-radius: 6px; }
 .icon-tabs-buttons { display: flex; justify-content: space-around; background: #0b2c5d; border-radius: 6px 6px 0 0; padding: 5px; }
 .icon-tabs-buttons button { background: #1c4e8c; color: white; border: 1px solid #3c6eac; width: 60px; height: 60px; border-radius: 50%; padding: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .icon-tabs-buttons button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }

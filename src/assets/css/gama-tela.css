@@ -1,0 +1,14 @@
+/* Linha superior padrão das telas Scout, Aquisição do scout e Protocolo do exame:
+   três retângulos com a mesma altura, proporção e posição nas três telas. Classes com prefixo gm-.
+   A altura acompanha a tela (mesa maior em monitores altos), entre 300 e 420 px. */
+:root { --gm-linha-altura: clamp(300px, calc(100dvh - 430px), 420px); }
+.gm-tela { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 8px; box-sizing: border-box; overflow: auto; color: #e8eef7; font-size: var(--gama-font, 13px); }
+.gm-linha-superior { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; height: var(--gm-linha-altura); flex: 0 0 var(--gm-linha-altura); }
+.gm-caixa { background: rgba(11,44,93,.55); border: 1px solid #3c6eac; border-radius: 6px; padding: 6px 10px; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; color: #e8eef7; font-family: Arial, sans-serif; font-size: var(--gama-font, 13px); }
+.gm-caixa-titulo { margin: 0; color: #f39c12; font-size: 15px; font-weight: bold; text-align: center; }
+
+@media (max-width: 900px) {
+  .gm-linha-superior { grid-template-columns: 1fr 1fr; height: auto; flex-basis: auto; }
+  .gm-linha-superior > :first-child { grid-column: 1 / -1; height: 300px; }
+  .gm-linha-superior > :not(:first-child) { min-height: 220px; }
+}

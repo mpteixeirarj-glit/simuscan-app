@@ -1,46 +1,25 @@
 <template>
-  <div class="scan-root">
-    <!-- ══ TOPO: 3 retângulos ══ -->
-    <div class="scan-top">
+  <div class="gm-tela scan-root">
+    <!-- ══ TOPO: os mesmos 3 retângulos do Scout e do Protocolo do exame ══ -->
+    <div class="gm-linha-superior">
       <!-- 1. Paciente, mesa e botões -->
-      <section class="caixa info-panel">
-        <div class="info-header">
-          <span>Name: <strong>{{ patient?.name || '—' }}</strong></span>
-          <span>ID: <strong>{{ patient?.id || '—' }}</strong></span>
-          <span>Protocol: <strong>{{ patient?.protocol || '—' }}</strong></span>
-          <span>Exam: <strong>{{ patient?.examNumber || '—' }}</strong></span>
-          <span>Series: <strong>1</strong></span>
-        </div>
-        <div class="info-body">
-          <div class="mesa-box" :class="{ travada: emAndamento }">
-            <img :src="imagemMesa" alt="Posicionamento do paciente na mesa">
-            <button class="mesa-zona zona-cima" :disabled="emAndamento" title="Girar a posição do paciente" aria-label="Girar a posição do paciente" @click="girarPosicao"></button>
-            <button class="mesa-zona zona-baixo" :disabled="emAndamento" title="Girar a posição do paciente" aria-label="Girar a posição do paciente" @click="girarPosicao"></button>
-            <button class="mesa-zona zona-esq" :disabled="emAndamento" title="Trocar Head First / Feet First" aria-label="Trocar Head First / Feet First" @click="trocarDirecao"></button>
-            <button class="mesa-zona zona-dir" :disabled="emAndamento" title="Trocar Head First / Feet First" aria-label="Trocar Head First / Feet First" @click="trocarDirecao"></button>
-          </div>
-          <div class="info-campos">
-            <div class="campo"><span class="rotulo">Anatomical Reference</span><span class="valor-caixa">{{ toggles.om ? 'OM' : 'XY' }}</span></div>
-            <div class="campo"><span class="rotulo">Patient Orientation</span><span class="valor">{{ rotuloDirecao(dir) }}</span></div>
-            <div class="campo"><span class="rotulo">Patient Position</span><span class="valor">{{ POSICOES[posIdx] }}</span></div>
-          </div>
-        </div>
-        <div class="info-toggles">
-          <button class="tg" disabled title="Copia orientação, posição e referência anatômica da série anterior">Copy Pt.Orient. Pt.Position Anat.Ref.</button>
-          <button class="tg" :class="{ ativo: toggles.autoStore }" @click="toggles.autoStore = !toggles.autoStore">Auto Store</button>
-          <button class="tg" :class="{ ativo: toggles.autoPacs }" @click="toggles.autoPacs = !toggles.autoPacs">Auto Transfer PACS</button>
-          <button class="tg" :class="{ ativo: toggles.doseReport }" @click="toggles.doseReport = !toggles.doseReport">Dose Report Auto Transfer PACS</button>
-          <button class="tg" :class="{ ativo: toggles.doseSr }" @click="toggles.doseSr = !toggles.doseSr">Dose SR Report Auto Transfer PACS</button>
-        </div>
-        <div class="series-desc">
+      <PainelPosicionamento
+        :cabecalho="cabecalho"
+        v-model:dir="dir"
+        v-model:pos-idx="posIdx"
+        v-model:anat-ref="anatRef"
+        v-model:toggles="toggles"
+        :travado="emAndamento"
+      >
+        <template #rodape>
           <span class="rotulo">Series Description</span>
           <span class="valor-linha">{{ plano.seriesDesc }}</span>
-        </div>
-      </section>
+        </template>
+      </PainelPosicionamento>
 
       <!-- 2. Real Time Information -->
-      <section class="caixa rt-panel" aria-live="polite">
-        <h3>Real Time Information</h3>
+      <section class="gm-caixa rt-panel" aria-live="polite">
+        <h3 class="gm-caixa-titulo">Real Time Information</h3>
         <div class="rt-bloco">
           <span class="rt-titulo">Patient Handling</span>
           <div class="rt-caixa">{{ msgPaciente }}</div>
@@ -56,9 +35,12 @@
       </section>
 
       <!-- 3. Topograma -->
-      <section class="caixa topo-panel">
-        <div class="topo-abas" v-if="imagensProntas.length > 1">
-          <button v-for="i in imagensProntas" :key="i" :class="{ ativo: imagemVista === i }" @click="imagemVista = i">{{ vistaDe(i) }}</button>
+      <section class="gm-caixa topo-panel">
+        <div class="topo-cab">
+          <h3 class="gm-caixa-titulo">Topogram</h3>
+          <div class="topo-abas" v-if="imagensProntas.length > 1">
+            <button v-for="i in imagensProntas" :key="i" :class="{ ativo: imagemVista === i }" @click="imagemVista = i">{{ vistaDe(i) }}</button>
+          </div>
         </div>
         <div class="topo-imagem">
           <template v-if="imagemVista !== null">
@@ -210,7 +192,7 @@
             </tr>
           </tbody>
         </table>
-        <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Pre/Post = duração do áudio do comando de voz. A contagem do Delay Timer soma, para cada série, Pre + scan + Post.</p>
+        <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Pre/Post = duração do áudio do comando de voz. A contagem do Delay Timer soma, para cada série, Pre + scan + Post, mais {{ INTERVALO_SCOUTS }} s de deslocamento da mesa entre um scout e o próximo.</p>
         <button class="acao" @click="infoAberta = false">Close</button>
       </div>
     </div>
@@ -233,25 +215,30 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import '@/assets/css/gama-tela.css'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
+import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
-import { POSICOES, rotuloDirecao, imagemPosicao, KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX } from '@/data/gama/posicionamento.js'
+import { KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX } from '@/data/gama/posicionamento.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
   plano: { type: Object, required: true }
 })
-const emit = defineEmits(['end-exam', 'voltar', 'proxima'])
+const emit = defineEmits(['end-exam', 'voltar', 'proxima', 'voz-alterada'])
 
 const BASE_URL = import.meta.env.BASE_URL
 const VELOCIDADE_MESA = 100
 const TICK = 0.1
 const AVANCO_SEGUNDOS = 4
+// Intervalo entre um scout e o próximo (mesa indo para a posição seguinte).
+const INTERVALO_SCOUTS = 2.5
 
 const series = ref(props.plano.series.map(s => ({ ...s, voz: s.voz ? { ...s.voz } : null })))
-const toggles = reactive({ ...props.plano.toggles })
+const toggles = ref({ autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...props.plano.toggles })
+const anatRef = ref(props.plano.anatRef ?? (props.plano.toggles?.om ? 'OM' : 'XY'))
 const dir = ref(props.plano.dir ?? 'HF')
 const posIdx = ref(props.plano.posIdx ?? 0)
 const progresso = ref(series.value.map((_, i) => props.plano.progresso?.[i] ?? 0))
@@ -271,10 +258,17 @@ const topograma = topogramaDoProtocolo(props.patient?.protocol)
 const falhou = reactive({ AP: false, Perfil: false })
 const imagemVista = ref(null)
 
-const emAndamento = computed(() => ['carregando', 'pre', 'exposicao', 'pos', 'pausado'].includes(estado.value))
+const FASES_ATIVAS = ['pre', 'exposicao', 'pos', 'mesa']
+const emAndamento = computed(() => ['carregando', ...FASES_ATIVAS, 'pausado'].includes(estado.value))
 const concluido = computed(() => estado.value === 'concluido')
 const algumFeito = computed(() => progresso.value.some(p => p > 0))
-const imagemMesa = computed(() => imagemPosicao(dir.value, posIdx.value))
+const cabecalho = computed(() => [
+  { rotulo: 'Name', valor: props.patient?.name },
+  { rotulo: 'ID', valor: props.patient?.id },
+  { rotulo: 'Protocol', valor: props.patient?.protocol },
+  { rotulo: 'Exam', valor: props.patient?.examNumber },
+  { rotulo: 'Series', valor: '1' }
+])
 const rotuloDisparo = computed(() => {
   if (estado.value === 'pausado') return 'Resume'
   if (emAndamento.value) return 'Pause'
@@ -314,7 +308,10 @@ async function carregarDuracoes(lista) {
     duracoesVoz[chaveVoz(s, campo)] = await duracaoComando(s.voz[campo], s.voz.idioma)
   })))
 }
-watch(() => series.value.map(s => (vozOk(s) ? `${s.voz.idioma}|${s.voz.pre}|${s.voz.pos}` : '')).join(','), () => carregarDuracoes(series.value), { immediate: true })
+watch(() => series.value.map(s => (vozOk(s) ? `${s.voz.idioma}|${s.voz.pre}|${s.voz.pos}` : '')).join(','), (_, antes) => {
+  carregarDuracoes(series.value)
+  if (antes !== undefined) emit('voz-alterada', series.value.map(s => (s.voz ? { ...s.voz } : null)))
+}, { immediate: true })
 
 function alterarMa(i, ev) {
   const valor = Number(ev.target.value)
@@ -343,10 +340,6 @@ function salvarLocal() {
   local.value = null
 }
 
-// ── manequim ──
-function girarPosicao() { posIdx.value = (posIdx.value + 1) % POSICOES.length }
-function trocarDirecao() { dir.value = dir.value === 'HF' ? 'FF' : 'HF' }
-
 // ── topograma ──
 const imagensProntas = computed(() => progresso.value.map((p, i) => (p > 0 ? i : -1)).filter(i => i >= 0))
 const revelacao = (i) => progresso.value[i] || 0
@@ -356,7 +349,8 @@ const proximaPendente = () => progresso.value.findIndex(p => p < 1)
 const pendentes = computed(() => series.value.filter((_, i) => progresso.value[i] < 1))
 const totalPrevisto = computed(() => {
   const totais = pendentes.value.map(totalSerie)
-  return totais.some(t => t == null) ? undefined : totais.reduce((a, b) => a + b, 0)
+  if (totais.some(t => t == null)) return undefined
+  return totais.reduce((a, b) => a + b, 0) + INTERVALO_SCOUTS * Math.max(0, totais.length - 1)
 })
 const msgPaciente = computed(() => {
   const s = series.value[atual.value]
@@ -365,7 +359,8 @@ const msgPaciente = computed(() => {
     case 'carregando': return 'Preparing the voice commands…'
     case 'pre': return `Voice command: "${nomeComando(s.voz.pre)}"`
     case 'exposicao': return 'Patient must hold the breath and remain still.'
-    case 'pos': return `Voice command: "${nomeComando(s.voz.pos)}". Table moving to the next position.`
+    case 'pos': return `Voice command: "${nomeComando(s.voz.pos)}"`
+    case 'mesa': return 'Table moving to the next scout position. Patient must remain still.'
     case 'pausado': return 'Scan paused. Press [Resume] to continue.'
     default: return 'Scout acquisition complete. Patient may relax.'
   }
@@ -384,6 +379,7 @@ const msgScan = computed(() => {
     case 'pre': return `Prep Delay — voice command before scout ${atual.value + 1} of ${total}`
     case 'exposicao': return `X-RAY ON — Scout ${atual.value + 1} of ${total} · ${s.kv} kV · ${s.ma} mA · Plane ${s.scoutPlane}`
     case 'pos': return `Scout ${atual.value + 1} of ${total} done — voice command after scan`
+    case 'mesa': return `Interscan delay (${INTERVALO_SCOUTS.toFixed(1)} s) — next: scout ${atual.value + 1} of ${total}`
     case 'pausado': return 'Scan paused'
     default: return 'Scan complete'
   }
@@ -439,6 +435,9 @@ function entrarNaFase(k) {
   if (f.tipo === 'exposicao') {
     imagemVista.value = f.serie
     tocarRaio()
+  } else if (f.tipo === 'mesa') {
+    pararRaio()
+    vozTerminou = true
   } else {
     pararRaio()
     vozTerminou = false
@@ -456,13 +455,13 @@ function encerrarAquisicao() {
 }
 function passo() {
   agora.value = Date.now()
-  if (!['pre', 'exposicao', 'pos'].includes(estado.value)) return
+  if (!FASES_ATIVAS.includes(estado.value)) return
   const f = fases.value[faseAtual.value]
   decorrido.value = Math.min(f.dur, decorrido.value + TICK)
   if (f.tipo === 'exposicao') progresso.value[f.serie] = decorrido.value / f.dur
   if (decorrido.value >= f.dur) {
     // A fala real pode demorar um pouco mais que a duração do arquivo: o raio X só entra depois dela.
-    if (f.tipo !== 'exposicao' && !vozTerminou && esperaVoz < TOLERANCIA_VOZ) { esperaVoz += TICK; return }
+    if ((f.tipo === 'pre' || f.tipo === 'pos') && !vozTerminou && esperaVoz < TOLERANCIA_VOZ) { esperaVoz += TICK; return }
     if (f.tipo === 'exposicao') progresso.value[f.serie] = 1
     entrarNaFase(faseAtual.value + 1)
   }
@@ -475,7 +474,9 @@ async function iniciarAquisicao() {
   const lista = series.value.map((s, i) => ({ s, i })).filter(({ i }) => progresso.value[i] < 1)
   await carregarDuracoes(lista.map(x => x.s))
   if (estado.value !== 'carregando') return
-  fases.value = lista.flatMap(({ s, i }) => [
+  // Entre um scout e o próximo, a mesa leva INTERVALO_SCOUTS segundos para chegar à nova posição.
+  fases.value = lista.flatMap(({ s, i }, k) => [
+    ...(k > 0 ? [{ tipo: 'mesa', serie: i, dur: INTERVALO_SCOUTS }] : []),
     { tipo: 'pre', serie: i, dur: durVoz(s, 'pre') },
     { tipo: 'exposicao', serie: i, dur: duracao(s) },
     { tipo: 'pos', serie: i, dur: durVoz(s, 'pos') }
@@ -499,10 +500,12 @@ function acionarDisparo() {
     if (estadoAntesPausa.value === 'exposicao') {
       estado.value = 'exposicao'
       tocarRaio()
+    } else if (estadoAntesPausa.value === 'mesa') {
+      estado.value = 'mesa'
     } else {
       entrarNaFase(faseAtual.value)
     }
-  } else if (['pre', 'exposicao', 'pos'].includes(estado.value)) {
+  } else if (FASES_ATIVAS.includes(estado.value)) {
     estadoAntesPausa.value = estado.value
     estado.value = 'pausado'
     pararRaio()
@@ -529,7 +532,8 @@ function cancelarAvanco() {
 function planoAtual() {
   return {
     ...props.plano,
-    toggles: { ...toggles },
+    toggles: { ...toggles.value },
+    anatRef: anatRef.value,
     dir: dir.value,
     posIdx: posIdx.value,
     series: series.value.map(s => ({ ...s, voz: s.voz ? { ...s.voz } : null })),
@@ -570,53 +574,27 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.scan-root { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; box-sizing: border-box; color: #e8eef7; font-size: var(--gama-font, 13px); overflow: auto; }
 h3 { margin: 0; color: #f39c12; font-size: 15px; }
 .caixa { background: rgba(11,44,93,.55); border: 1px solid #3c6eac; border-radius: 6px; }
+.rotulo { color: #aac4e6; white-space: nowrap; }
+.valor-linha { flex: 1; max-width: 260px; padding: 3px 8px; background: #fff; color: #000; border-radius: 4px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* topo: 3 retângulos */
-.scan-top { display: flex; gap: 8px; flex: 0 0 auto; }
-.info-panel { flex: 1.6; min-width: 0; padding: 6px 10px; display: flex; flex-direction: column; gap: 6px; }
-.info-header { display: flex; flex-wrap: wrap; gap: 2px 14px; color: #aac4e6; }
-.info-header strong { color: #f39c12; }
-.info-body { display: flex; gap: 10px; align-items: stretch; }
-.mesa-box { position: relative; flex: 0 0 48%; max-width: 260px; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; padding: 4px; }
-.mesa-box img { width: 100%; max-height: 104px; object-fit: contain; user-select: none; pointer-events: none; }
-.mesa-zona { position: absolute; padding: 0; background: transparent; border: none; border-radius: 4px; cursor: pointer; }
-.mesa-zona:hover:not(:disabled) { background: rgba(243,156,18,.2); }
-.mesa-zona:disabled { cursor: not-allowed; }
-.zona-cima { top: 0; left: 20%; right: 20%; height: 25%; }
-.zona-baixo { bottom: 0; left: 20%; right: 20%; height: 25%; }
-.zona-esq { left: 0; top: 25%; bottom: 25%; width: 20%; }
-.zona-dir { right: 0; top: 25%; bottom: 25%; width: 20%; }
-.info-campos { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.campo { display: flex; flex-direction: column; gap: 2px; }
-.rotulo { color: #aac4e6; }
-.valor { font-weight: bold; }
-.valor-caixa { align-self: flex-start; min-width: 44px; text-align: center; padding: 3px 10px; background: #1c4e8c; border: 1px solid #5c8ebc; border-radius: 4px; font-weight: bold; }
-.info-toggles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.tg { min-height: 38px; padding: 3px; background: #1c4e8c; color: #fff; border: 1px solid #3c6eac; border-radius: 5px; font-size: 12px; line-height: 1.1; cursor: pointer; }
-.tg.ativo { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
-.tg:disabled { opacity: .55; cursor: not-allowed; }
-.series-desc { display: flex; align-items: center; gap: 10px; }
-.valor-linha { flex: 1; max-width: 260px; padding: 3px 8px; background: #fff; color: #000; border-radius: 4px; font-weight: bold; }
-
-.rt-panel { flex: 1; min-width: 200px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
-.rt-panel h3 { text-align: center; }
+.rt-panel { justify-content: space-between; }
 .rt-bloco { display: flex; flex-direction: column; gap: 3px; }
 .rt-titulo { text-align: center; color: #aac4e6; }
 .rt-caixa { min-height: 36px; padding: 6px 8px; background: #fff; color: #102a50; border-radius: 4px; line-height: 1.3; }
 .rt-caixa.alerta { background: #f5d000; color: #000; font-weight: bold; }
 .rt-timer { align-items: center; }
-.rt-caixa.timer { width: 100px; min-height: 34px; text-align: center; font-size: 20px; font-weight: bold; font-family: monospace; }
+.rt-caixa.timer { width: 100px; min-height: 34px; box-sizing: border-box; text-align: center; font-size: 20px; font-weight: bold; font-family: monospace; }
 .rt-caixa.timer.contando { background: #f39c12; color: #000; }
 
-.topo-panel { flex: 1; min-width: 180px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.topo-panel { padding: 6px; }
+.topo-cab { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .topo-abas { display: flex; gap: 4px; justify-content: center; }
 .topo-abas button { padding: 2px 10px; background: #1c4e8c; color: #fff; border: 1px solid #3c6eac; border-radius: 4px; cursor: pointer; font-size: 12px; }
 .topo-abas button.ativo { background: #f39c12; color: #000; font-weight: bold; }
 /* A área tem altura própria (a da linha): a imagem se ajusta a ela e não estica o painel. */
-.topo-imagem { position: relative; flex: 1 1 0; min-height: 150px; background: #000; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.topo-imagem { position: relative; flex: 1 1 0; min-height: 0; background: #000; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .topo-quadro { position: absolute; top: 4px; bottom: 22px; left: 50%; transform: translateX(-50%); aspect-ratio: 1 / 2; }
 .topo-quadro.real { left: 4px; right: 4px; transform: none; aspect-ratio: auto; }
 .topo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -696,10 +674,6 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 .tabela-info td, .tabela-info th { white-space: nowrap; }
 .modal-nota { margin: 0; color: #aac4e6; font-size: 12px; text-align: center; }
 
-@media (max-width: 1100px) {
-  .scan-top { flex-wrap: wrap; }
-  .info-panel { flex-basis: 100%; }
-}
 @media (prefers-reduced-motion: reduce) {
   .disparo.ativo .trefoil { animation: none; }
   .barra-feito, .topo-cortina { transition: none; }
