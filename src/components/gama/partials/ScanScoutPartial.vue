@@ -51,7 +51,7 @@
         </div>
         <div class="rt-bloco rt-timer">
           <span class="rt-titulo">Delay Timer</span>
-          <div class="rt-caixa timer" :class="{ contando: estado === 'prep' }">{{ estado === 'prep' ? restante.toFixed(1) : '' }}</div>
+          <div class="rt-caixa timer" :class="{ contando: emAndamento }">{{ emAndamento ? restanteTotal.toFixed(1) : '' }}</div>
         </div>
       </section>
 
@@ -201,15 +201,16 @@
       <div class="modal-caixa" role="dialog" aria-labelledby="info-titulo">
         <h3 id="info-titulo">Scan Information</h3>
         <table class="tabela tabela-info">
-          <thead><tr><th>#</th><th>View</th><th>Plane</th><th>kV</th><th>mA</th><th>Start</th><th>End</th><th>Length</th><th>Time</th><th>Prep Delay</th><th>Voice Pre / Post</th></tr></thead>
+          <thead><tr><th>#</th><th>View</th><th>Plane</th><th>kV</th><th>mA</th><th>Start</th><th>End</th><th>Length</th><th>Scan</th><th>Voice Pre / Post</th><th>Pre</th><th>Post</th><th>Total</th></tr></thead>
           <tbody>
             <tr v-for="(s, i) in series" :key="s.id">
               <td>{{ i + 1 }}</td><td>{{ vistaDe(i) }}</td><td>{{ s.scoutPlane }}°</td><td>{{ s.kv }}</td><td>{{ s.ma }}</td><td>{{ s.startLoc }}</td><td>{{ s.endLoc }}</td>
-              <td>{{ comprimento(s).toFixed(0) }} mm</td><td>{{ duracao(s).toFixed(1) }} s</td><td>{{ prepDelay(s).toFixed(1) }} s</td><td>{{ vozTitulo(s) }}</td>
+              <td>{{ comprimento(s).toFixed(0) }} mm</td><td>{{ duracao(s).toFixed(1) }} s</td><td>{{ vozTitulo(s) }}</td>
+              <td>{{ fmt(durVoz(s, 'pre')) }}</td><td>{{ fmt(durVoz(s, 'pos')) }}</td><td>{{ fmt(totalSerie(s)) }}</td>
             </tr>
           </tbody>
         </table>
-        <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Prep Delay = Preset Delay Time do comando de voz.</p>
+        <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Pre/Post = duração do áudio do comando de voz. A contagem do Delay Timer soma, para cada série, Pre + scan + Post.</p>
         <button class="acao" @click="infoAberta = false">Close</button>
       </div>
     </div>
@@ -231,10 +232,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
-import { tocarComando, pararVoz, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
+import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
 import { POSICOES, rotuloDirecao, imagemPosicao, KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX } from '@/data/gama/posicionamento.js'
 
@@ -246,7 +247,6 @@ const emit = defineEmits(['end-exam', 'voltar', 'proxima'])
 
 const BASE_URL = import.meta.env.BASE_URL
 const VELOCIDADE_MESA = 100
-const PAUSA_MESA = 2
 const TICK = 0.1
 const AVANCO_SEGUNDOS = 4
 
@@ -256,12 +256,10 @@ const dir = ref(props.plano.dir ?? 'HF')
 const posIdx = ref(props.plano.posIdx ?? 0)
 const progresso = ref(series.value.map((_, i) => props.plano.progresso?.[i] ?? 0))
 
-// estados: pronto | prep | exposicao | movendo | pausado | concluido
+// estados: pronto | carregando | pre | exposicao | pos | pausado | concluido
 const estado = ref(progresso.value.length && progresso.value.every(p => p >= 1) ? 'concluido' : 'pronto')
 const estadoAntesPausa = ref('')
 const atual = ref(0)
-const restante = ref(0)
-const vozPendente = ref(false)
 const infoAberta = ref(false)
 const confirmarFim = ref(false)
 const aviso = ref(null)
@@ -273,7 +271,7 @@ const topograma = topogramaDoProtocolo(props.patient?.protocol)
 const falhou = reactive({ AP: false, Perfil: false })
 const imagemVista = ref(null)
 
-const emAndamento = computed(() => ['prep', 'exposicao', 'movendo', 'pausado'].includes(estado.value))
+const emAndamento = computed(() => ['carregando', 'pre', 'exposicao', 'pos', 'pausado'].includes(estado.value))
 const concluido = computed(() => estado.value === 'concluido')
 const algumFeito = computed(() => progresso.value.some(p => p > 0))
 const imagemMesa = computed(() => imagemPosicao(dir.value, posIdx.value))
@@ -290,7 +288,6 @@ const loc = (txt) => {
 }
 const comprimento = (s) => Math.abs(loc(s.startLoc) - loc(s.endLoc))
 const duracao = (s) => Math.min(10, Math.max(1, comprimento(s) / VELOCIDADE_MESA))
-const prepDelay = (s) => (vozOk(s) ? Number(s.voz.delay) || 0 : 0)
 const escala = computed(() => Math.max(10, Math.ceil(Math.max(...series.value.map(duracao)))))
 const opcoesKv = (s) => (KV_SCOUT.includes(String(s.kv)) ? KV_SCOUT : [String(s.kv), ...KV_SCOUT])
 const vistaDe = (i) => (i % 2 === 0 ? 'AP' : 'Perfil')
@@ -302,6 +299,22 @@ const vozTitulo = (s) => vozOk(s)
   ? `${nomeComando(s.voz.pre)} / ${nomeComando(s.voz.pos)} · ${nomeIdioma(s.voz.idioma)}`
   : 'Sem comando de voz: clique para escolher'
 const vozCurta = (s) => (vozOk(s) ? `${nomeComando(s.voz.pre)} / ${nomeComando(s.voz.pos)}` : 'Selecionar')
+
+// Duração real dos áudios de voz (lida dos MP3), por idioma e comando.
+const duracoesVoz = reactive({})
+const chaveVoz = (s, campo) => `${s.voz.idioma}|${s.voz[campo]}`
+const durVoz = (s, campo) => (vozOk(s) ? duracoesVoz[chaveVoz(s, campo)] : undefined)
+const totalSerie = (s) => {
+  const pre = durVoz(s, 'pre'), pos = durVoz(s, 'pos')
+  return pre == null || pos == null ? undefined : pre + duracao(s) + pos
+}
+const fmt = (seg) => (seg == null ? '…' : `${seg.toFixed(1)} s`)
+async function carregarDuracoes(lista) {
+  await Promise.all(lista.filter(vozOk).flatMap(s => ['pre', 'pos'].map(async (campo) => {
+    duracoesVoz[chaveVoz(s, campo)] = await duracaoComando(s.voz[campo], s.voz.idioma)
+  })))
+}
+watch(() => series.value.map(s => (vozOk(s) ? `${s.voz.idioma}|${s.voz.pre}|${s.voz.pos}` : '')).join(','), () => carregarDuracoes(series.value), { immediate: true })
 
 function alterarMa(i, ev) {
   const valor = Number(ev.target.value)
@@ -340,13 +353,19 @@ const revelacao = (i) => progresso.value[i] || 0
 
 // ── mensagens ──
 const proximaPendente = () => progresso.value.findIndex(p => p < 1)
+const pendentes = computed(() => series.value.filter((_, i) => progresso.value[i] < 1))
+const totalPrevisto = computed(() => {
+  const totais = pendentes.value.map(totalSerie)
+  return totais.some(t => t == null) ? undefined : totais.reduce((a, b) => a + b, 0)
+})
 const msgPaciente = computed(() => {
   const s = series.value[atual.value]
   switch (estado.value) {
     case 'pronto': return 'Position the patient at the landmark, then press [Start Scan].'
-    case 'prep': return vozPendente.value ? `Voice command: "${nomeComando(s.voz.pre)}"` : 'Patient must hold the breath and remain still.'
-    case 'exposicao': return 'Patient must remain still.'
-    case 'movendo': return vozPendente.value ? `Voice command: "${nomeComando(s.voz.pos)}"` : 'Table moving to the start position of the next series.'
+    case 'carregando': return 'Preparing the voice commands…'
+    case 'pre': return `Voice command: "${nomeComando(s.voz.pre)}"`
+    case 'exposicao': return 'Patient must hold the breath and remain still.'
+    case 'pos': return `Voice command: "${nomeComando(s.voz.pos)}". Table moving to the next position.`
     case 'pausado': return 'Scan paused. Press [Resume] to continue.'
     default: return 'Scout acquisition complete. Patient may relax.'
   }
@@ -355,10 +374,16 @@ const msgScan = computed(() => {
   const s = series.value[atual.value]
   const total = series.value.length
   switch (estado.value) {
-    case 'pronto': return `Prep Delay after [Start Scan] will be ${prepDelay(series.value[Math.max(0, proximaPendente())]).toFixed(1)} Seconds`
-    case 'prep': return `Prep Delay — scout ${atual.value + 1} of ${total}`
+    case 'pronto': {
+      const prox = series.value[Math.max(0, proximaPendente())]
+      return vozOk(prox)
+        ? `Prep Delay after [Start Scan] will be ${fmt(durVoz(prox, 'pre'))}. Total scan time: ${fmt(totalPrevisto.value)}`
+        : 'Select the voice command of each series to calculate the scan time.'
+    }
+    case 'carregando': return 'Calculating the scan time…'
+    case 'pre': return `Prep Delay — voice command before scout ${atual.value + 1} of ${total}`
     case 'exposicao': return `X-RAY ON — Scout ${atual.value + 1} of ${total} · ${s.kv} kV · ${s.ma} mA · Plane ${s.scoutPlane}`
-    case 'movendo': return 'Moving table to the next series'
+    case 'pos': return `Scout ${atual.value + 1} of ${total} done — voice command after scan`
     case 'pausado': return 'Scan paused'
     default: return 'Scan complete'
   }
@@ -389,58 +414,74 @@ function tocarRaio() {
 }
 function pararRaio() { if (somRaio) { somRaio.pause(); somRaio = null } }
 
-// ── voz: toca e marca quando termina ──
-let fala = 0
-function falar(chave, s) {
-  const id = ++fala
-  vozPendente.value = true
-  tocarComando(chave, s.voz.idioma).then(() => { if (id === fala) vozPendente.value = false })
-}
-
 // ── máquina de estados ──
+// Cada Start Scan monta as fases das séries pendentes: Pre (áudio) → exposição (scan) → Post (áudio).
+// O Delay Timer mostra a soma do que falta de todas as fases, desde o clique até o fim.
 let timer = null
-function iniciarSerie(i) {
-  atual.value = i
-  imagemVista.value = i
-  const s = series.value[i]
-  restante.value = prepDelay(s)
-  falar(s.voz.pre, s)
-  estado.value = 'prep'
-}
-function fimExposicao() {
-  pararRaio()
-  const s = series.value[atual.value]
-  falar(s.voz.pos, s)
-  const prox = proximaPendente()
-  if (prox === -1) {
-    estado.value = 'concluido'
-    iniciarAvanco()
+const fases = ref([])
+const faseAtual = ref(-1)
+const decorrido = ref(0)
+const TOLERANCIA_VOZ = 1
+let vozTerminou = true
+let esperaVoz = 0
+const restanteTotal = computed(() => {
+  if (faseAtual.value < 0) return 0
+  return fases.value.slice(faseAtual.value).reduce((soma, f, k) => soma + (k === 0 ? Math.max(0, f.dur - decorrido.value) : f.dur), 0)
+})
+
+function entrarNaFase(k) {
+  faseAtual.value = k
+  decorrido.value = 0
+  const f = fases.value[k]
+  if (!f) { encerrarAquisicao(); return }
+  const s = series.value[f.serie]
+  atual.value = f.serie
+  if (f.tipo === 'exposicao') {
+    imagemVista.value = f.serie
+    tocarRaio()
   } else {
-    atual.value = prox
-    restante.value = PAUSA_MESA
-    estado.value = 'movendo'
+    pararRaio()
+    vozTerminou = false
+    esperaVoz = 0
+    const id = k
+    tocarComando(f.tipo === 'pre' ? s.voz.pre : s.voz.pos, s.voz.idioma).then(() => { if (faseAtual.value === id) vozTerminou = true })
   }
+  estado.value = f.tipo
+}
+function encerrarAquisicao() {
+  pararRaio()
+  faseAtual.value = -1
+  estado.value = 'concluido'
+  iniciarAvanco()
 }
 function passo() {
   agora.value = Date.now()
-  if (estado.value === 'prep') {
-    restante.value = Math.max(0, restante.value - TICK)
-    // O raio X só começa depois do comando de voz e da contagem regressiva.
-    if (restante.value <= 0 && !vozPendente.value) {
-      estado.value = 'exposicao'
-      tocarRaio()
-    }
-  } else if (estado.value === 'exposicao') {
-    const i = atual.value
-    progresso.value[i] = Math.min(1, progresso.value[i] + TICK / duracao(series.value[i]))
-    if (progresso.value[i] >= 1) fimExposicao()
-  } else if (estado.value === 'movendo') {
-    restante.value = Math.max(0, restante.value - TICK)
-    if (restante.value <= 0 && !vozPendente.value) iniciarSerie(atual.value)
+  if (!['pre', 'exposicao', 'pos'].includes(estado.value)) return
+  const f = fases.value[faseAtual.value]
+  decorrido.value = Math.min(f.dur, decorrido.value + TICK)
+  if (f.tipo === 'exposicao') progresso.value[f.serie] = decorrido.value / f.dur
+  if (decorrido.value >= f.dur) {
+    // A fala real pode demorar um pouco mais que a duração do arquivo: o raio X só entra depois dela.
+    if (f.tipo !== 'exposicao' && !vozTerminou && esperaVoz < TOLERANCIA_VOZ) { esperaVoz += TICK; return }
+    if (f.tipo === 'exposicao') progresso.value[f.serie] = 1
+    entrarNaFase(faseAtual.value + 1)
   }
 }
 
 function mostrarAviso(titulo, textos, acao = null) { aviso.value = { titulo, textos, acao } }
+
+async function iniciarAquisicao() {
+  estado.value = 'carregando'
+  const lista = series.value.map((s, i) => ({ s, i })).filter(({ i }) => progresso.value[i] < 1)
+  await carregarDuracoes(lista.map(x => x.s))
+  if (estado.value !== 'carregando') return
+  fases.value = lista.flatMap(({ s, i }) => [
+    { tipo: 'pre', serie: i, dur: durVoz(s, 'pre') },
+    { tipo: 'exposicao', serie: i, dur: duracao(s) },
+    { tipo: 'pos', serie: i, dur: durVoz(s, 'pos') }
+  ])
+  entrarNaFase(0)
+}
 
 function acionarDisparo() {
   if (estado.value === 'pronto') {
@@ -452,18 +493,20 @@ function acionarDisparo() {
       ], { rotulo: 'Selecionar agora', fazer: () => { aviso.value = null; linhaVoz.value = semVoz } })
       return
     }
-    const i = proximaPendente()
-    if (i !== -1) iniciarSerie(i)
+    if (proximaPendente() !== -1) iniciarAquisicao()
   } else if (estado.value === 'pausado') {
-    estado.value = estadoAntesPausa.value
-    if (estado.value === 'exposicao') tocarRaio()
-  } else if (emAndamento.value) {
+    // Ao retomar, o comando de voz interrompido é repetido do início.
+    if (estadoAntesPausa.value === 'exposicao') {
+      estado.value = 'exposicao'
+      tocarRaio()
+    } else {
+      entrarNaFase(faseAtual.value)
+    }
+  } else if (['pre', 'exposicao', 'pos'].includes(estado.value)) {
     estadoAntesPausa.value = estado.value
     estado.value = 'pausado'
     pararRaio()
-    fala++
     pararVoz()
-    vozPendente.value = false
   }
 }
 function fecharVoz() { linhaVoz.value = null }
@@ -522,7 +565,6 @@ onUnmounted(() => {
   clearInterval(timer)
   cancelarAvanco()
   pararRaio()
-  fala++
   pararVoz()
 })
 </script>

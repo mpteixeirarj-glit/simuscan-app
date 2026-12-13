@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.19.4'
+export const APP_VERSION = 'v0.19.5'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.19.5', data: '2026-12-01', titulo: "Gama: contagem do scan corrigida",
+    itens: [
+      { tipo: 'Correção', texto: "Gama, aquisição do scout: a contagem regressiva do Delay Timer começa no clique do Start Scan e mostra o tempo total da aquisição, ou seja, os comandos de voz Pre e Post mais o tempo de scan de cada série, para qualquer exame e idioma." },
+      { tipo: 'Simulação', texto: "O tempo de cada comando de voz é medido no próprio áudio gravado. O raio X começa logo que o comando Pre termina, e a mesa vai para a próxima série enquanto o comando Post é falado." },
+      { tipo: 'Simulação', texto: "More Info mostra a duração de cada comando de voz, o tempo de scan e o total de cada série; a caixa Scanning mostra o tempo total antes de começar." }
+    ]
+  },
   {
     versao: 'v0.19.4', data: '2026-12-01', titulo: "Gama: topogramas de biópsia e densitometria",
     itens: [

@@ -103,6 +103,30 @@ export function tocarComando(chave, idioma) {
   })
 }
 
+// Duração (s) do comando no idioma: lida do próprio MP3; sem gravação ou se não carregar, estimativa da voz do navegador.
+const cacheDuracao = new Map()
+const estimarFala = (chave, idioma) => Math.max(1.5, (FRASES[idioma]?.[chave] || '').length / 12)
+
+export function duracaoComando(chave, idioma) {
+  const url = urlAudio(chave, idioma)
+  const chaveCache = `${idioma}|${chave}`
+  if (cacheDuracao.has(chaveCache)) return cacheDuracao.get(chaveCache)
+  const promessa = new Promise((resolve) => {
+    if (!url || typeof Audio === 'undefined') return resolve(estimarFala(chave, idioma))
+    const audio = new Audio()
+    const limite = setTimeout(() => resolve(estimarFala(chave, idioma)), 5000)
+    audio.preload = 'metadata'
+    audio.addEventListener('loadedmetadata', () => {
+      clearTimeout(limite)
+      resolve(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : estimarFala(chave, idioma))
+    }, { once: true })
+    audio.addEventListener('error', () => { clearTimeout(limite); resolve(estimarFala(chave, idioma)) }, { once: true })
+    audio.src = url
+  })
+  cacheDuracao.set(chaveCache, promessa)
+  return promessa
+}
+
 // Versão "dispara e esquece" (botão ▶): retorna '' ou a mensagem de erro imediata.
 export function falarComando(chave, idioma) {
   if (!urlAudio(chave, idioma) && !FRASES[idioma]?.[chave]) return 'Comando sem frase cadastrada.'
