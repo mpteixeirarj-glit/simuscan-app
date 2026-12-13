@@ -6,7 +6,7 @@
       <!-- EXAMS panel -->
       <div class="retro-list-panel">
         <div class="retro-list-header">EXAMS</div>
-        <div class="retro-list-scroll">
+        <div ref="areaLista" class="retro-list-scroll">
           <table class="retro-list-table">
             <thead>
               <tr>
@@ -91,12 +91,22 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { retroReconState } from '@/stores/retroReconState.js'
 
 const emit = defineEmits(['back', 'openViewer'])
 
-const PAGE = 8
+// Linhas por página: quantas couberem na altura da tabela (as setas ▲▼ continuam rolando de uma em uma).
+const PAGE = ref(8)
+const areaLista = ref(null)
+let observador = null
+function medirPagina() {
+  const el = areaLista.value
+  if (!el) return
+  const cab = el.querySelector('thead')?.getBoundingClientRect().height || 30
+  const linha = el.querySelector('tbody tr')?.getBoundingClientRect().height || 31
+  PAGE.value = Math.max(3, Math.floor((el.clientHeight - cab) / linha))
+}
 
 // Exam list
 const examList = ref([])
@@ -108,8 +118,8 @@ const seriesOffset = ref(0)
 const selectedSeriesIndex = ref(-1)
 
 // Visible slices
-const visibleExams = computed(() => examList.value.slice(examOffset.value, examOffset.value + PAGE))
-const visibleSeries = computed(() => currentSeries.value.slice(seriesOffset.value, seriesOffset.value + PAGE))
+const visibleExams = computed(() => examList.value.slice(examOffset.value, examOffset.value + PAGE.value))
+const visibleSeries = computed(() => currentSeries.value.slice(seriesOffset.value, seriesOffset.value + PAGE.value))
 
 const canSelect = computed(() => selectedExamIndex.value >= 0 && selectedSeriesIndex.value >= 0)
 
@@ -240,13 +250,18 @@ function handleSelectSeries() {
   emit('openViewer')
 }
 
-onMounted(() => {
+onMounted(async () => {
   if (retroReconState.examList.length > 0) {
     examList.value = retroReconState.examList
   } else {
     generateList()
   }
+  await nextTick()
+  medirPagina()
+  observador = new ResizeObserver(medirPagina)
+  if (areaLista.value) observador.observe(areaLista.value)
 })
+onUnmounted(() => observador?.disconnect())
 </script>
 
 <style scoped>

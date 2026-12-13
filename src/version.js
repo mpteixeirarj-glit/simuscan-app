@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.24.0'
+export const APP_VERSION = 'v0.24.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.24.1', data: '2026-12-13', titulo: "Gama: Retro Recon com Auto View corrigido e lista completa",
+    itens: [
+      { tipo: 'Correção', texto: "Retro Recon: com Auto View On, o aviso de recon finalizada não aparece mais. Se o vídeo ainda estiver carregando, o Recon espera ele carregar e mostra a reconstrução." },
+      { tipo: 'Visual', texto: "Retro Recon: o botão Retro (Y/N) virou a primeira coluna da tabela, ao lado do Scan Type, e o Auto View (On/Off) foi para a coluna ao lado do Graphic Retro." },
+      { tipo: 'Visual', texto: "Lista do Retro Recon: a tabela de exames mostra quantas linhas couberem na tela (antes eram só 8)." }
+    ]
+  },
   {
     versao: 'v0.24.0', data: '2026-12-13', titulo: "Gama: Retro Recon no padrão, com Recon, Auto View e Graphic Retro",
     itens: [
