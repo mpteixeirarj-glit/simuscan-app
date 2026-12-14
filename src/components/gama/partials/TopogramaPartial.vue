@@ -25,17 +25,18 @@
           <div class="dado"><span>Sexo</span><strong>{{ patient.sex }}</strong></div>
           <div class="dado"><span>Médico</span><strong>{{ patient.physician }}</strong></div>
           <div class="dado"><span>Protocolo</span><strong>{{ patient.protocol }}</strong></div>
+          <div class="dado" title="Tamanho do scout no protocolo: começa em 0.0 mm e vai até o fim da estrutura estudada."><span>Scout do protocolo</span><strong>0.0 → {{ scoutMm }} mm</strong></div>
         </div>
       </section>
 
-      <section class="gm-caixa voz-painel" :class="{ pendente: faltaVoz }" aria-live="polite">
+      <section class="gm-caixa voz-painel" aria-live="polite">
         <h3 class="gm-caixa-titulo">Voice Command</h3>
-        <p v-if="faltaVoz" class="voz-alerta" role="alert">⚠ Selecione o comando de voz de cada scout antes de aceitar.</p>
-        <p v-else class="voz-ok">✓ Comando de voz definido. Ele fica salvo enquanto este protocolo estiver selecionado.</p>
+        <p v-if="algumaVoz" class="voz-ok">✓ Comando de voz do protocolo. Pode trocar; a escolha fica salva enquanto este protocolo estiver selecionado.</p>
+        <p v-else class="voz-info">Este protocolo não usa comando de voz. Se quiser, selecione um (é opcional).</p>
         <ul class="voz-lista">
-          <li v-for="(row, ri) in seriesData" :key="row.id" :class="{ falta: !vozOk(row) }">
+          <li v-for="(row, ri) in seriesData" :key="row.id">
             <span class="voz-num">Scout {{ ri + 1 }}</span>
-            <span class="voz-desc">{{ vozOk(row) ? `${nomeComando(row.voz.pre)} / ${nomeComando(row.voz.pos)}` : 'Não selecionado' }}</span>
+            <span class="voz-desc">{{ vozOk(row) ? `${nomeComando(row.voz.pre)} / ${nomeComando(row.voz.pos)}` : 'Sem voz' }}</span>
             <button class="voz-btn" :title="`${vozOk(row) ? 'Alterar' : 'Selecionar'} o comando de voz do Scout ${ri + 1}${ri === 0 ? ' (vale também para os outros scouts)' : ''}.`" @click="linhaVoz = ri">{{ vozOk(row) ? 'Alterar' : 'Selecionar' }}</button>
           </li>
         </ul>
@@ -61,25 +62,25 @@
           <tr v-for="(row, ri) in seriesData" :key="row.id">
             <td><input type="text" :value="ri + 1" readonly></td>
             <td><input type="text" v-model="row.scanType"></td>
-            <td><input type="text" v-model="row.startLoc"></td>
-            <td><input type="text" v-model="row.endLoc"></td>
+            <td><CampoEnter v-model="row.startLoc" rotulo="Start Loc." :validar="validarLocal" @erro="aviso = $event" /></td>
+            <td><CampoEnter v-model="row.endLoc" rotulo="End Loc." :validar="validarLocal" @erro="aviso = $event" /></td>
             <td>
               <select v-model="row.kv">
                 <option v-for="k in KV_SCOUT" :key="k">{{ k }}</option>
               </select>
             </td>
-            <td><input type="text" v-model="row.ma"></td>
+            <td><CampoEnter v-model="row.ma" rotulo="mA" :validar="validarMa" @erro="aviso = $event" /></td>
             <td>
               <select v-model="row.scoutPlane">
                 <option v-for="pl in PLANOS_SCOUT" :key="pl">{{ pl }}</option>
               </select>
             </td>
             <td>
-              <button class="voice-btn" :class="{ ativo: vozOk(row), falta: !vozOk(row) }" :title="tituloVoz(row)" @click="linhaVoz = ri">
+              <button class="voice-btn" :class="{ ativo: vozOk(row) }" :title="tituloVoz(row)" @click="linhaVoz = ri">
                 <template v-if="vozOk(row)">
                   <span>{{ abrevia(row.voz.pre) }}</span><span>{{ abrevia(row.voz.pos) }}</span>
                 </template>
-                <template v-else>Selecionar</template>
+                <template v-else>N</template>
               </button>
             </td>
             <td><select v-model="row.lights"><option value="S">S</option><option value="N">N</option></select></td>
@@ -87,18 +88,10 @@
           </tr>
         </tbody>
       </table>
-    </div>
-
-    <div v-if="alertaVoz !== null" class="modal-fundo" @click.self="alertaVoz = null">
-      <div class="modal-caixa" role="alertdialog" aria-labelledby="alerta-voz-titulo">
-        <h3 id="alerta-voz-titulo">Selecione o comando de voz</h3>
-        <p>Antes de seguir para a aquisição, escolha para cada scout o comando de voz Pre (início), o Post (fim) e o idioma.</p>
-        <p>O Scout {{ alertaVoz + 1 }} ainda não tem comando de voz.</p>
-        <div class="modal-acoes">
-          <button class="modal-btn destaque" title="Abre o quadro de comando de voz do scout que está faltando." @click="linhaVoz = alertaVoz; alertaVoz = null">Selecionar agora</button>
-          <button class="modal-btn" title="Fecha o aviso sem escolher." @click="alertaVoz = null">Cancelar</button>
-        </div>
-      </div>
+      <p class="dica-grade">
+        <span v-if="aviso" class="aviso-campo" role="alert">⚠ {{ aviso }}</span>
+        <span v-else>O scout começa em 0.0 mm. Start/End/mA: digite e tecle <kbd>Enter</kbd>. Mesa até {{ MESA_MAX_MM }} mm; um scout maior que o do protocolo usa um topograma maior, só neste exame.</span>
+      </p>
     </div>
 
     <VoiceCommandModal
@@ -115,15 +108,18 @@ import { ref, computed, watch } from 'vue'
 import '@/assets/css/gama-tela.css'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
+import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
-import { KV_SCOUT, PLANOS_SCOUT } from '@/data/gama/posicionamento.js'
+import { KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX, formatarLocal, lerLocal } from '@/data/gama/posicionamento.js'
+import { MESA_MAX_MM } from '@/data/gama/protocolos.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
   inicial: { type: Object, default: null },
   // Comandos de voz já escolhidos para este protocolo (um por scout), mantidos pelo console.
   vozesSalvas: { type: Array, default: null },
-  // Ajustes salvos no Protocol Manager para este protocolo (posicionamento, botões, voz).
+  // Dados do protocolo: scoutMm (tamanho do scout), voz padrão e, se editado no Protocol Manager,
+  // posicionamento e botões.
   padraoProtocolo: { type: Object, default: null }
 })
 const emit = defineEmits(['cancel', 'accept', 'voz-alterada'])
@@ -146,7 +142,25 @@ const cabecalho = computed(() => [
 
 let _rowId = 0
 const copiaVoz = (v) => (v ? { ...v } : null)
-const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: 'S150.00', endLoc: 'I100.00', kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
+// Todo scout começa em 0.0 mm e desce até o fim da estrutura do protocolo (scoutMm).
+const scoutMm = pp.scoutMm || 500
+const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: formatarLocal(0), endLoc: formatarLocal(-scoutMm), kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
+
+// Caixas da grade (Enter aceita). Posição: S/I + mm (número sem letra = I), dentro da mesa de 0 a 1500 mm.
+const aviso = ref('')
+function validarLocal(t) {
+  const m = /^([SI])?\s*(\d+(?:[.,]\d+)?)$/i.exec(String(t).trim())
+  if (!m) return { erro: 'use S ou I seguido da posição em mm (ex.: I300); o scout começa em 0.0' }
+  const mm = parseFloat(m[2].replace(',', '.'))
+  if (mm > MESA_MAX_MM) return { erro: `a mesa vai até ${MESA_MAX_MM} mm` }
+  return { valor: formatarLocal((m[1] || 'I').toUpperCase() === 'S' ? mm : -mm) }
+}
+function validarMa(t) {
+  const n = Number(String(t).trim())
+  if (String(t).trim() === '' || !Number.isInteger(n)) return { erro: 'digite um número inteiro' }
+  if (n < MA_MIN || n > MA_MAX) return { erro: `use de ${MA_MIN} a ${MA_MAX} mA` }
+  return { valor: String(n) }
+}
 
 const seriesData = ref(ini?.series?.length
   ? ini.series.map(r => ({ ...r, id: ++_rowId, voz: copiaVoz(r.voz) }))
@@ -159,6 +173,12 @@ if (!ini?.series?.length) {
   const salvas = props.vozesSalvas?.length ? props.vozesSalvas : vozProtocolo
   seriesData.value.forEach((r, i) => { r.voz = copiaVoz(salvas[i] ?? salvas[salvas.length - 1]) })
 }
+
+// Start e End podem ficar dentro da mesa e ainda somar mais que ela (ex.: S900 → I900): avisa.
+watch(() => seriesData.value.map(r => `${r.startLoc}|${r.endLoc}`).join(','), () => {
+  const r = seriesData.value.find(x => Math.abs(lerLocal(x.endLoc) - lerLocal(x.startLoc)) > MESA_MAX_MM)
+  if (r) aviso.value = `Scout maior que a mesa (${MESA_MAX_MM} mm): confira Start e End.`
+})
 
 function createNewSeries() {
   if (seriesData.value.length >= 4) return
@@ -181,14 +201,13 @@ function deleteSeries() {
 
 // ── comando de voz ──
 const linhaVoz = ref(null)
-const alertaVoz = ref(null)
 const ABREV = { inspiration: 'Insp', expiration: 'Exp', breathe: 'Brth', freeApnea: 'Free', holdBreath: 'Hold' }
 const vozOk = (row) => !!(row.voz && row.voz.pre && row.voz.pos)
 const abrevia = (chave) => ABREV[chave] || '—'
 const tituloVoz = (row) => vozOk(row)
   ? `Pre: ${nomeComando(row.voz.pre)} · Post: ${nomeComando(row.voz.pos)} (clique para alterar)`
   : 'Sem comando de voz (clique para selecionar)'
-const faltaVoz = computed(() => seriesData.value.some(r => !vozOk(r)))
+const algumaVoz = computed(() => seriesData.value.some(vozOk))
 
 // O comando escolhido no Scout 1 é replicado nos outros scouts; os demais podem ser trocados um a um depois.
 function definirVoz(linha, v) {
@@ -198,13 +217,6 @@ function definirVoz(linha, v) {
 
 watch(() => seriesData.value.map(r => r.voz), (vozes) => emit('voz-alterada', vozes.map(copiaVoz)), { deep: true })
 
-/** Abre o alerta se algum scout está sem comando de voz. Retorna true quando está tudo definido. */
-function verificarVoz() {
-  const i = seriesData.value.findIndex(r => !vozOk(r))
-  if (i === -1) return true
-  alertaVoz.value = i
-  return false
-}
 
 function estado() {
   return {
@@ -217,7 +229,7 @@ function estado() {
   }
 }
 
-defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado, verificarVoz })
+defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado })
 </script>
 
 <style scoped>
@@ -232,17 +244,14 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado, verificarVoz
 .dado strong { color: #f39c12; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: right; }
 
 /* Comando de voz */
-.voz-painel.pendente { border-color: #f39c12; box-shadow: inset 0 0 0 1px rgba(243,156,18,.5); }
-.voz-alerta { margin: 0; padding: 6px 8px; background: #f39c12; color: #000; font-weight: bold; border-radius: 4px; text-align: center; line-height: 1.3; }
+.voz-info { margin: 0; padding: 6px 8px; background: rgba(255,255,255,.06); color: #cfe0f5; border-radius: 4px; text-align: center; line-height: 1.3; }
 .voz-ok { margin: 0; padding: 6px 8px; background: rgba(79,195,120,.18); color: #9fe3a5; border-radius: 4px; text-align: center; line-height: 1.3; }
 .voz-lista { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .voz-lista li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 4px; background: rgba(255,255,255,.05); }
-.voz-lista li.falta .voz-desc { color: #f39c12; }
 .voz-num { font-weight: bold; white-space: nowrap; }
 .voz-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voz-btn { padding: 3px 10px; background: #1c4e8c; color: #fff; border: 1px solid #5c8ebc; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .voz-btn:hover { background: #2a5d9c; }
-.voz-lista li.falta .voz-btn { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
 .voz-dica { margin: 0; color: #aac4e6; font-size: 12px; text-align: center; }
 
 /* Grade das séries: espaço para 4 scouts (máximo), sem mexer nos retângulos de cima. */
@@ -255,15 +264,9 @@ defineExpose({ createNewSeries, repeatSeries, deleteSeries, estado, verificarVoz
 .voice-btn { width: 100%; min-height: 36px; background: transparent; border: none; color: #fff; font-size: var(--gama-font, 13px); font-family: Arial, sans-serif; cursor: pointer; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
 .voice-btn:hover { background: rgba(243,156,18,.2); }
 .voice-btn.ativo { color: #f39c12; font-weight: bold; }
-.voice-btn.falta { color: #f39c12; text-decoration: underline; }
 .grid-header { font-weight: bold; color: #f39c12; font-size: var(--gama-font, 13px); text-align: center; vertical-align: middle; padding: 4px 6px; white-space: nowrap; }
 
-/* Alerta */
-.modal-fundo { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-caixa { max-width: 460px; background: #0b2c5d; border: 2px solid #f39c12; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; color: #e8eef7; }
-.modal-caixa h3 { margin: 0; color: #f39c12; }
-.modal-caixa p { margin: 0; line-height: 1.45; }
-.modal-acoes { display: flex; gap: 10px; justify-content: center; }
-.modal-btn { min-width: 84px; min-height: 40px; padding: 6px 12px; background: #1c4e8c; color: #fff; border: 1px solid #5c8ebc; border-radius: 6px; font-size: var(--gama-font, 13px); cursor: pointer; }
-.modal-btn.destaque { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
+.dica-grade { margin: 6px 0 0; text-align: center; font-size: 12px; color: #aac4e6; }
+.dica-grade kbd { padding: 0 4px; border: 1px solid #5c8ebc; border-radius: 3px; background: #0b2c5d; font-family: inherit; }
+.aviso-campo { color: #ffb3b3; font-weight: bold; }
 </style>

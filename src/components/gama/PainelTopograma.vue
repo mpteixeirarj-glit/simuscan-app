@@ -20,11 +20,11 @@
         <div ref="quadro" class="topo-quadro" :style="estiloQuadro">
           <img
             v-if="real"
-            :src="topograma[vistaAtual]"
+            :src="imagemAtual.url"
             class="topo-img"
-            :alt="`Topograma ${vistaAtual} — ${topograma.nome}`"
+            :alt="`Topograma ${vistaAtual} — ${imagemAtual.nome}`"
             @load="guardarProporcao"
-            @error="falhou[vistaAtual] = true"
+            @error="proximaImagem"
           >
           <img v-else-if="vistaAtual === 'AP'" :src="BASE_URL + 'imagens/esqueleto-simples.png'" class="topo-img topo-simulado" alt="Topograma AP (simulado)">
           <svg v-else class="topo-img" viewBox="0 0 100 220" role="img" aria-label="Topograma em perfil (simulado)">
@@ -79,7 +79,7 @@
             <span class="linha-ponta linha-ponta-e" @pointerdown.stop="iniciarLinha($event, 'e')"></span>
           </div>
         </div>
-        <span class="topo-legenda">{{ vistaAtual }}<template v-if="topograma"> · {{ topograma.nome }}</template> · Scout {{ vista + 1 }}<template v-if="!real"> (simulado)</template></span>
+        <span class="topo-legenda">{{ vistaAtual }}<template v-if="real"> · {{ imagemAtual.nome }}</template> · Scout {{ vista + 1 }}<template v-if="!real"> (simulado)</template></span>
       </template>
       <p v-else class="topo-vazio"><slot name="vazio">A imagem do topograma aparece aqui durante o scan.</slot></p>
     </div>
@@ -87,10 +87,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
-  // Resultado de topogramaDoProtocolo(): { nome, AP, Perfil } ou null (usa a imagem simulada).
+  // Resultado de topogramaDoProtocolo(): { nome, AP, Perfil, candidatos } ou null (usa a imagem simulada).
+  // Em candidatos, a primeira imagem que carregar é a mostrada (a imagem maior pode ainda não ter sido enviada).
   topograma: { type: Object, default: null },
   // Índices dos scouts que já têm imagem (0 = AP, 1 = Perfil, 2 = AP…).
   imagens: { type: Array, default: () => [] },
@@ -113,8 +114,13 @@ const MIN = 0.05
 
 const vistaDe = (i) => (i % 2 === 0 ? 'AP' : 'Perfil')
 const vistaAtual = computed(() => vistaDe(props.vista ?? 0))
-const falhou = reactive({ AP: false, Perfil: false })
-const real = computed(() => !!props.topograma && !falhou[vistaAtual.value])
+// Índice da imagem tentada em cada vista; quando um arquivo não carrega, passa para o próximo candidato.
+const tentativa = reactive({ AP: 0, Perfil: 0 })
+const candidatosDa = (v) => props.topograma?.candidatos?.[v] || (props.topograma?.[v] ? [{ url: props.topograma[v], nome: props.topograma.nome }] : [])
+const imagemAtual = computed(() => candidatosDa(vistaAtual.value)[tentativa[vistaAtual.value]] || {})
+const real = computed(() => !!imagemAtual.value.url)
+function proximaImagem() { tentativa[vistaAtual.value]++ }
+watch(() => props.topograma?.chave, () => { tentativa.AP = 0; tentativa.Perfil = 0 })
 const revelado = computed(() => props.progresso[props.vista] ?? 1)
 const pct = (v) => `${(v * 100).toFixed(3)}%`
 

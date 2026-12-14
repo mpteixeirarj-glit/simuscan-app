@@ -423,3 +423,47 @@ Ao subir um vídeo novo: incluir em `VIDEOS` e em `VIDEOS_POR_PROTOCOLO` (sobe a
   no topograma do protocolo do exame.
 - A tela Retro Recon já usa o catálogo: crânio, face, tórax e abdome com/sem contraste tocam; pescoço, colunas,
   bacia, joelho, tornozelo e pé seguem com "Vídeo em produção" até os vídeos chegarem.
+
+---
+
+## 7. Scout (topograma): tamanhos por protocolo e imagens maiores (14/12/2026)
+
+Regra do dono: scout = topograma; **todo scout começa em 0.0 mm** e vai até o fim da estrutura; mesa até **1500 mm**.
+O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm com **Inspiration / Breathe**.
+
+### 7.1 Tamanho do scout de cada protocolo (em `src/data/gama/protocolos.js`)
+
+| Tamanho | Protocolos |
+|---|---|
+| 250 mm | 1.2 Seios da face, 1.3 Órbitas, 1.4 Mastoides, 1.5 ATM, 1.6 Hipófise, 1.7 Face, 1.10 Ouvido |
+| 300 mm | 1.1 Crânio rotina, 1.8 Crânio angio, 1.9 Crânio perfusão, 1.11 Pediátrico crânio |
+| 350 mm | 4.1 Joelhos, 4.2 TAGT, 5.1 Tornozelo, 5.2 Pé, 6.3 Cotovelos, 6.5 Punhos, 6.6 Mãos |
+| 400 mm | 2.1 Coluna cervical, 2.7 Pescoço, 3.4 Pelve/bacia/quadril, 3.8 Pelve, 6.1 Ombros, 6.4 Antebraço |
+| 500 mm | Tórax (2.2, 2.3, 2.5, 2.8, 2.9, 2.10, 2.11, 2.12), 2.4 Coluna torácica, abdome e pelve (3.1, 3.2, 3.6, 3.7, 3.9, 3.10, 3.11, 3.12), 3.3 Coluna lombar, 3.15 Densidade óssea, 4.4 Pernas, 6.2 Braço, 6.7 Extremidades sup |
+| 700 mm | 4.3 Coxa |
+| 750 mm | 3.5 TX ABD PELVE, 2.6 Angio aorta total, 3.13 Biópsia guiada |
+| 1200 mm | 4.5 MMII, 4.6 Extremidades inf |
+| 1500 mm | 3.14 Corpo inteiro |
+
+Decisões do dono (14/12/2026): ATM, Hipófise e Ouvido = 250; Cotovelo = 350; Extremidades sup = 500; Biópsia = 750.
+Assumidos pelo grupo da lista: pediátricos = adulto; coronária e escore de cálcio = tórax; angio aorta total = TX ABD PLV;
+densidade óssea = lombar; TAGT = joelhos.
+
+### 7.2 Imagens de topograma maiores (scout maior que o do protocolo)
+
+Cada imagem "cobre" um tamanho, a partir do 0.0 (`REGIOES[].mm`), e cada região tem uma sequência de imagens maiores
+(`CADEIAS`). Ex.: crânio 300 → crânio e cervical 500 → crânio, cervical e tórax 1000; tórax 500 → TX ABD PLV 750 →
+politrauma 1000 → TX ABD PLV + MMII 1500. Só vale no exame em andamento.
+
+Imagens novas que o dono vai subir em `imagens/` (o código já procura; até lá, usa a anterior da sequência):
+
+| Arquivo | Mostra | mm |
+|---|---|---|
+| ⬜ `face-ap.jpg` / `face-perfil.jpg` | Face | 250 |
+| ⬜ `cr-cerv-ap.jpg` / `cr-cerv-perfil.jpg` | Crânio e cervical | 500 |
+| ⬜ `cr-cerv-tx-ap.jpg` / `cr-cerv-tx-perfil.jpg` | Crânio, cervical e tórax | 1000 |
+| ⬜ `politrauma-ap.jpg` / `politrauma-perfil.jpg` | Tronco (politrauma) | 1000 |
+| ⬜ `tx-abdplv-mmii-ap.jpg` / `tx-abdplv-mmii-perfil.jpg` | Tórax, abdome, pelve e MMII | 1500 |
+| ⬜ `mmii-ap.jpg` / `mmii-perfil.jpg` | Membros inferiores (substitui os .png) | 1200 |
+
+Os nomes têm que ser exatamente esses (minúsculas, `.jpg`). Ao subir, marcar ✅ aqui.

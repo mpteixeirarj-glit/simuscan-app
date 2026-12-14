@@ -149,7 +149,7 @@ import WorklistPanel from '@/components/gama/WorklistPanel.vue'
 import TopogramaPartial from '@/components/gama/partials/TopogramaPartial.vue'
 import ScanScoutPartial from '@/components/gama/partials/ScanScoutPartial.vue'
 import ProtocolManagerFull from '@/components/gama/ProtocolManagerFull.vue'
-import { acharProtocolo, useProtocolos } from '@/data/gama/protocolos.js'
+import { acharProtocolo, useProtocolos, scoutDoProtocolo } from '@/data/gama/protocolos.js'
 import DataScreenPartial from '@/components/gama/partials/DataScreenPartial.vue'
 import ReconManagerPartial from '@/components/gama/partials/ReconManagerPartial.vue'
 import CalibracaoDiariaPartial from '@/components/gama/partials/CalibracaoDiariaPartial.vue'
@@ -249,8 +249,11 @@ function onStartFromWorklist(patientData) {
 const topoRef = ref(null)
 // Ajustes salvos no Protocol Manager para o protocolo do exame (aparecem já no Scout).
 const ajustesDoProtocolo = computed(() => {
-  const p = acharProtocolo(state.currentPatient?.protocol)
-  return p?.editado ? { dir: p.dir, posIdx: p.posIdx, anatRef: p.anatRef, toggles: p.toggles, voz: p.voz } : null
+  // Tamanho do scout e voz padrão do protocolo; se ele foi editado no Protocol Manager, também posição e botões.
+  const nome = state.currentPatient?.protocol
+  const p = acharProtocolo(nome)
+  const { scoutMm, voz } = scoutDoProtocolo(nome)
+  return { scoutMm, voz, ...(p?.editado ? { dir: p.dir, posIdx: p.posIdx, anatRef: p.anatRef, toggles: p.toggles } : {}) }
 })
 const vozesDoProtocolo = computed(() =>
   state.vozProtocolo?.protocolo === state.currentPatient?.protocol ? state.vozProtocolo.vozes : null)
@@ -274,7 +277,6 @@ const dadosExame = computed(() => {
   }
 })
 function aceitarTopograma() {
-  if (topoRef.value && !topoRef.value.verificarVoz()) return
   const plano = topoRef.value?.estado()
   if (!plano) return
   state.planoScout = { ...plano, inicioExame: state.planoScout?.inicioExame }
