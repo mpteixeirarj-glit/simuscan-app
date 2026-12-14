@@ -17,9 +17,9 @@
           <div class="vc-campo">
             <span>Preset Delay Time:</span>
             <div class="vc-incremento">
-              <button aria-label="Diminuir o Preset Delay" @click="local.delay = Math.max(0, Number(local.delay) - 1)">-</button>
+              <button aria-label="Diminuir o Preset Delay" title="Diminui 1 s do Preset Delay Time (espera antes do raio X)." @click="local.delay = Math.max(0, Number(local.delay) - 1)">-</button>
               <CampoEnter v-model="local.delay" rotulo="Preset Delay Time (s)" :validar="validarDelay" />
-              <button aria-label="Aumentar o Preset Delay" @click="local.delay = Math.min(20, Number(local.delay) + 1)">+</button>
+              <button aria-label="Aumentar o Preset Delay" title="Aumenta 1 s do Preset Delay Time (espera antes do raio X)." @click="local.delay = Math.min(20, Number(local.delay) + 1)">+</button>
             </div>
           </div>
         </div>
@@ -29,6 +29,7 @@
             v-for="c in COMANDOS"
             :key="c.chave"
             class="vc-comando"
+            :title="`${c.nome} (${FRASES['pt-BR'][c.chave]}): clique para usar como comando ${slot === 'pre' ? 'Pre (início)' : 'Post (fim)'}.`"
             :class="{ 'is-pre': local.pre === c.chave, 'is-pos': local.pos === c.chave }"
             @click="escolher(c.chave)"
           >
@@ -39,8 +40,8 @@
         </div>
 
         <div class="vc-slots">
-          <button class="vc-slot" :class="{ ativo: slot === 'pre' }" @click="slot = 'pre'">Pre</button>
-          <button class="vc-slot" :class="{ ativo: slot === 'pos' }" @click="slot = 'pos'">Post</button>
+          <button class="vc-slot" :class="{ ativo: slot === 'pre' }" title="Pre (antes): o próximo comando clicado será o falado antes do raio X, para iniciar o exame." @click="slot = 'pre'">Pre</button>
+          <button class="vc-slot" :class="{ ativo: slot === 'pos' }" title="Post (depois): o próximo comando clicado será o falado ao fim da aquisição, para liberar o paciente." @click="slot = 'pos'">Post</button>
           <span class="vc-slot-dica">Escolhendo: <strong>{{ slot === 'pre' ? 'Pre (início do exame)' : 'Post (fim do exame)' }}</strong></span>
         </div>
 
@@ -61,14 +62,14 @@
         </div>
 
         <div class="vc-linha vc-toggles">
-          <button class="vc-toggle" :class="{ ativo: local.autoVoice }" @click="local.autoVoice = !local.autoVoice">Voice Command</button>
-          <button class="vc-toggle" :class="{ ativo: local.breathingLight }" @click="local.breathingLight = !local.breathingLight">Breathing Light</button>
-          <button class="vc-toggle" :class="{ ativo: local.timer }" @click="local.timer = !local.timer">Timer</button>
+          <button class="vc-toggle" :class="{ ativo: local.autoVoice }" title="Voice Command (comando de voz): liga a fala automática dos comandos Pre e Post durante a aquisição." @click="local.autoVoice = !local.autoVoice">Voice Command</button>
+          <button class="vc-toggle" :class="{ ativo: local.breathingLight }" title="Breathing Light (luz de respiração): acende no gantry a luz que mostra ao paciente quando prender e soltar o ar." @click="local.breathingLight = !local.breathingLight">Breathing Light</button>
+          <button class="vc-toggle" :class="{ ativo: local.timer }" title="Timer (contador): mostra ao paciente, no gantry, a contagem regressiva do tempo de apneia." @click="local.timer = !local.timer">Timer</button>
         </div>
 
         <div class="vc-acoes">
-          <button class="vc-ok" @click="confirmar">OK</button>
-          <button class="vc-cancelar" @click="cancelar">Cancel</button>
+          <button class="vc-ok" title="OK: aplica os comandos de voz e as opções escolhidas." @click="confirmar">OK</button>
+          <button class="vc-cancelar" title="Cancel (cancelar): fecha sem mudar o comando de voz." @click="cancelar">Cancel</button>
         </div>
 
         <div v-if="instrucaoAberta" class="vc-instrucao" role="dialog" aria-labelledby="vc-instrucao-titulo">
@@ -86,7 +87,7 @@
               <li>A caixa acima dos botões Voice Command mostra a escolha. Use <strong>▶</strong> para ouvir.</li>
             </ol>
             <p>O áudio sai no idioma escolhido em <strong>Language</strong>. Trocou o idioma? O ▶ passa a falar no novo idioma.</p>
-            <button class="vc-ok" @click="fecharInstrucao">Entendi</button>
+            <button class="vc-ok" title="Fecha a explicação." @click="fecharInstrucao">Entendi</button>
           </div>
         </div>
       </div>

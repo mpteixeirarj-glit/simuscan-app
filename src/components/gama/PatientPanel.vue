@@ -58,7 +58,7 @@
       </div>
 
       <div class="pv-patient-actions">
-        <button class="btn-end" @click="$emit('cancel')">End Exam</button>
+        <button class="btn-end" title="End Exam (encerrar exame): fecha o cadastro sem iniciar o exame e volta à tela inicial." @click="$emit('cancel')">End Exam</button>
         <button
           class="btn-protocol-selection"
           :class="{ disabled: !patientInfoFilled }"
@@ -73,19 +73,19 @@
 
     <!-- SUB-VIEW: Protocol Selection -->
     <div v-else-if="currentSubView === 'protocol'" class="pv-protocol">
-      <button class="btn-voltar" @click="currentSubView = 'patient'">← Patient Information</button>
+      <button class="btn-voltar" title="Patient Information (dados do paciente): volta ao cadastro para conferir ou corrigir os dados." @click="currentSubView = 'patient'">← Patient Information</button>
 
       <div class="panel-section protocol-selection">
         <div class="protocol-tabs">
           <span class="protocol-title">Protocol Selection</span>
-          <button v-for="tab in ['gama','service']" :key="tab" :class="{ active: activeTab === tab }" @click="setTab(tab)">{{ tab.charAt(0).toUpperCase() + tab.slice(1) }}</button>
-          <button :class="{ active: activeTab === 'recent' }" @click="setTab('recent')">Most Recent</button>
+          <button v-for="tab in ['gama','service']" :key="tab" :class="{ active: activeTab === tab }" :title="tab === 'gama' ? 'Gama (protocolos de fábrica): protocolos de exame do equipamento, por região do corpo.' : 'Service (protocolos de serviço): rotinas de manutenção e controle de qualidade; não iniciam exames.'" @click="setTab(tab)">{{ tab.charAt(0).toUpperCase() + tab.slice(1) }}</button>
+          <button :class="{ active: activeTab === 'recent' }" title="Most Recent (mais recentes): os últimos protocolos usados neste navegador." @click="setTab('recent')">Most Recent</button>
         </div>
         <div class="protocol-content-area">
           <div class="human-body-diagram">
             <div class="image-control-buttons">
-              <button :class="{ active: bodyImg === 'esqueleto' }" @click="bodyImg = 'esqueleto'">Esqueleto</button>
-              <button :class="{ active: bodyImg === 'marcacao' }" @click="bodyImg = 'marcacao'">Marcação</button>
+              <button :class="{ active: bodyImg === 'esqueleto' }" title="Mostra a figura do esqueleto para escolher a região do corpo." @click="bodyImg = 'esqueleto'">Esqueleto</button>
+              <button :class="{ active: bodyImg === 'marcacao' }" title="Mostra a figura com as regiões do corpo marcadas." @click="bodyImg = 'marcacao'">Marcação</button>
             </div>
             <div class="body-figure">
               <img
@@ -119,8 +119,8 @@
           </div>
         </div>
         <div class="panel-buttons">
-          <button class="cancel" @click="$emit('cancel')">Cancel</button>
-          <button :disabled="!isValid" @click="handleOk">OK</button>
+          <button class="cancel" title="Cancel (cancelar): sai do cadastro sem iniciar o exame." @click="$emit('cancel')">Cancel</button>
+          <button :disabled="!isValid" title="OK: confirma o paciente e o protocolo e abre a tela do Scout (topograma)." @click="handleOk">OK</button>
         </div>
       </div>
     </div>

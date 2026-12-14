@@ -34,7 +34,7 @@
         <div class="linha-dado">
           <span class="rotulo">Series Number</span>
           <strong class="numero-serie">{{ seriesNumber }}</strong>
-          <button class="retro-btn-toggle" :class="{ active: newSeriesActive }" :disabled="bloqueado" @click="generateNewSeriesNumber">New Series Number</button>
+          <button class="retro-btn-toggle" :class="{ active: newSeriesActive }" :disabled="bloqueado" title="New Series Number (número de série novo): gera outro número para a série reconstruída, sem sobrescrever a original." @click="generateNewSeriesNumber">New Series Number</button>
         </div>
       </section>
 
@@ -87,7 +87,7 @@
           <span v-else-if="!retroActive" class="dica">Ligue <strong>Retro</strong> para editar e reconstruir.</span>
           <span v-else class="dica">Auto View {{ autoView ? 'On: o vídeo roda durante a recon.' : 'Off: só a imagem estática.' }}</span>
         </div>
-        <button class="retro-btn-recon" :disabled="bloqueado" @click="iniciarRecon">
+        <button class="retro-btn-recon" :disabled="bloqueado" :title="retroActive ? 'Recon (reconstruir): gera a nova série com os parâmetros da tabela.' : 'Recon (reconstruir): ligue Retro (Y) primeiro.'" @click="iniciarRecon">
           {{ estadoRecon === 'rodando' ? `Recon ${Math.round(progresso * 100)}%` : 'Recon' }}
         </button>
       </section>
@@ -165,10 +165,10 @@
             </div>
             <div class="retro-td"><span class="retro-param-text">512</span></div>
             <div class="retro-td">
-              <button class="retro-btn-toggle" :disabled="bloqueado" @click="abrirReconOptions">{{ reconType }} {{ reconOpts.janela }}/{{ reconOpts.center }} {{ reconOpts.filtroRuido }}</button>
+              <button class="retro-btn-toggle" :disabled="bloqueado" title="Recon Option (opções de reconstrução): filtro, kernel, janela/centro e filtro de ruído." @click="abrirReconOptions">{{ reconType }} {{ reconOpts.janela }}/{{ reconOpts.center }} {{ reconOpts.filtroRuido }}</button>
             </div>
             <div class="retro-td">
-              <button class="retro-btn-toggle" :class="{ active: graphicRetro }" :aria-pressed="graphicRetro" :disabled="bloqueado" @click="graphicRetro = !graphicRetro">
+              <button class="retro-btn-toggle" :class="{ active: graphicRetro }" :aria-pressed="graphicRetro" :disabled="bloqueado" title="Graphic Retro (retro gráfico): mostra um círculo sobre a imagem para marcar a região da reconstrução." @click="graphicRetro = !graphicRetro">
                 {{ graphicRetro ? 'Y' : 'N' }}
               </button>
             </div>
@@ -194,8 +194,8 @@
 
     <!-- ══ Barra inferior ══ -->
     <div class="retro-bottom-bar">
-      <button class="retro-btn-quit" @click="handleQuit">Quit</button>
-      <button class="retro-btn-action" @click="handleListExams">List Exams</button>
+      <button class="retro-btn-quit" title="Quit (sair): fecha o Retro Recon e volta à tela inicial." @click="handleQuit">Quit</button>
+      <button class="retro-btn-action" title="List Exams (lista de exames): volta para a lista de exames e séries." @click="handleListExams">List Exams</button>
     </div>
 
     <!-- MODAL: Recon Options (edita uma cópia: Enter aceita só a caixa; OK aplica, Cancel descarta) -->
@@ -228,14 +228,14 @@
         </label>
         <div class="recon-opt-row">
           <span class="recon-opt-label">Ativo</span>
-          <button class="retro-btn-toggle" :class="{ active: reconOptsRascunho.ativo }" @click="reconOptsRascunho.ativo = !reconOptsRascunho.ativo">
+          <button class="retro-btn-toggle" :class="{ active: reconOptsRascunho.ativo }" title="Ativo (Y/N): liga ou desliga estas opções de reconstrução." @click="reconOptsRascunho.ativo = !reconOptsRascunho.ativo">
             {{ reconOptsRascunho.ativo ? 'Y' : 'N' }}
           </button>
         </div>
         <p v-if="avisoModal" class="aviso-campo" role="alert">⚠ {{ avisoModal }}</p>
         <div class="retro-modal-acoes">
-          <button class="retro-btn-modal" @click="aplicarReconOptions">OK</button>
-          <button class="retro-btn-modal" @click="reconOptsRascunho = null">Cancel</button>
+          <button class="retro-btn-modal" title="OK: aplica as opções de reconstrução e fecha o quadro." @click="aplicarReconOptions">OK</button>
+          <button class="retro-btn-modal" title="Cancel (cancelar): fecha sem mudar as opções." @click="reconOptsRascunho = null">Cancel</button>
         </div>
       </div>
     </div>
@@ -247,7 +247,7 @@
         <p>Série <strong>{{ seriesNumber }}</strong> ({{ seriesDescription }}): {{ totalImagens }} imagens reconstruídas com {{ reconType }} / {{ reconOpts.kernel }}, DFOV {{ dfov }} cm.</p>
         <p class="nota">Auto View está Off, por isso a reconstrução não foi mostrada. Ligue Auto View (On) para acompanhar o vídeo durante a recon.</p>
         <div class="retro-modal-acoes">
-          <button class="retro-btn-modal" @click="alertaFim = false">OK</button>
+          <button class="retro-btn-modal" title="Fecha o aviso." @click="alertaFim = false">OK</button>
         </div>
       </div>
     </div>

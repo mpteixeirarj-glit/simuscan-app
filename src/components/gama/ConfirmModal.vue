@@ -3,8 +3,8 @@
     <div class="confirm-box">
       <p class="confirm-message">{{ message }}</p>
       <div class="confirm-buttons">
-        <button class="confirm-btn-cancel" @click="cancel">Cancelar</button>
-        <button class="confirm-btn-ok" @click="confirm">OK</button>
+        <button class="confirm-btn-cancel" title="Fecha a pergunta sem fazer nada." @click="cancel">Cancelar</button>
+        <button class="confirm-btn-ok" title="Confirma a ação descrita na pergunta." @click="confirm">OK</button>
       </div>
     </div>
   </div>

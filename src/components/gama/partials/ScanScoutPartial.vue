@@ -47,8 +47,8 @@
     <section class="caixa progress-panel">
       <div class="progress-esq">
         <div class="progress-botoes">
-          <button class="mini" disabled title="Planejamento de biópsia: não se aplica ao scout">Biopsy Rx</button>
-          <button class="mini" @click="infoAberta = true">More Info</button>
+          <button class="mini" disabled title="Biopsy Rx (planejamento de biópsia): marca o trajeto da agulha; não se aplica ao scout.">Biopsy Rx</button>
+          <button class="mini" title="More Info (mais informações): mostra o tempo de cada fase de cada scout (voz, Preset Delay, scan) e o total." @click="infoAberta = true">More Info</button>
         </div>
         <div class="eixo">
           <span class="eixo-rotulo">Seconds</span>
@@ -84,8 +84,8 @@
                   <option v-for="pl in PLANOS_SCOUT" :key="pl">{{ pl }}</option>
                 </select>
               </td>
-              <td><button class="loc" :disabled="emAndamento" @click="abrirLocal(i, 'startLoc')">{{ s.startLoc }}</button></td>
-              <td><button class="loc" :disabled="emAndamento" @click="abrirLocal(i, 'endLoc')">{{ s.endLoc }}</button></td>
+              <td><button class="loc" :disabled="emAndamento" title="Start (início): posição da mesa onde o scout começa (S = superior, I = inferior, em mm). Clique para mudar." @click="abrirLocal(i, 'startLoc')">{{ s.startLoc }}</button></td>
+              <td><button class="loc" :disabled="emAndamento" title="End (fim): posição da mesa onde o scout termina (S = superior, I = inferior, em mm). Clique para mudar." @click="abrirLocal(i, 'endLoc')">{{ s.endLoc }}</button></td>
               <td><button class="loc voz" :class="{ falta: !vozOk(s) }" :disabled="emAndamento" :title="vozTitulo(s)" @click="linhaVoz = i">{{ vozCurta(s) }}</button></td>
             </tr>
           </tbody>
@@ -95,18 +95,18 @@
 
     <!-- ══ AÇÕES ══ -->
     <div class="acoes">
-      <button class="acao" :disabled="emAndamento" @click="pedirFim">End Exam</button>
-      <button class="acao" :disabled="emAndamento || !algumFeito" title="Repete a última série do scout" @click="repetirUltima">Repeat Series</button>
-      <button class="acao" disabled title="Desativado no simulador">One More</button>
-      <button class="acao" :disabled="emAndamento || !algumFeito" title="Repete todas as séries do scout" @click="repetirGrupo">Repeat Last Group</button>
-      <button class="acao" :disabled="emAndamento" title="Volta para a tela anterior (Scout)" @click="voltar">Return</button>
+      <button class="acao" :disabled="emAndamento" title="End Exam (encerrar exame): termina o exame e volta à tela inicial (pede confirmação)." @click="pedirFim">End Exam</button>
+      <button class="acao" :disabled="emAndamento || !algumFeito" title="Repeat Series (repetir série): faz de novo o último scout." @click="repetirUltima">Repeat Series</button>
+      <button class="acao" disabled title="One More (mais um): acrescenta mais um scout ao grupo. Desativado no simulador.">One More</button>
+      <button class="acao" :disabled="emAndamento || !algumFeito" title="Repeat Last Group (repetir último grupo): faz de novo todos os scouts." @click="repetirGrupo">Repeat Last Group</button>
+      <button class="acao" :disabled="emAndamento" title="Return (voltar): volta para a tela do Scout, mantendo o que já foi feito." @click="voltar">Return</button>
       <div class="disparo-wrap">
         <button
           class="disparo"
           :class="{ ativo: estado === 'exposicao', pausado: estado === 'pausado' }"
           :disabled="concluido"
           :aria-label="rotuloDisparo"
-          :title="rotuloDisparo"
+          :title="dicaDisparo"
           @click="acionarDisparo"
         >
           <svg viewBox="0 0 40 40" class="trefoil" aria-hidden="true">
@@ -118,7 +118,7 @@
         </button>
         <span class="disparo-rotulo">{{ rotuloDisparo }}</span>
       </div>
-      <button class="acao acao-next" :disabled="emAndamento" title="Pula o scout e abre a edição do protocolo do exame" @click="proxima">Next Series</button>
+      <button class="acao acao-next" :disabled="emAndamento" title="Next Series (próxima série): pula para o protocolo do exame, mesmo sem terminar o scout." @click="proxima">Next Series</button>
     </div>
 
     <div class="status">
@@ -132,8 +132,8 @@
         <h3 id="aviso-titulo">{{ aviso.titulo }}</h3>
         <p v-for="(t, k) in aviso.textos" :key="k">{{ t }}</p>
         <div class="modal-acoes">
-          <button v-if="aviso.acao" class="acao destaque" @click="aviso.acao.fazer">{{ aviso.acao.rotulo }}</button>
-          <button class="acao" @click="aviso = null">{{ aviso.acao ? 'Cancelar' : 'OK' }}</button>
+          <button v-if="aviso.acao" class="acao destaque" :title="aviso.acao.rotulo" @click="aviso.acao.fazer">{{ aviso.acao.rotulo }}</button>
+          <button class="acao" title="Fecha o aviso." @click="aviso = null">{{ aviso.acao ? 'Cancelar' : 'OK' }}</button>
         </div>
       </div>
     </div>
@@ -142,8 +142,8 @@
       <div class="modal-caixa modal-local" role="dialog" aria-labelledby="local-titulo">
         <h3 id="local-titulo">{{ local.campo === 'startLoc' ? 'Start' : 'End' }} · Série {{ local.linha + 1 }}</h3>
         <div class="local-dirs">
-          <button :class="{ ativo: local.dir === 'S' }" @click="local.dir = 'S'">S · Superior</button>
-          <button :class="{ ativo: local.dir === 'I' }" @click="local.dir = 'I'">I · Inferior</button>
+          <button :class="{ ativo: local.dir === 'S' }" title="S (superior): posição acima da referência, em direção à cabeça." @click="local.dir = 'S'">S · Superior</button>
+          <button :class="{ ativo: local.dir === 'I' }" title="I (inferior): posição abaixo da referência, em direção aos pés." @click="local.dir = 'I'">I · Inferior</button>
         </div>
         <label class="local-num">
           <span>Posição (mm)</span>
@@ -151,8 +151,8 @@
         </label>
         <p v-if="local.erro" class="erro">{{ local.erro }}</p>
         <div class="modal-acoes">
-          <button class="acao destaque" @click="salvarLocal">OK</button>
-          <button class="acao" @click="local = null">Cancel</button>
+          <button class="acao destaque" title="OK: aplica a nova posição." @click="salvarLocal">OK</button>
+          <button class="acao" title="Cancel (cancelar): fecha sem mudar a posição." @click="local = null">Cancel</button>
         </div>
       </div>
     </div>
@@ -171,7 +171,7 @@
           </tbody>
         </table>
         <p class="modal-nota">Tempo de cada scout = comprimento da varredura ÷ {{ VELOCIDADE_MESA }} mm/s (valor didático). Pre/Post = duração do áudio do comando de voz; Delay = Preset Delay Time do quadro de voz (padrão 3 s). A contagem do Delay Timer soma, para cada série, Pre + Delay + scan + Post, mais {{ INTERVALO_SCOUTS }} s de deslocamento da mesa entre um scout e o próximo.</p>
-        <button class="acao" @click="infoAberta = false">Close</button>
+        <button class="acao" title="Close (fechar): fecha as informações." @click="infoAberta = false">Close</button>
       </div>
     </div>
 
@@ -245,6 +245,11 @@ const cabecalho = computed(() => [
   { rotulo: 'Exam', valor: props.patient?.examNumber },
   { rotulo: 'Series', valor: '1' }
 ])
+const dicaDisparo = computed(() => {
+  if (estado.value === 'pausado') return 'Resume (continuar): retoma a aquisição; o comando de voz interrompido é repetido.'
+  if (emAndamento.value) return 'Pause (pausar): interrompe a aquisição e o raio X.'
+  return 'Start Scan (iniciar aquisição): toca o comando de voz, espera o Preset Delay e liga o raio X de cada scout.'
+})
 const rotuloDisparo = computed(() => {
   if (estado.value === 'pausado') return 'Resume'
   if (emAndamento.value) return 'Pause'

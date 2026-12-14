@@ -12,6 +12,7 @@
               :key="t"
               :data-area="t"
               :class="{ active: currentTab === t }"
+              :title="DICA_ABA[t]"
               @click="switchTab(t)"
             >{{ t.charAt(0).toUpperCase() + t.slice(1) }}</button>
           </div>
@@ -68,7 +69,7 @@
           :title="protocolos.alterado ? 'Volta todos os protocolos ao padrão do SimuScan (função só do simulador)' : 'Nenhuma alteração para desfazer'"
           @click="pedirRestauracao"
         >Restaurar padrão SimuScan</button>
-        <button @click="createNewProtocol">Novo</button>
+        <button title="Cria um protocolo novo. Na aba Gama, ele entra na região do protocolo selecionado, com o próximo número." @click="createNewProtocol">Novo</button>
         <button
           :disabled="!selectedProtocol || currentTab === 'service'"
           :title="currentTab === 'service' ? 'Protocolos de serviço não podem ser editados' : (selectedProtocol ? 'Editar o protocolo selecionado' : 'Selecione um protocolo na lista')"
@@ -77,9 +78,10 @@
         <button
           class="btn-delete"
           :disabled="!selectedProtocol || currentTab === 'service'"
+          :title="currentTab === 'service' ? 'Protocolos de serviço não podem ser excluídos' : (selectedProtocol ? 'Exclui o protocolo selecionado (pede confirmação). Restaurar padrão SimuScan traz de volta.' : 'Selecione um protocolo na lista')"
           @click="deleteSelected"
         >Excluir</button>
-        <button class="cancel" @click="router.push({ name: 'gama' })">Fechar</button>
+        <button class="cancel" title="Fecha o Protocol Manager e volta ao console Gama." @click="router.push({ name: 'gama' })">Fechar</button>
       </div>
     </div>
 
@@ -109,6 +111,7 @@
               :key="fb.key"
               class="toggle-button"
               :class="{ active: fb.active }"
+              :title="fb.dica"
               @click="fb.active = !fb.active"
             >{{ fb.label }}</button>
           </div>
@@ -120,7 +123,7 @@
             <span>CTDIvol <strong>{{ editorProtocol?.ctdivol || '73.33' }}</strong> mGy</span>
             <span>DLP <strong>{{ editorProtocol?.dlp || '1164.33' }}</strong> mGy·cm</span>
           </div>
-          <button class="smart-prep-button" :class="{ ativo: smartPrepCfg.on }" :aria-pressed="smartPrepCfg.on" @click="abrirBolus">
+          <button class="smart-prep-button" :class="{ ativo: smartPrepCfg.on }" :aria-pressed="smartPrepCfg.on" title="Bolus Tracking (acompanhamento do bolus de contraste): faz cortes de monitoramento numa altura e dispara o exame quando o contraste chega ao vaso." @click="abrirBolus">
             Bolus Tracking <span class="estado-bolus">{{ smartPrepCfg.on ? 'On' : 'Off' }}</span>
           </button>
         </section>
@@ -163,6 +166,7 @@
                   Images
                   <button
                     :disabled="seriesData.length < 2"
+                    title="Split (separar): numera as imagens das séries seguintes a partir do fim da série 1. Precisa de 2 séries ou mais."
                     @click="splitSeries"
                   >Split</button>
                 </div>
@@ -175,11 +179,11 @@
           <tbody>
             <tr v-for="(s, idx) in seriesData" :key="idx">
               <td>{{ s.images }}</td>
-              <td><button @click="openScanType(idx)">{{ s.scanType }}</button></td>
+              <td><button title="Scan Type (tipo de aquisição): abre as opções de Axial, Helical, Cine ou Cardiac e o tempo de rotação." @click="openScanType(idx)">{{ s.scanType }}</button></td>
               <td><CampoEnter v-model="s.start" rotulo="Start" :validar="validarLocal" @erro="avisoCampo = $event" /></td>
               <td><CampoEnter v-model="s.end" rotulo="End" :validar="validarLocal" @erro="avisoCampo = $event" /></td>
               <td><CampoEnter v-model="s.noImg" rotulo="No. Img" :validar="validarNumero(1, 2000, 0)" @update:model-value="recalcImages(idx)" @erro="avisoCampo = $event" /></td>
-              <td><button @click="openThickness(idx)">{{ s.thick }}</button></td>
+              <td><button title="Thick (espessura do corte, mm): abre a cobertura do detector, a espessura, o pitch e o tempo de rotação." @click="openThickness(idx)">{{ s.thick }}</button></td>
               <td><CampoEnter v-model="s.interval" rotulo="Interval" :validar="validarNumero(0.1, 20)" @erro="avisoCampo = $event" /></td>
               <td><CampoEnter v-model="s.tilt" rotulo="Tilt" :validar="validarNumero(-30, 30)" @erro="avisoCampo = $event" /></td>
               <td>
@@ -192,7 +196,7 @@
                   <option v-for="k in opcoesKv(s.kv)" :key="k">{{ k }}</option>
                 </select>
               </td>
-              <td><button @click="openMaControl(idx)">{{ s.ma }}</button></td>
+              <td><button title="mA (corrente do tubo): abre o controle de mA automático (pelo índice de ruído) ou manual." @click="openMaControl(idx)">{{ s.ma }}</button></td>
               <td><CampoEnter v-model="s.time" rotulo="Time(s)" :validar="validarNumero(0.35, 2)" @erro="avisoCampo = $event" /></td>
             </tr>
           </tbody>
@@ -224,7 +228,7 @@
             <!-- Ligados só quando Voice Command, Breathing Light e Timer estão ligados no Voice Lights Timer. -->
             <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Hold</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
             <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Time</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
-            <div class="data-pair"><div class="data-pair-label">Voice Lights Timer</div><button class="data-pair-value" @click="showVoiceLightsModal = true">Configure</button></div>
+            <div class="data-pair"><div class="data-pair-label">Voice Lights Timer</div><button class="data-pair-value" title="Configure (configurar): escolhe os comandos de voz Pre e Post, o idioma, o Preset Delay e as luzes de respiração." @click="showVoiceLightsModal = true">Configure</button></div>
             <!-- Cine Duration = vídeo do protocolo (página seguinte) + Prep Group + Preset Delay do Voice Lights Timer -->
             <div class="data-pair" :title="dicaCine">
               <div class="data-pair-label">Cine Duration (s)</div>
@@ -271,18 +275,18 @@
       <!-- Bottom actions -->
       <div class="bottom-actions-area">
         <div class="action-buttons-left">
-          <button class="cancel" @click="cancelEdit">Cancel</button>
+          <button class="cancel" :title="exame ? 'Cancel (cancelar): volta para a aquisição do scout (pede confirmação).' : 'Cancel (cancelar): sai do editor sem salvar (pede confirmação).'" @click="cancelEdit">Cancel</button>
         </div>
         <div class="action-buttons-center">
-          <button disabled>Prior Series</button>
-          <button>Next Series</button>
-          <button @click="createNewSeries" :disabled="seriesData.length >= 4">Create New Series</button>
-          <button @click="deleteLastSeries" :disabled="seriesData.length <= 1">Delete Series</button>
+          <button disabled title="Prior Series (série anterior): volta para a série anterior do protocolo. Desativado no simulador.">Prior Series</button>
+          <button title="Next Series (próxima série): passa para a próxima série do protocolo. Ainda sem função no simulador.">Next Series</button>
+          <button title="Create New Series (criar série nova): acrescenta uma série igual à última (até 4)." @click="createNewSeries" :disabled="seriesData.length >= 4">Create New Series</button>
+          <button title="Delete Series (excluir série): remove a última série (sempre fica pelo menos uma)." @click="deleteLastSeries" :disabled="seriesData.length <= 1">Delete Series</button>
         </div>
         <div class="action-buttons-right">
-          <button class="toggle-btn" :class="{ active: priorityRecon }" @click="priorityRecon = !priorityRecon">Priority Recon</button>
-          <button class="toggle-btn" :class="{ active: autoScan }" @click="autoScan = !autoScan">Auto Scan</button>
-          <button class="accept" @click="acceptEdit">Accept</button>
+          <button class="toggle-btn" :class="{ active: priorityRecon }" title="Priority Recon (reconstrução prioritária): a reconstrução desta série passa na frente das outras na fila." @click="priorityRecon = !priorityRecon">Priority Recon</button>
+          <button class="toggle-btn" :class="{ active: autoScan }" title="Auto Scan (aquisição automática): a série seguinte começa sozinha, sem apertar Start Scan de novo." @click="autoScan = !autoScan">Auto Scan</button>
+          <button class="accept" :title="exame ? 'Accept (aceitar): confirma as séries deste exame. O protocolo salvo não muda.' : 'Accept (aceitar): salva as alterações no protocolo; valem nos exames até você sair do SimuScan.'" @click="acceptEdit">Accept</button>
         </div>
       </div>
     </div>
@@ -295,38 +299,38 @@
         <h3>Scan Type Configuration</h3>
         <div class="modal-section">
           <h4>Scan Type</h4>
-          <span v-for="v in ['Axial','Helical','Cine','Cardiac']" :key="v"
+          <span v-for="v in ['Axial','Helical','Cine','Cardiac']" :key="v" :title="dicaOpcao('scanType', v)"
             class="toggle-button" :class="{ active: scanTypeCfg.scanType === v }"
             @click="scanTypeCfg.scanType = v">{{ v }}</span>
         </div>
         <div class="modal-section">
           <h4>Cardiac Mode</h4>
           <div :style="{ opacity: scanTypeCfg.scanType === 'Cardiac' ? 1 : 0.5, pointerEvents: scanTypeCfg.scanType === 'Cardiac' ? 'auto' : 'none' }">
-            <span v-for="v in ['Cardiac Segment (Helical)','Cardiac Burst (Helical)','Cardiac Burst-Plus (Helical)','Cardiac Pulse (Cine)']" :key="v"
+            <span v-for="v in ['Cardiac Segment (Helical)','Cardiac Burst (Helical)','Cardiac Burst-Plus (Helical)','Cardiac Pulse (Cine)']" :key="v" :title="dicaOpcao('cardiaco', v)"
               class="toggle-button" :class="{ active: scanTypeCfg.cardiacMode === v }"
               @click="scanTypeCfg.cardiacMode = v">{{ v }}</span>
           </div>
         </div>
         <div class="modal-section">
           <h4>Rotation Time</h4>
-          <span v-for="v in ['0.35','0.37','0.4','0.42','0.45','0.47','0.5','0.6','0.7','0.8','0.9','1.0','2.0']" :key="v"
+          <span v-for="v in ['0.35','0.37','0.4','0.42','0.45','0.47','0.5','0.6','0.7','0.8','0.9','1.0','2.0']" :key="v" :title="dicaOpcao('rotacao', v)"
             class="toggle-button" :class="{ active: scanTypeCfg.rotationTime === v }"
             @click="scanTypeCfg.rotationTime = v">{{ v }}</span>
         </div>
         <div class="modal-section">
           <h4>Rotation Length</h4>
-          <span v-for="v in ['Segment','Full']" :key="v"
+          <span v-for="v in ['Segment','Full']" :key="v" :title="dicaOpcao('rotationLength', v)"
             class="toggle-button" :class="{ active: scanTypeCfg.rotationLength === v }"
             @click="scanTypeCfg.rotationLength = v">{{ v }}</span>
         </div>
         <div class="modal-section">
           <h4>Shuttle Mode</h4>
-          <span v-for="v in ['Off','On']" :key="v"
+          <span v-for="v in ['Off','On']" :key="v" :title="dicaOpcao('shuttle', v)"
             class="toggle-button" :class="{ active: scanTypeCfg.shuttleMode === v }"
             @click="scanTypeCfg.shuttleMode = v">{{ v }}</span>
         </div>
-        <button @click="applyScanType">OK</button>
-        <button @click="showScanTypeModal = false">Cancel</button>
+        <button title="OK: aplica o tipo de aquisição e o tempo de rotação à série." @click="applyScanType">OK</button>
+        <button title="Cancel (cancelar): fecha sem mudar a série." @click="showScanTypeModal = false">Cancel</button>
       </div>
     </div>
 
@@ -336,17 +340,17 @@
         <h3>mA Control</h3>
         <div class="modal-section">
           <div class="modal-row">
-            <span class="toggle-button" :class="{ active: maCfg.autoMa }" @click="maCfg.autoMa = true; maCfg.manualMa = false">Auto mA</span>
+            <span class="toggle-button" :class="{ active: maCfg.autoMa }" title="Auto mA (mA automático): o equipamento ajusta a corrente pelo topograma para manter o índice de ruído escolhido." @click="maCfg.autoMa = true; maCfg.manualMa = false">Auto mA</span>
           </div>
           <div style="margin:15px 0">
             <label style="display:block;margin-bottom:10px">Reference Noise Index</label>
             <div class="modal-row">
               <input type="number" v-model="maCfg.refNoiseIndex" step="0.01" class="modal-input">
-              <button class="btn-modal" @click="maCfg.refNoiseIndex = 21.45">Reset</button>
+              <button class="btn-modal" title="Reset (restaurar): volta o índice de ruído de referência ao valor padrão (21.45)." @click="maCfg.refNoiseIndex = 21.45">Reset</button>
               <div class="increment-controls">
-                <button class="increment-btn" @click="maCfg.doseSteps = Math.max(-10, maCfg.doseSteps - 1)">-</button>
+                <button class="increment-btn" title="Diminui um passo de dose (menos dose, mais ruído)." aria-label="Diminuir passo de dose" @click="maCfg.doseSteps = Math.max(-10, maCfg.doseSteps - 1)">-</button>
                 <input type="number" v-model="maCfg.doseSteps" class="modal-input" style="width:60px">
-                <button class="increment-btn" @click="maCfg.doseSteps = Math.min(10, maCfg.doseSteps + 1)">+</button>
+                <button class="increment-btn" title="Aumenta um passo de dose (mais dose, menos ruído)." aria-label="Aumentar passo de dose" @click="maCfg.doseSteps = Math.min(10, maCfg.doseSteps + 1)">+</button>
               </div>
               <input type="number" v-model="maCfg.noiseIndex" step="0.01" class="modal-input">
             </div>
@@ -357,14 +361,14 @@
               <div class="input-group"><label>Min</label><input type="number" v-model="maCfg.maMin" class="modal-input"></div>
               <div class="input-group"><label>Max</label><input type="number" v-model="maCfg.maMax" class="modal-input"></div>
               <div class="input-group"><label>% Dose Reduction</label><input type="number" v-model="maCfg.doseReductionAuto" class="modal-input"></div>
-              <span class="toggle-button" :class="{ active: maCfg.smartMa }" @click="maCfg.smartMa = !maCfg.smartMa">Dose Modulation</span>
+              <span class="toggle-button" :class="{ active: maCfg.smartMa }" title="Dose Modulation (modulação de dose): varia o mA durante a rotação e ao longo do corpo, conforme a espessura da região." @click="maCfg.smartMa = !maCfg.smartMa">Dose Modulation</span>
             </div>
           </div>
         </div>
         <div class="divider"></div>
         <div class="modal-section">
           <div class="modal-row">
-            <span class="toggle-button" :class="{ active: maCfg.manualMa }" @click="maCfg.manualMa = true; maCfg.autoMa = false">Manual mA</span>
+            <span class="toggle-button" :class="{ active: maCfg.manualMa }" title="Manual mA (mA manual): o operador define um mA fixo para a série." @click="maCfg.manualMa = true; maCfg.autoMa = false">Manual mA</span>
           </div>
           <div class="modal-row" style="margin-top:10px">
             <div class="input-group"><label>Ref</label><input type="number" v-model="maCfg.manualRef" class="modal-input" :disabled="!maCfg.manualMa"></div>
@@ -373,8 +377,8 @@
           </div>
         </div>
         <div class="modal-acoes">
-          <button class="btn-modal" @click="applyMaControl">OK</button>
-          <button class="btn-modal" @click="showMaModal = false">Cancel</button>
+          <button class="btn-modal" title="OK: aplica o controle de mA à série." @click="applyMaControl">OK</button>
+          <button class="btn-modal" title="Cancel (cancelar): fecha sem mudar o mA." @click="showMaModal = false">Cancel</button>
         </div>
       </div>
     </div>
@@ -388,30 +392,30 @@
         <h3>Select the desired Image Thickness</h3>
         <div class="modal-section">
           <h4>Detector Coverage(mm)</h4>
-          <span v-for="v in ['20.0','40.0']" :key="v"
+          <span v-for="v in ['20.0','40.0']" :key="v" :title="dicaOpcao('cobertura', v)"
             class="toggle-button" :class="{ active: thicknessCfg.detectorCoverage === v }"
             @click="thicknessCfg.detectorCoverage = v">{{ v }}</span>
         </div>
         <div class="modal-section">
           <h4>Helical Thickness(mm)</h4>
-          <span v-for="v in ['0.625','1.25','2.5','3.75','5.0']" :key="v"
+          <span v-for="v in ['0.625','1.25','2.5','3.75','5.0']" :key="v" :title="dicaOpcao('espessura', v)"
             class="toggle-button" :class="{ active: thicknessCfg.helicalThickness === v }"
             @click="thicknessCfg.helicalThickness = v">{{ v }}</span>
         </div>
         <div class="modal-section">
           <h4>Pitch & Speed(mm/rot)</h4>
-          <span v-for="v in ['0.516:1 20.62','0.984:1 39.37','1.375:1 55.00']" :key="v"
+          <span v-for="v in ['0.516:1 20.62','0.984:1 39.37','1.375:1 55.00']" :key="v" :title="dicaOpcao('pitch', v)"
             class="toggle-button" :class="{ active: thicknessCfg.pitchSpeed === v }"
             @click="thicknessCfg.pitchSpeed = v">{{ v }}</span>
         </div>
         <div class="modal-section">
           <h4>Rotation Time(s)</h4>
-          <span v-for="v in ['0.35','0.37','0.4','0.42','0.45','0.47','0.5','0.6','0.7','0.8','0.9','1.0','2.0']" :key="v"
+          <span v-for="v in ['0.35','0.37','0.4','0.42','0.45','0.47','0.5','0.6','0.7','0.8','0.9','1.0','2.0']" :key="v" :title="dicaOpcao('rotacao', v)"
             class="toggle-button" :class="{ active: thicknessCfg.rotationTime === v }"
             @click="thicknessCfg.rotationTime = v">{{ v }}</span>
         </div>
-        <button @click="applyThickness">OK</button>
-        <button @click="showThicknessModal = false">Cancel</button>
+        <button title="OK: aplica a espessura e o tempo de rotação à série." @click="applyThickness">OK</button>
+        <button title="Cancel (cancelar): fecha sem mudar a série." @click="showThicknessModal = false">Cancel</button>
       </div>
     </div>
 
@@ -421,13 +425,13 @@
         <h3 id="bolus-titulo">Bolus Tracking</h3>
         <div class="modal-row">
           <div class="modal-column right">
-            <button class="toggle-button" :class="{ active: bolus.on }" :aria-pressed="bolus.on" @click="alternarBolus">{{ bolus.on ? 'On' : 'Off' }}</button><br>
-            <button class="toggle-button" :class="{ active: bolus.dynamicTransition }" :disabled="!bolus.on" @click="bolus.dynamicTransition = !bolus.dynamicTransition">Dynamic Transition</button>
+            <button class="toggle-button" :class="{ active: bolus.on }" :aria-pressed="bolus.on" title="On/Off (ligar/desligar o Bolus Tracking): ligado, libera as outras opções e já liga o Show Localizer." @click="alternarBolus">{{ bolus.on ? 'On' : 'Off' }}</button><br>
+            <button class="toggle-button" :class="{ active: bolus.dynamicTransition }" :disabled="!bolus.on" title="Dynamic Transition (transição dinâmica): passa sozinho dos cortes de monitoramento para o exame quando o realce atinge o limiar (Enhancement Threshold)." @click="bolus.dynamicTransition = !bolus.dynamicTransition">Dynamic Transition</button>
           </div>
           <div class="modal-column">
-            <button class="toggle-button" :class="{ active: bolus.showLocalizer }" :disabled="!bolus.on" @click="bolus.showLocalizer = !bolus.showLocalizer">Show Localizer</button><br>
-            <button class="toggle-button" :class="{ active: bolus.autoVoice }" :disabled="!bolus.on" @click="bolus.autoVoice = !bolus.autoVoice">Voice Command Pre-Message</button><br>
-            <button class="toggle-button" :class="{ active: bolus.autoMinDelay }" :disabled="!bolus.on" @click="alternarAutoMinDelay">Auto Minimum Delay</button>
+            <button class="toggle-button" :class="{ active: bolus.showLocalizer }" :disabled="!bolus.on" title="Show Localizer (mostrar localizador): mostra no topograma a linha de monitoramento, que define o Monitor Location." @click="bolus.showLocalizer = !bolus.showLocalizer">Show Localizer</button><br>
+            <button class="toggle-button" :class="{ active: bolus.autoVoice }" :disabled="!bolus.on" title="Voice Command Pre-Message (comando de voz antes): toca o comando de voz antes de começar o monitoramento." @click="bolus.autoVoice = !bolus.autoVoice">Voice Command Pre-Message</button><br>
+            <button class="toggle-button" :class="{ active: bolus.autoMinDelay }" :disabled="!bolus.on" title="Auto Minimum Delay (atraso mínimo automático): diminui 3,5 s do Diagnostic Delay; desligar devolve o tempo." @click="alternarAutoMinDelay">Auto Minimum Delay</button>
           </div>
         </div>
         <p v-if="!bolus.on" class="nota-bolus">Ligue <strong>On</strong> para configurar o Bolus Tracking.</p>
@@ -444,8 +448,8 @@
         <p v-if="bolus.on && bolus.autoMinDelay" class="nota-bolus">Auto Minimum Delay: o Diagnostic Delay ficou {{ bolus.reducaoAuto }} s menor.</p>
         <p v-if="erroBolus" class="aviso-campo" role="alert">⚠ {{ erroBolus }}</p>
         <div class="modal-acoes">
-          <button class="btn-modal" @click="aceitarBolus">Accept</button>
-          <button class="btn-modal" @click="showSmartPrepModal = false">Cancel</button>
+          <button class="btn-modal" title="Accept (aceitar): aplica a configuração do Bolus Tracking e fecha o quadro." @click="aceitarBolus">Accept</button>
+          <button class="btn-modal" title="Cancel (cancelar): fecha o quadro sem mudar nada." @click="showSmartPrepModal = false">Cancel</button>
         </div>
       </div>
     </div>
@@ -455,7 +459,7 @@
       <div class="modal-content">
         <h3>{{ exame ? '✓ Séries do exame confirmadas' : '✓ Protocolo salvo com sucesso!' }}</h3>
         <p>{{ exame ? 'A aquisição das séries do exame é a próxima etapa do simulador (em breve).' : 'As alterações foram salvas no protocolo e aparecem nos exames simulados até você sair do SimuScan.' }}</p>
-        <button @click="showSuccessModal = false">OK</button>
+        <button title="Fecha o aviso." @click="showSuccessModal = false">OK</button>
       </div>
     </div>
 
@@ -465,7 +469,7 @@
         <h3 id="restaurado-titulo">Padrão do SimuScan restaurado</h3>
         <p>Todos os protocolos voltaram aos valores originais do simulador.</p>
         <p class="aviso-educacional">Lembrete: esta função existe só no SimuScan, para fins educacionais. Nos aparelhos reais não há como voltar ao padrão: alterações de protocolo devem ser feitas somente com supervisão, e lá elas são permanentes.</p>
-        <button @click="showRestaurado = false">OK</button>
+        <button title="Fecha o aviso." @click="showRestaurado = false">OK</button>
       </div>
     </div>
 
@@ -500,6 +504,43 @@ import { lerLocal, formatarLocal, KV_SCOUT } from '@/data/gama/posicionamento.js
 
 // Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
 const props = defineProps({ exame: { type: Object, default: null } })
+
+// ── Dicas (tooltips) dos botões: tradução e função ──
+const DICA_ABA = {
+  gama: 'Gama (protocolos de fábrica): protocolos de exame do equipamento, numerados por região do corpo.',
+  user: 'User (protocolos do usuário): protocolos criados pelo usuário.',
+  service: 'Service (protocolos de serviço): rotinas de manutenção e controle de qualidade; não são editáveis.'
+}
+const DICAS_OPCAO = {
+  scanType: {
+    Axial: 'Axial: aquisição corte a corte; a mesa fica parada durante cada rotação e anda entre um corte e outro.',
+    Helical: 'Helical (helicoidal): o tubo gira enquanto a mesa anda, numa aquisição contínua em espiral.',
+    Cine: 'Cine: várias rotações na mesma posição da mesa, para ver mudanças no tempo (ex.: perfusão).',
+    Cardiac: 'Cardiac (cardíaco): aquisição sincronizada com o ECG; libera os modos cardíacos abaixo.'
+  },
+  cardiaco: {
+    'Cardiac Segment (Helical)': 'Cardiac Segment (segmentar, helicoidal): junta dados de vários batimentos para formar cada imagem.',
+    'Cardiac Burst (Helical)': 'Cardiac Burst (helicoidal): aquisição helicoidal rápida do coração em poucos batimentos.',
+    'Cardiac Burst-Plus (Helical)': 'Cardiac Burst-Plus (helicoidal): variação do Burst com cobertura maior do ciclo cardíaco.',
+    'Cardiac Pulse (Cine)': 'Cardiac Pulse (cine pulsado): o raio X liga só na fase escolhida do ECG, com menos dose.'
+  },
+  rotationLength: {
+    Segment: 'Segment (rotação parcial): usa só parte da volta do tubo, para ganhar resolução temporal.',
+    Full: 'Full (rotação completa): usa a volta inteira do tubo (360°).'
+  },
+  shuttle: {
+    Off: 'Shuttle Mode Off: a mesa anda num só sentido.',
+    On: 'Shuttle Mode On (vaivém): a mesa vai e volta sobre a região, para estudos dinâmicos com cobertura maior.'
+  }
+}
+function dicaOpcao(grupo, v) {
+  if (DICAS_OPCAO[grupo]?.[v]) return DICAS_OPCAO[grupo][v]
+  if (grupo === 'rotacao') return `Rotation Time (tempo de rotação): uma volta do tubo em ${v} s. Mais rápido diminui o borrão de movimento.`
+  if (grupo === 'cobertura') return `Detector Coverage (cobertura do detector): ${v} mm do corpo por volta.`
+  if (grupo === 'espessura') return `Helical Thickness (espessura do corte): imagens de ${v} mm.`
+  if (grupo === 'pitch') { const [p, vel] = v.split(' '); return `Pitch ${p} e velocidade da mesa de ${vel} mm por volta. Pitch maior: exame mais rápido e menos dose.` }
+  return v
+}
 const emit = defineEmits(['voltar', 'marcacao', 'bolus'])
 
 const router = useRouter()
@@ -542,8 +583,8 @@ const autoScan = ref(false)
 
 // Copy/Auto Store/PACS/Dose ficam no painel de posicionamento (iguais às telas do Scout e da aquisição).
 const functionButtons = reactive([
-  { key: 'showLoc', label: 'Show Localizer', active: true },
-  { key: 'autoFilm', label: 'AUTO Film Setup', active: false },
+  { key: 'showLoc', label: 'Show Localizer', active: true, dica: 'Show Localizer (mostrar localizador): ligado, mostra o topograma ao lado; desligado, mostra o Dose Information no lugar.' },
+  { key: 'autoFilm', label: 'AUTO Film Setup', active: false, dica: 'AUTO Film Setup (filmagem automática): manda as imagens para a impressora de filme com o layout definido na aba de filmagem.' },
 ])
 
 // ── Modal configs ──────────────────────────────────────────────────────────

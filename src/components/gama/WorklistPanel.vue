@@ -4,8 +4,8 @@
       <h3>Patient Worklist</h3>
       <div class="actions">
         <button :disabled="!selected" @click="startExam" :title="selected ? 'Iniciar o exame do paciente selecionado' : 'Selecione um paciente na lista'">Start Exam</button>
-        <button @click="refresh">Refresh</button>
-        <button @click="$emit('close')">Close</button>
+        <button title="Refresh (atualizar): busca de novo a lista de pacientes agendados." @click="refresh">Refresh</button>
+        <button title="Close (fechar): fecha a lista e volta à tela inicial." @click="$emit('close')">Close</button>
       </div>
     </div>
     <div class="worklist-content">

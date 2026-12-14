@@ -1,7 +1,7 @@
 <template>
   <div class="placeholder-screen">
     <p>Tela Data Screen</p>
-    <button class="btn-back" @click="$emit('back')">← Voltar</button>
+    <button class="btn-back" title="Volta à tela inicial do console." @click="$emit('back')">← Voltar</button>
   </div>
 </template>
 <script setup>defineEmits(['back'])</script>

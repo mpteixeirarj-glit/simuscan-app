@@ -29,6 +29,21 @@ Aparece em `/#/novidades` (link no rodapé das landings e no número da versão 
 `npm run build` roda `scripts/checar-versao.mjs` antes e FALHA se a versão não tiver entrada — não desligue a checagem.
 Não entregar commit que mude o app sem a entrada correspondente.
 
+## Regra permanente: dicas dos botões (tooltips)
+
+Vale para TODO botão do simulador, em qualquer tela nova ou alterada (inclusive botões de quadros/modais,
+abas, setas e itens clicáveis com cara de botão):
+
+1. **Todo botão tem dica** ao passar o mouse: atributo `title` (ou `:title` quando muda com o estado);
+   na barra inferior do console Gama, `data-tooltip` (já tem o estilo próprio).
+2. **Conteúdo da dica:** `Nome em inglês (tradução): o que o botão faz.` Ex.: `Auto Store (armazenamento automático):
+   guarda as imagens da série no disco do console assim que a reconstrução termina.` Botão já em português: só a função.
+   Botão desativado no simulador: dizer isso na dica. Botão que muda (On/Off, Start/Pause): a dica acompanha o estado.
+3. **Não sabe o que o botão faz no equipamento real? Pergunte ao dono antes** de escrever a dica. Não invente.
+4. Botão só com símbolo (▲ ▼ + − ▶): além da dica, `aria-label`.
+5. `npm run build` roda `scripts/checar-dicas.mjs` e **FALHA** se algum botão do console Gama ficar sem dica.
+   Ao revisar outro console (ex.: Sigma), acrescente as pastas dele em `ALVOS` no script. Não desligue a checagem.
+
 ## Cuidados do projeto
 - Conteúdo técnico (valores de kV, mAs, pitch, protocolos, fluxos do console) deve ser plausível; na dúvida,
   pergunte ao dono antes de inventar números. O aviso de uso educacional da página de Novidades não pode sair.

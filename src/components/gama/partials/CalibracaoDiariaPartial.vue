@@ -13,7 +13,7 @@
           <p class="modal-text">O filamento do tubo de raios X opera em temperaturas extremas. Quando o equipamento fica inativo por longos períodos, o tubo esfria completamente. Iniciar exposições de alta tensão sem aquecimento prévio causa estresse térmico severo nos filamentos, reduzindo drasticamente sua vida útil. O aquecimento gradual prolonga a durabilidade do tubo e garante estabilidade da dose.</p>
         </div>
         <div class="modal-footer">
-          <button class="btn-modal-ok" @click="showWarningPopup = false">Entendido</button>
+          <button class="btn-modal-ok" title="Fecha o aviso." @click="showWarningPopup = false">Entendido</button>
         </div>
       </div>
     </div>
@@ -28,8 +28,8 @@
           <p><em>Não interrompa o processo durante a execução.</em></p>
         </div>
         <div class="modal-footer two-btn">
-          <button class="btn-modal-cancel" @click="showWarmupPopup = false">Cancelar</button>
-          <button class="btn-modal-ok" @click="confirmWarmup">Iniciar</button>
+          <button class="btn-modal-cancel" title="Fecha sem iniciar o aquecimento." @click="showWarmupPopup = false">Cancelar</button>
+          <button class="btn-modal-ok" title="Inicia as 4 exposições de aquecimento do tubo." @click="confirmWarmup">Iniciar</button>
         </div>
       </div>
     </div>
@@ -43,7 +43,7 @@
           <p><strong>A calibração diária está liberada.</strong></p>
         </div>
         <div class="modal-footer">
-          <button class="btn-modal-ok" @click="onWarmupDoneClose">OK</button>
+          <button class="btn-modal-ok" title="Fecha o aviso; a calibração diária fica liberada." @click="onWarmupDoneClose">OK</button>
         </div>
       </div>
     </div>
@@ -57,7 +57,7 @@
           <p>O sistema está calibrado e pronto para exames.</p>
         </div>
         <div class="modal-footer">
-          <button class="btn-modal-ok" @click="showCalibDonePopup = false">OK</button>
+          <button class="btn-modal-ok" title="Fecha o aviso." @click="showCalibDonePopup = false">OK</button>
         </div>
       </div>
     </div>
@@ -74,6 +74,7 @@
             class="mode-btn"
             :class="{ active: activeMode === 'warmup', disabled: isRunning && activeMode !== 'warmup' }"
             :disabled="isRunning && activeMode !== 'warmup'"
+            title="Aquecimento do tubo (tube warm-up): exposições progressivas que aquecem o tubo frio antes do uso."
             @click="openWarmupPopup"
           >
             <span class="btn-label">Aquecimento</span>
@@ -84,6 +85,7 @@
             class="mode-btn"
             :class="{ active: activeMode === 'calibration', disabled: !warmupDone || (isRunning && activeMode !== 'calibration') }"
             :disabled="!warmupDone || (isRunning && activeMode !== 'calibration')"
+            :title="warmupDone ? 'Daily Prep (preparo diário): calibração de ar, feita sem nada na mesa, para corrigir os detectores.' : 'Daily Prep (preparo diário): faça o aquecimento do tubo primeiro.'"
             @click="setCalibrationMode"
           >
             <span class="btn-label">Daily Prep</span>
@@ -166,16 +168,19 @@
             v-if="!isRunning || isPaused"
             class="btn-start"
             :disabled="currentScanIndex < 0 || allDone"
+            title="Start (iniciar): começa ou continua as exposições da etapa escolhida."
             @click="startOrResume"
           >Start</button>
           <button
             v-if="isRunning && !isPaused"
             class="btn-pause"
+            title="Pause (pausar): interrompe as exposições; Start continua de onde parou."
             @click="togglePause"
           >Pause</button>
           <button
             class="btn-stop"
             :disabled="!isRunning && !isPaused && currentScanIndex < 0"
+            title="Stop (parar): encerra a etapa em andamento."
             @click="stopAll"
           >Stop</button>
         </div>

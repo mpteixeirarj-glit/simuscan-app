@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.25.0'
+export const APP_VERSION = 'v0.26.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.26.0', data: '2026-12-14', titulo: "Gama: dica em todos os botões",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Console Gama: todos os botões agora têm uma dica ao passar o mouse, com a tradução do nome em inglês e o que o botão faz. Ex.: Auto Store (armazenamento automático), Priority Recon (reconstrução prioritária), Dose Modulation (modulação de dose)." },
+      { tipo: 'Conteúdo', texto: "As opções dos quadros também ganharam dica: tipos de aquisição (Axial, Helical, Cine, Cardiac), tempos de rotação, espessura, pitch, opções do Bolus Tracking, do mA Control e do comando de voz." },
+      { tipo: 'Visual', texto: "As dicas da barra inferior do console agora quebram em mais de uma linha, para não sair da tela." }
+    ]
+  },
   {
     versao: 'v0.25.0', data: '2026-12-13', titulo: "Gama: Preset Delay, Cine Duration e Bolus Tracking no padrão",
     itens: [
