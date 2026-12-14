@@ -5,20 +5,20 @@
     <div v-if="currentView === 'menu'" class="su-screen">
       <div class="su-title">Scanner Utilities</div>
       <div class="su-menu-grid">
-        <div class="su-menu-item" @click="currentView = 'phantom'">
+        <div class="su-menu-item" title="Center Phantom (centralizar o phantom): posiciona o objeto de teste de calibração no centro (isocentro) do gantry." @click="currentView = 'phantom'">
           <div class="su-menu-icon">⊕</div>
           <div class="su-menu-label">Center Phantom</div>
           <div class="su-menu-desc">Centraliza o phantom de calibração no isocentro do gantry.</div>
         </div>
-        <div class="su-menu-item" @click="currentView = 'air'">
+        <div class="su-menu-item" title="Air Calibration (calibração de ar): exposição sem nada na mesa para normalizar os detectores." @click="currentView = 'air'">
           <div class="su-menu-icon">⟳</div>
           <div class="su-menu-label">Air Calibration</div>
           <div class="su-menu-desc">Executa calibração de ar para normalização dos detectores.</div>
         </div>
       </div>
       <div class="su-bottom-bar">
-        <button class="su-btn-cancel" @click="$emit('back')">Quit</button>
-        <button class="su-btn-service" @click="openServicePin">Service Mode</button>
+        <button class="su-btn-cancel" title="Quit (sair): fecha o Scanner Util e volta à tela inicial." @click="$emit('back')">Quit</button>
+        <button class="su-btn-service" title="Service Mode (modo de serviço): área do técnico de manutenção; pede um PIN de acesso." @click="openServicePin">Service Mode</button>
       </div>
     </div>
 
@@ -64,9 +64,9 @@
       </div>
 
       <div class="su-bottom-bar">
-        <button class="su-btn-cancel" @click="currentView = 'menu'">Cancel</button>
-        <button class="su-btn-confirm" @click="confirmPhantom">Confirm</button>
-        <button class="su-btn-service" @click="openServicePin">Service Mode</button>
+        <button class="su-btn-cancel" title="Cancel (cancelar): volta ao menu do Scanner Util sem confirmar." @click="currentView = 'menu'">Cancel</button>
+        <button class="su-btn-confirm" title="Confirm (confirmar): confirma que o phantom está centralizado." @click="confirmPhantom">Confirm</button>
+        <button class="su-btn-service" title="Service Mode (modo de serviço): área do técnico de manutenção; pede um PIN de acesso." @click="openServicePin">Service Mode</button>
       </div>
     </div>
 
@@ -122,9 +122,9 @@
       </div>
 
       <div class="su-bottom-bar">
-        <button class="su-btn-cancel" @click="cancelAir">Cancel</button>
-        <button class="su-btn-confirm" :disabled="showAirProgress" @click="startAirCalibration">Start Calibration</button>
-        <button class="su-btn-service" @click="openServicePin">Service Mode</button>
+        <button class="su-btn-cancel" title="Cancel (cancelar): interrompe e volta ao menu do Scanner Util." @click="cancelAir">Cancel</button>
+        <button class="su-btn-confirm" :disabled="showAirProgress" title="Start Calibration (iniciar calibração): começa a calibração de ar; a mesa deve estar vazia." @click="startAirCalibration">Start Calibration</button>
+        <button class="su-btn-service" title="Service Mode (modo de serviço): área do técnico de manutenção; pede um PIN de acesso." @click="openServicePin">Service Mode</button>
       </div>
     </div>
 
@@ -166,7 +166,7 @@
       </div>
 
       <div class="su-bottom-bar">
-        <button class="su-btn-cancel" @click="currentView = 'menu'">Exit Service</button>
+        <button class="su-btn-cancel" title="Exit Service (sair do serviço): fecha o modo de serviço e volta ao menu." @click="currentView = 'menu'">Exit Service</button>
       </div>
     </div>
 
@@ -188,8 +188,8 @@
         </div>
         <div v-if="servicePinError" class="su-pin-error">PIN incorreto. Tente novamente.</div>
         <div class="su-modal-actions">
-          <button class="su-btn-cancel" @click="closeServicePin">Cancelar</button>
-          <button class="su-btn-confirm" @click="submitPin">Confirmar</button>
+          <button class="su-btn-cancel" title="Fecha sem entrar no modo de serviço." @click="closeServicePin">Cancelar</button>
+          <button class="su-btn-confirm" title="Confere o PIN e abre o modo de serviço." @click="submitPin">Confirmar</button>
         </div>
       </div>
     </div>

@@ -36,7 +36,7 @@
           <li v-for="(row, ri) in seriesData" :key="row.id" :class="{ falta: !vozOk(row) }">
             <span class="voz-num">Scout {{ ri + 1 }}</span>
             <span class="voz-desc">{{ vozOk(row) ? `${nomeComando(row.voz.pre)} / ${nomeComando(row.voz.pos)}` : 'Não selecionado' }}</span>
-            <button class="voz-btn" @click="linhaVoz = ri">{{ vozOk(row) ? 'Alterar' : 'Selecionar' }}</button>
+            <button class="voz-btn" :title="`${vozOk(row) ? 'Alterar' : 'Selecionar'} o comando de voz do Scout ${ri + 1}${ri === 0 ? ' (vale também para os outros scouts)' : ''}.`" @click="linhaVoz = ri">{{ vozOk(row) ? 'Alterar' : 'Selecionar' }}</button>
           </li>
         </ul>
         <p v-if="seriesData.length > 1" class="voz-dica">O comando escolhido no Scout 1 vale também para os outros scouts.</p>
@@ -95,8 +95,8 @@
         <p>Antes de seguir para a aquisição, escolha para cada scout o comando de voz Pre (início), o Post (fim) e o idioma.</p>
         <p>O Scout {{ alertaVoz + 1 }} ainda não tem comando de voz.</p>
         <div class="modal-acoes">
-          <button class="modal-btn destaque" @click="linhaVoz = alertaVoz; alertaVoz = null">Selecionar agora</button>
-          <button class="modal-btn" @click="alertaVoz = null">Cancelar</button>
+          <button class="modal-btn destaque" title="Abre o quadro de comando de voz do scout que está faltando." @click="linhaVoz = alertaVoz; alertaVoz = null">Selecionar agora</button>
+          <button class="modal-btn" title="Fecha o aviso sem escolher." @click="alertaVoz = null">Cancelar</button>
         </div>
       </div>
     </div>

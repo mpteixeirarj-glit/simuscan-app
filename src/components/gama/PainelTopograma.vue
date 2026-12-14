@@ -9,6 +9,7 @@
           role="tab"
           :aria-selected="vista === i"
           :class="{ ativo: vista === i }"
+          :title="vistaDe(i) === 'AP' ? 'AP (anteroposterior): mostra o topograma de frente.' : 'Perfil (lateral): mostra o topograma de lado.'"
           @click="$emit('update:vista', i)"
         >{{ vistaDe(i) }}</button>
       </div>

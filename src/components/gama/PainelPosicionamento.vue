@@ -32,7 +32,7 @@
     </div>
 
     <div class="painel-botoes">
-      <button class="tg" disabled title="Copia orientação, posição e referência anatômica da série anterior">Copy Pt.Orient. Pt.Position Anat.Ref.</button>
+      <button class="tg" disabled title="Copy Pt. Orient. / Pt. Position / Anat. Ref. (copiar orientação, posição e referência anatômica): repete na série os dados de posicionamento da série anterior. Desativado no simulador.">Copy Pt.Orient. Pt.Position Anat.Ref.</button>
       <button
         v-for="b in BOTOES"
         :key="b.chave"
@@ -40,6 +40,7 @@
         :class="{ ativo: toggles[b.chave] }"
         :disabled="travado"
         :aria-pressed="!!toggles[b.chave]"
+        :title="b.dica"
         @click="$emit('update:toggles', { ...toggles, [b.chave]: !toggles[b.chave] })"
       >{{ b.rotulo }}</button>
     </div>
@@ -62,10 +63,10 @@ defineProps({
 defineEmits(['update:dir', 'update:posIdx', 'update:anatRef', 'update:toggles'])
 
 const BOTOES = [
-  { chave: 'autoStore', rotulo: 'Auto Store' },
-  { chave: 'autoPacs', rotulo: 'Auto Transfer PACS' },
-  { chave: 'doseReport', rotulo: 'Dose Report Auto Transfer PACS' },
-  { chave: 'doseSr', rotulo: 'Dose SR Report Auto Transfer PACS' }
+  { chave: 'autoStore', rotulo: 'Auto Store', dica: 'Auto Store (armazenamento automático): guarda as imagens da série no disco do console assim que a reconstrução termina.' },
+  { chave: 'autoPacs', rotulo: 'Auto Transfer PACS', dica: 'Auto Transfer PACS (envio automático ao PACS): manda as imagens para o PACS, o arquivo de imagens do hospital, sem precisar enviar à mão.' },
+  { chave: 'doseReport', rotulo: 'Dose Report Auto Transfer PACS', dica: 'Dose Report Auto Transfer PACS (envio automático do relatório de dose): manda ao PACS a tela-resumo com CTDIvol e DLP do exame.' },
+  { chave: 'doseSr', rotulo: 'Dose SR Report Auto Transfer PACS', dica: 'Dose SR Report Auto Transfer PACS (envio automático do relatório de dose estruturado): manda ao PACS o relatório de dose em formato DICOM SR, que os sistemas conseguem ler e somar.' }
 ]
 </script>
 

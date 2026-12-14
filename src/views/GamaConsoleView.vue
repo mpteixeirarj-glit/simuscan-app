@@ -21,7 +21,7 @@
         <h2 class="rotate-title">Gire o dispositivo</h2>
         <p class="rotate-desc">O console Gama Healthcare foi projetado para uso em <strong>modo paisagem</strong>.</p>
         <p class="rotate-hint">Gire seu dispositivo horizontalmente para continuar.</p>
-        <button class="rotate-btn-back" @click="$router.push('/escolha')">← Voltar à escolha de sistema</button>
+        <button class="rotate-btn-back" title="Volta para a tela de escolha do sistema (Gama ou Sigma)." @click="$router.push('/escolha')">← Voltar à escolha de sistema</button>
       </div>
     </div>
     <template v-else>
@@ -88,32 +88,32 @@
 
         <!-- BARRA PRINCIPAL -->
         <div class="bottom-bar" v-if="barraPrincipal">
-          <button @click="novoExame" data-tooltip="Inicia cadastro do paciente.">Examination</button>
-          <button @click="state.panel = 'worklist'" data-tooltip="Visualiza a lista de agendamentos.">Patient Schedule</button>
-          <button @click="router.push({ name: 'protocolos' })" data-tooltip="Gerencia protocolos de aquisição.">Protocol Manager</button>
-          <button @click="state.panel = 'data_screen'" data-tooltip="Analisa as imagens.">Data Screen</button>
-          <button @click="state.panel = 'retro_recon'" id="btn-recon-manager" data-tooltip="Acessa a lista de exames para reconstrução retroativa.">Retro Recon</button>
-          <button @click="state.panel = 'calibracao_diaria'" data-tooltip="Realiza calibração diária.">Daily Prep</button>
-          <button @click="state.panel = 'scanner_util'" data-tooltip="Acessa utilitários.">Scanner Util</button>
-          <button @click="router.push({ name: 'escolha' })" data-tooltip="Retorna à escolha de Sistemas.">Return System</button>
+          <button @click="novoExame" data-tooltip="Examination (exame): inicia o cadastro de um paciente novo.">Examination</button>
+          <button @click="state.panel = 'worklist'" data-tooltip="Patient Schedule (agenda): lista de exames agendados (worklist).">Patient Schedule</button>
+          <button @click="router.push({ name: 'protocolos' })" data-tooltip="Protocol Manager (gerenciador de protocolos): vê e edita os protocolos.">Protocol Manager</button>
+          <button @click="state.panel = 'data_screen'" data-tooltip="Data Screen (tela de dados): abre as imagens para análise.">Data Screen</button>
+          <button @click="state.panel = 'retro_recon'" id="btn-recon-manager" data-tooltip="Retro Recon (reconstrução retroativa): reconstrói de novo séries já feitas.">Retro Recon</button>
+          <button @click="state.panel = 'calibracao_diaria'" data-tooltip="Daily Prep (preparo diário): aquecimento do tubo e calibração de ar.">Daily Prep</button>
+          <button @click="state.panel = 'scanner_util'" data-tooltip="Scanner Util (utilitários): phantom, calibração de ar e modo de serviço.">Scanner Util</button>
+          <button @click="router.push({ name: 'escolha' })" data-tooltip="Return System (voltar ao sistema): volta à escolha entre Gama e Sigma.">Return System</button>
         </div>
 
         <!-- BARRA TOPOGRAMA -->
         <div class="bottom-bar" id="bottom-bar-topogram" v-else-if="state.panel === 'topograma'" role="toolbar">
           <div class="group-left">
-            <button class="btn-cancel" @click="state.panel = 'initial'" data-tooltip="Cancelar e voltar à tela inicial.">Cancel</button>
+            <button class="btn-cancel" @click="state.panel = 'initial'" data-tooltip="Cancel (cancelar): cancela o exame e volta à tela inicial.">Cancel</button>
           </div>
           <div class="group-center">
-            <button @click="voltarSelecao" data-tooltip="Volta para a seleção de protocolos, mantendo os dados do paciente.">Return</button>
-            <button class="btn-disabled" data-tooltip="Ir para a série anterior (desativado).">Prior Series</button>
-            <button data-tooltip="Ir para a próxima série.">Next Series</button>
-            <button @click="topoNewSeries" data-tooltip="Cria uma nova série baseada na primeira.">Create New Series</button>
-            <button @click="topoRepeatSeries" data-tooltip="Repete os dados da primeira série na segunda.">Repeat Series</button>
-            <button @click="topoDeleteSeries" data-tooltip="Remove a última série.">Delete Series</button>
-            <button class="toggle-btn" :class="{ active: topoAutoTransfer }" @click="topoAutoTransfer = !topoAutoTransfer" data-tooltip="Ativa/Desativa a transferência automática.">Series Auto Transfer</button>
+            <button @click="voltarSelecao" data-tooltip="Return (voltar): volta à seleção de protocolos, mantendo os dados do paciente.">Return</button>
+            <button class="btn-disabled" data-tooltip="Prior Series (série anterior): desativado no simulador.">Prior Series</button>
+            <button data-tooltip="Next Series (próxima série): ainda sem função no simulador.">Next Series</button>
+            <button @click="topoNewSeries" data-tooltip="Create New Series (criar série): acrescenta um scout igual ao último (até 4).">Create New Series</button>
+            <button @click="topoRepeatSeries" data-tooltip="Repeat Series (repetir série): copia os dados do Scout 1 para os outros.">Repeat Series</button>
+            <button @click="topoDeleteSeries" data-tooltip="Delete Series (excluir série): remove o último scout.">Delete Series</button>
+            <button class="toggle-btn" :class="{ active: topoAutoTransfer }" @click="topoAutoTransfer = !topoAutoTransfer" data-tooltip="Series Auto Transfer (envio automático): manda as imagens do scout ao PACS.">Series Auto Transfer</button>
           </div>
           <div class="group-right">
-            <button class="btn-accept" @click="aceitarTopograma" data-tooltip="Confirma a configuração das séries e abre a aquisição.">Accept</button>
+            <button class="btn-accept" @click="aceitarTopograma" data-tooltip="Accept (aceitar): confirma os scouts e abre a aquisição.">Accept</button>
           </div>
         </div>
       </div>
@@ -320,7 +320,7 @@ body:has(.gama-root) { margin: 0; font-family: Arial, sans-serif; background-col
 .gama-root .bottom-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; background: #003366; padding: .8rem; }
 .gama-root .bottom-bar button { background: #ffffff10; color: white; border: 1px solid #ccc; padding: .7rem 1.2rem; border-radius: 5px; font-size: 13px; cursor: pointer; width: 150px; height: 50px; position: relative; transition: background .3s ease; display: flex; align-items: center; justify-content: center; }
 .gama-root .bottom-bar button:hover { background: #ffffff30; }
-.gama-root .bottom-bar button::after { content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-5px); background-color: #333; color: #fff; padding: 6px 10px; border-radius: 4px; border: 1px solid #555; font-size: 13px; white-space: nowrap; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.gama-root .bottom-bar button::after { content: attr(data-tooltip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-5px); background-color: #333; color: #fff; padding: 6px 10px; border-radius: 4px; border: 1px solid #555; font-size: 13px; white-space: normal; width: max-content; max-width: 240px; text-align: center; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
 .gama-root .bottom-bar button:hover::after { opacity: 1; transform: translateX(-50%) translateY(-10px); }
 
 .gama-root .btn-disabled { background: #555 !important; color: #999 !important; cursor: not-allowed !important; border-color: #777 !important; }

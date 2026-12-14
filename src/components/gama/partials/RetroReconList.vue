@@ -36,8 +36,8 @@
           </table>
         </div>
         <div class="retro-scroll-btns">
-          <button class="retro-scroll-btn" :disabled="examOffset === 0" @click="examOffset--">▲</button>
-          <button class="retro-scroll-btn" :disabled="examOffset + PAGE >= examList.length" @click="examOffset++">▼</button>
+          <button class="retro-scroll-btn" :disabled="examOffset === 0" title="Sobe uma linha na lista de exames." aria-label="Subir lista de exames" @click="examOffset--">▲</button>
+          <button class="retro-scroll-btn" :disabled="examOffset + PAGE >= examList.length" title="Desce uma linha na lista de exames." aria-label="Descer lista de exames" @click="examOffset++">▼</button>
         </div>
       </div>
 
@@ -71,21 +71,22 @@
           </table>
         </div>
         <div class="retro-scroll-btns">
-          <button class="retro-scroll-btn" :disabled="seriesOffset === 0" @click="seriesOffset--">▲</button>
-          <button class="retro-scroll-btn" :disabled="seriesOffset + PAGE >= currentSeries.length" @click="seriesOffset++">▼</button>
+          <button class="retro-scroll-btn" :disabled="seriesOffset === 0" title="Sobe uma linha na lista de séries." aria-label="Subir lista de séries" @click="seriesOffset--">▲</button>
+          <button class="retro-scroll-btn" :disabled="seriesOffset + PAGE >= currentSeries.length" title="Desce uma linha na lista de séries." aria-label="Descer lista de séries" @click="seriesOffset++">▼</button>
         </div>
       </div>
     </div>
 
     <!-- Bottom bar -->
     <div class="retro-bottom-bar">
-      <button class="retro-btn retro-btn-quit" @click="$emit('back')">Quit</button>
+      <button class="retro-btn retro-btn-quit" title="Quit (sair): fecha o Retro Recon e volta à tela inicial." @click="$emit('back')">Quit</button>
       <button
         class="retro-btn retro-btn-select"
         :disabled="!canSelect"
+        :title="canSelect ? 'Select Series (selecionar série): abre a série escolhida para reconstruir de novo (Retro Recon).' : 'Select Series (selecionar série): escolha um exame e uma série primeiro.'"
         @click="handleSelectSeries"
       >Select Series</button>
-      <button class="retro-btn retro-btn-update" @click="generateList">Update</button>
+      <button class="retro-btn retro-btn-update" title="Update (atualizar): busca de novo a lista de exames gravados." @click="generateList">Update</button>
     </div>
   </div>
 </template>

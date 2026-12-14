@@ -324,6 +324,10 @@ _(anote aqui o que encontrar fora do escopo do bloco)_
 - **Para o dono revisar (conteúdo técnico):**
   - as frases dos comandos de voz em `src/data/gama/comandosVoz.js` (Bloco 10). *Breathe* foi interpretado como "Pode respirar" e *Free apnea* como "Respire normalmente";
   - as descrições de SYSTEM DIAGNOSTICS e QA PHANTOM SCAN em `src/data/gama/protocolosServico.js` (Bloco 5).
+  - as dicas (tooltips) dos botões do Gama (14/12/2026). Conferir principalmente as de recursos que variam entre
+    equipamentos: Cardiac Burst / Burst-Plus, Shuttle Mode, Rotation Length (Segment/Full), Dynamic Transition,
+    Voice Command Pre-Message, Breathing Light e Timer, Series Auto Transfer e AUTO Film Setup.
+    Ficam no `title` de cada botão (no Protocol Manager, `DICA_ABA` e `DICAS_OPCAO` em `ProtocolManagerFull.vue`).
 - **Ícones pesados:** `imagens/relogio.png`, `abd_recon.png` e `foto.png` têm cerca de 2 MB cada (2048 px) e são usados como ícones de 60 px. Versões menores deixariam o editor mais rápido.
 - **Worklist do Gama:** os pacientes gerados misturam nome e sexo ("Ricardo… Sexo: F") e título e nome do médico ("Dra. Fernando"). Vale gerar sexo e título coerentes com o nome.
 - **Esqueleto:** em `public/imagens/` havia uma versão antiga, em formato retrato, de `esqueleto-simples.png` e `marcacaoesesqueleto.png`. Ela foi igualada à da raiz no Bloco 4.

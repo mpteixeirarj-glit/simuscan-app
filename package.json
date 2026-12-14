@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/checar-versao.mjs",
+    "prebuild": "node scripts/checar-versao.mjs && node scripts/checar-dicas.mjs",
+    "checar-dicas": "node scripts/checar-dicas.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "checar-versao": "node scripts/checar-versao.mjs"
