@@ -4,6 +4,7 @@
 // enviar os de cada protocolo (ORIENTACOES, Bloco 12).
 import { reactive } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { configVozPadrao } from '@/data/gama/comandosVoz.js'
 
 export const REGIOES_PROTOCOLO = [
   { area: 'cranio',  numero: 1, nome: 'Crânio' },
@@ -14,71 +15,94 @@ export const REGIOES_PROTOCOLO = [
   { area: 'ombros',  numero: 6, nome: 'Ombros e membros superiores' }
 ]
 
-// [número, nome, SFOV, região do topograma (ver topogramas.js)]
+// [número, nome, SFOV, região do topograma (ver topogramas.js), tamanho do scout em mm, comando de voz]
+// Scout (= topograma): sempre começa em 0.0 mm e vai até o fim da estrutura estudada (tamanhos do dono, 14/12/2026;
+// mesa de até 1500 mm). Comando de voz: os protocolos de tronco já vêm com Inspiration / Breathe; os outros, sem voz.
 const TABELA = [
-  ['1.1', 'CRANIO ROTINA', 'Head', 'cranio'],
-  ['1.2', 'SEIOS DA FACE', 'Head', 'cranio'],
-  ['1.3', 'ORBITAS', 'Head', 'cranio'],
-  ['1.4', 'MASTOIDES', 'Head', 'cranio'],
-  ['1.5', 'ATM', 'Head', 'cranio'],
-  ['1.6', 'HIPOFISE', 'Head', 'cranio'],
-  ['1.7', 'FACE', 'Head', 'cranio'],
-  ['1.8', 'CRANIO ANGIO', 'Head', 'cranio'],
-  ['1.9', 'CRANIO PERFUSAO', 'Head', 'cranio'],
-  ['1.10', 'OUVIDO', 'Head', 'cranio'],
-  ['1.11', 'PEDIATRICO CRANIO', 'PED Head', 'cranio'],
-  ['2.1', 'COLUNA CERVICAL', 'Medium Body', 'cervical'],
-  ['2.2', 'TORAX ROTINA', 'Large Body', 'torax'],
-  ['2.3', 'TORAX TRAUMA', 'Large Body', 'torax'],
-  ['2.4', 'COLUNA TORACICA', 'Medium Body', 'txAbdPlv'],
-  ['2.5', 'ANGIO TEP', 'Large Body', 'torax'],
-  ['2.6', 'ANGIO AORTA TOTAL', 'Large Body', 'txAbdPlv'],
-  ['2.7', 'PESCOCO', 'Head', 'cervical'],
-  ['2.8', 'TORAX ALTA RESOLUCAO', 'Large Body', 'torax'],
-  ['2.9', 'TORAX ANGIO', 'Large Body', 'torax'],
-  ['2.10', 'ANGIOGRAFIA CORONARIA', 'Large Body', 'torax'],
-  ['2.11', 'SCORE DE CALCIO', 'Large Body', 'torax'],
-  ['2.12', 'PEDIATRICO TORAX', 'PED Body', 'torax'],
-  ['3.1', 'ABD PELVE ROTINA', 'Large Body', 'abdplv'],
-  ['3.2', 'ABD PELVE TRIFASICO', 'Large Body', 'abdplv'],
-  ['3.3', 'COLUNA LOMBAR', 'Medium Body', 'abdplv'],
-  ['3.4', 'PELVE/BACIA/QUADRIL', 'Large Body', 'pelveBacia'],
-  ['3.5', 'TX ABD PELVE', 'Large Body', 'txAbdPlv'],
-  ['3.6', 'ABDOME ROTINA', 'Large Body', 'abdplv'],
-  ['3.7', 'ABDOME MULTIFASICO', 'Large Body', 'abdplv'],
-  ['3.8', 'PELVE', 'Large Body', 'pelveBacia'],
-  ['3.9', 'UROGRAFIA', 'Large Body', 'abdplv'],
-  ['3.10', 'ENTEROGRAFIA', 'Large Body', 'abdplv'],
-  ['3.11', 'COLONOGRAFIA', 'Large Body', 'abdplv'],
-  ['3.12', 'PEDIATRICO ABDOME', 'PED Body', 'abdplv'],
-  ['3.13', 'BIOPSIA GUIADA', 'Medium Body', 'txAbdPlv'],
-  ['3.14', 'CORPO INTEIRO', 'Large Body', 'txAbdPlv'],
-  ['3.15', 'DENSIDADE OSSEA', 'Medium Body', 'abdplv'],
-  ['4.1', 'JOELHOS', 'Small Body', 'joelhos'],
-  ['4.2', 'TAGT', 'Small Body', 'joelhos'],
-  ['4.3', 'COXA', 'Small Body', 'coxa'],
-  ['4.4', 'PERNAS', 'Small Body', 'perna'],
-  ['4.5', 'MMII', 'Small Body', 'mmii'],
-  ['4.6', 'EXTREMIDADES INF', 'Small Body', 'mmii'],
-  ['5.1', 'TORNOZELO', 'Small Body', 'tornozeloPe'],
-  ['5.2', 'PE', 'Small Body', 'tornozeloPe'],
-  ['6.1', 'OMBROS', 'Small Body', 'ombros'],
-  ['6.2', 'BRACO', 'Small Body', 'braco'],
-  ['6.3', 'COTOVELOS', 'Small Body', 'antebraco'],
-  ['6.4', 'ANTEBRACO', 'Small Body', 'antebraco'],
-  ['6.5', 'PUNHOS', 'Small Body', 'punho'],
-  ['6.6', 'MAOS', 'Small Body', 'mao'],
-  ['6.7', 'EXTREMIDADES SUP', 'Small Body', 'braco']
+  ['1.1', 'CRANIO ROTINA', 'Head', 'cranio', 300, false],
+  ['1.2', 'SEIOS DA FACE', 'Head', 'face', 250, false],
+  ['1.3', 'ORBITAS', 'Head', 'face', 250, false],
+  ['1.4', 'MASTOIDES', 'Head', 'face', 250, false],
+  ['1.5', 'ATM', 'Head', 'face', 250, false],
+  ['1.6', 'HIPOFISE', 'Head', 'face', 250, false],
+  ['1.7', 'FACE', 'Head', 'face', 250, false],
+  ['1.8', 'CRANIO ANGIO', 'Head', 'cranio', 300, false],
+  ['1.9', 'CRANIO PERFUSAO', 'Head', 'cranio', 300, false],
+  ['1.10', 'OUVIDO', 'Head', 'face', 250, false],
+  ['1.11', 'PEDIATRICO CRANIO', 'PED Head', 'cranio', 300, false],
+  ['2.1', 'COLUNA CERVICAL', 'Medium Body', 'cervical', 400, false],
+  ['2.2', 'TORAX ROTINA', 'Large Body', 'torax', 500, true],
+  ['2.3', 'TORAX TRAUMA', 'Large Body', 'torax', 500, true],
+  ['2.4', 'COLUNA TORACICA', 'Medium Body', 'txAbdPlv', 500, true],
+  ['2.5', 'ANGIO TEP', 'Large Body', 'torax', 500, true],
+  ['2.6', 'ANGIO AORTA TOTAL', 'Large Body', 'txAbdPlv', 750, true],
+  ['2.7', 'PESCOCO', 'Head', 'cervical', 400, false],
+  ['2.8', 'TORAX ALTA RESOLUCAO', 'Large Body', 'torax', 500, true],
+  ['2.9', 'TORAX ANGIO', 'Large Body', 'torax', 500, true],
+  ['2.10', 'ANGIOGRAFIA CORONARIA', 'Large Body', 'torax', 500, true],
+  ['2.11', 'SCORE DE CALCIO', 'Large Body', 'torax', 500, true],
+  ['2.12', 'PEDIATRICO TORAX', 'PED Body', 'torax', 500, true],
+  ['3.1', 'ABD PELVE ROTINA', 'Large Body', 'abdplv', 500, true],
+  ['3.2', 'ABD PELVE TRIFASICO', 'Large Body', 'abdplv', 500, true],
+  ['3.3', 'COLUNA LOMBAR', 'Medium Body', 'abdplv', 500, true],
+  ['3.4', 'PELVE/BACIA/QUADRIL', 'Large Body', 'pelveBacia', 400, true],
+  ['3.5', 'TX ABD PELVE', 'Large Body', 'txAbdPlv', 750, true],
+  ['3.6', 'ABDOME ROTINA', 'Large Body', 'abdplv', 500, true],
+  ['3.7', 'ABDOME MULTIFASICO', 'Large Body', 'abdplv', 500, true],
+  ['3.8', 'PELVE', 'Large Body', 'pelveBacia', 400, true],
+  ['3.9', 'UROGRAFIA', 'Large Body', 'abdplv', 500, true],
+  ['3.10', 'ENTEROGRAFIA', 'Large Body', 'abdplv', 500, true],
+  ['3.11', 'COLONOGRAFIA', 'Large Body', 'abdplv', 500, true],
+  ['3.12', 'PEDIATRICO ABDOME', 'PED Body', 'abdplv', 500, true],
+  ['3.13', 'BIOPSIA GUIADA', 'Medium Body', 'txAbdPlv', 750, true],
+  ['3.14', 'CORPO INTEIRO', 'Large Body', 'txAbdPlvMmii', 1500, true],
+  ['3.15', 'DENSIDADE OSSEA', 'Medium Body', 'abdplv', 500, true],
+  ['4.1', 'JOELHOS', 'Small Body', 'joelhos', 350, false],
+  ['4.2', 'TAGT', 'Small Body', 'joelhos', 350, false],
+  ['4.3', 'COXA', 'Small Body', 'coxa', 700, false],
+  ['4.4', 'PERNAS', 'Small Body', 'perna', 500, false],
+  ['4.5', 'MMII', 'Small Body', 'mmii', 1200, false],
+  ['4.6', 'EXTREMIDADES INF', 'Small Body', 'mmii', 1200, false],
+  ['5.1', 'TORNOZELO', 'Small Body', 'tornozeloPe', 350, false],
+  ['5.2', 'PE', 'Small Body', 'tornozeloPe', 350, false],
+  ['6.1', 'OMBROS', 'Small Body', 'ombros', 400, false],
+  ['6.2', 'BRACO', 'Small Body', 'braco', 500, false],
+  ['6.3', 'COTOVELOS', 'Small Body', 'antebraco', 350, false],
+  ['6.4', 'ANTEBRACO', 'Small Body', 'antebraco', 400, false],
+  ['6.5', 'PUNHOS', 'Small Body', 'punho', 350, false],
+  ['6.6', 'MAOS', 'Small Body', 'mao', 350, false],
+  ['6.7', 'EXTREMIDADES SUP', 'Small Body', 'braco', 500, false]
 ]
 
 const MODELO = { images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' }
 
 const regiaoDoNumero = (numero) => REGIOES_PROTOCOLO.find(r => String(r.numero) === String(numero).split('.')[0])?.area
 
+export const MESA_MAX_MM = 1500
+// Comando de voz padrão dos protocolos de tronco (o usuário pode trocar no Scout ou no Protocol Manager).
+export const vozPadraoTronco = () => ({ ...configVozPadrao(), pre: 'inspiration', pos: 'breathe' })
+
 function padraoGama() {
-  return TABELA.map(([numero, nome, sfov, topograma]) => ({
-    ...MODELO, name: `${numero} ${nome}`, numero, regiao: regiaoDoNumero(numero), topograma, sfov
+  return TABELA.map(([numero, nome, sfov, topograma, scoutMm, comVoz]) => ({
+    ...MODELO, name: `${numero} ${nome}`, numero, regiao: regiaoDoNumero(numero), topograma, sfov,
+    scoutMm, ...(comVoz ? { voz: vozPadraoTronco() } : {})
   }))
+}
+const PADRAO_POR_NUMERO = Object.fromEntries(TABELA.map(([numero, , , topograma, scoutMm, comVoz]) => [numero, { topograma, scoutMm, comVoz }]))
+
+/**
+ * Dados do scout de um protocolo: tamanho padrão (mm), região do topograma e comando de voz.
+ * Protocolos salvos antes desta regra (sem scoutMm) usam os valores da tabela pelo número.
+ */
+export function scoutDoProtocolo(nome) {
+  const p = acharProtocolo(nome)
+  const padrao = PADRAO_POR_NUMERO[p?.numero] || {}
+  const voz = p?.voz?.pre && p?.voz?.pos ? { ...p.voz } : (padrao.comVoz ? vozPadraoTronco() : null)
+  return {
+    scoutMm: p?.scoutMm || padrao.scoutMm || 500,
+    topograma: padrao.topograma || p?.topograma,
+    voz
+  }
 }
 function padraoUser() {
   return [

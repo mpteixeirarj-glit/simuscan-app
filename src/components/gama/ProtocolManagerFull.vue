@@ -53,6 +53,8 @@
               <p><strong>kV:</strong> <span>{{ selectedProtocol.kv }}</span></p>
               <p><strong>mA:</strong> <span>{{ selectedProtocol.ma }}</span></p>
               <p><strong>Time(s):</strong> <span>{{ selectedProtocol.time }}</span></p>
+              <p v-if="currentTab === 'gama'" title="O scout (topograma) sempre começa em 0.0 mm e vai até o fim da estrutura estudada."><strong>Scout:</strong> <span>0.0 → {{ scoutDoProtocolo(selectedProtocol.name).scoutMm }} mm</span></p>
+              <p v-if="currentTab === 'gama'"><strong>Comando de voz:</strong> <span>{{ textoVoz(scoutDoProtocolo(selectedProtocol.name).voz) }}</span></p>
             </template>
           </div>
         </div>
@@ -494,7 +496,8 @@ import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { SFOVS, RECON_TYPES, KERNELS } from '@/data/gama/reconstrucao.js'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
 import { videosDoProtocolo, duracaoVideo } from '@/data/gama/videos.js'
-import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero } from '@/data/gama/protocolos.js'
+import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero, scoutDoProtocolo } from '@/data/gama/protocolos.js'
+import { nomeComando } from '@/data/gama/comandosVoz.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
 import '@/assets/css/gama-tela.css'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
@@ -669,7 +672,7 @@ function openEditor(protocol) {
   posIdx.value = protocol.posIdx ?? 0
   anatRef.value = protocol.anatRef || 'OM'
   toggles.value = { autoStore: true, autoPacs: false, doseReport: false, doseSr: false, ...(protocol.toggles || {}) }
-  voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || {}) }
+  voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || (protocol.numero ? scoutDoProtocolo(protocol.name).voz : null) || {}) }
   functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
   Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
   currentSeriesNum.value = 1
@@ -762,7 +765,11 @@ onMounted(() => {
 // Cada vista (AP e Perfil) tem a sua marcação, em frações da imagem: a POSIÇÃO é própria de cada uma e o
 // TAMANHO é replicado para a outra. A borda de cima e a de baixo da marcação editada por último viram o
 // Start e o End da série 1, pela faixa que o scout varreu (startLoc no topo da imagem, endLoc embaixo).
-const topogramaExame = props.exame ? topogramaDoProtocolo(props.exame.protocolo) : null
+// Mesma imagem da aquisição: acompanha o tamanho do scout feito no exame.
+const topogramaExame = props.exame
+  ? topogramaDoProtocolo(props.exame.protocolo, Math.max(0, ...(props.exame.scout?.series || []).map(s => Math.abs(lerLocal(s.endLoc) - lerLocal(s.startLoc)))))
+  : null
+const textoVoz = (v) => (v?.pre && v?.pos ? `${nomeComando(v.pre)} / ${nomeComando(v.pos)}` : 'sem voz')
 const imagensScout = computed(() => (props.exame?.scout?.progresso || []).map((p, i) => (p > 0 ? i : -1)).filter(i => i >= 0))
 const vistaTopo = ref(null)
 const MARCA_PADRAO = { x: 0.2, y: 0.25, w: 0.6, h: 0.5 }

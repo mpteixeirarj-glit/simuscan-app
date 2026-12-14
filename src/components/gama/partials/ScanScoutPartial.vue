@@ -86,7 +86,7 @@
               </td>
               <td><button class="loc" :disabled="emAndamento" title="Start (início): posição da mesa onde o scout começa (S = superior, I = inferior, em mm). Clique para mudar." @click="abrirLocal(i, 'startLoc')">{{ s.startLoc }}</button></td>
               <td><button class="loc" :disabled="emAndamento" title="End (fim): posição da mesa onde o scout termina (S = superior, I = inferior, em mm). Clique para mudar." @click="abrirLocal(i, 'endLoc')">{{ s.endLoc }}</button></td>
-              <td><button class="loc voz" :class="{ falta: !vozOk(s) }" :disabled="emAndamento" :title="vozTitulo(s)" @click="linhaVoz = i">{{ vozCurta(s) }}</button></td>
+              <td><button class="loc voz" :disabled="emAndamento" :title="vozTitulo(s)" @click="linhaVoz = i">{{ vozCurta(s) }}</button></td>
             </tr>
           </tbody>
         </table>
@@ -200,6 +200,7 @@ import PainelTopograma from '@/components/gama/PainelTopograma.vue'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
+import { MESA_MAX_MM } from '@/data/gama/protocolos.js'
 import { KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX } from '@/data/gama/posicionamento.js'
 
 const props = defineProps({
@@ -231,7 +232,8 @@ const aviso = ref(null)
 const local = ref(null)
 const campoNumero = ref(null)
 const linhaVoz = ref(null)
-const topograma = topogramaDoProtocolo(props.patient?.protocol)
+// O topograma acompanha o tamanho do scout: maior que a imagem da região → imagem maior (só neste exame).
+const topograma = computed(() => topogramaDoProtocolo(props.patient?.protocol, Math.max(0, ...series.value.map(comprimento))))
 const imagemVista = ref(null)
 
 const FASES_ATIVAS = ['pre', 'delay', 'exposicao', 'pos', 'mesa']
@@ -262,7 +264,8 @@ const loc = (txt) => {
   return m ? (m[1].toUpperCase() === 'S' ? 1 : -1) * parseFloat(m[2]) : 0
 }
 const comprimento = (s) => Math.abs(loc(s.startLoc) - loc(s.endLoc))
-const duracao = (s) => Math.min(10, Math.max(1, comprimento(s) / VELOCIDADE_MESA))
+// Mesa de até 1500 mm a 100 mm/s: o scout mais longo leva 15 s.
+const duracao = (s) => Math.min(MESA_MAX_MM / VELOCIDADE_MESA, Math.max(1, comprimento(s) / VELOCIDADE_MESA))
 const escala = computed(() => Math.max(10, Math.ceil(Math.max(...series.value.map(duracao)))))
 const opcoesKv = (s) => (KV_SCOUT.includes(String(s.kv)) ? KV_SCOUT : [String(s.kv), ...KV_SCOUT])
 const vistaDe = (i) => (i % 2 === 0 ? 'AP' : 'Perfil')
@@ -271,13 +274,15 @@ const vozOk = (s) => !!(s.voz && s.voz.pre && s.voz.pos)
 const nomeIdioma = (codigo) => IDIOMAS.find(i => i.codigo === codigo)?.nome || codigo
 const vozTitulo = (s) => vozOk(s)
   ? `${nomeComando(s.voz.pre)} / ${nomeComando(s.voz.pos)} · ${nomeIdioma(s.voz.idioma)}`
-  : 'Sem comando de voz: clique para escolher'
-const vozCurta = (s) => (vozOk(s) ? `${nomeComando(s.voz.pre)} / ${nomeComando(s.voz.pos)}` : 'Selecionar')
+  : 'Sem comando de voz (opcional): clique para escolher'
+const vozCurta = (s) => (vozOk(s) ? `${nomeComando(s.voz.pre)} / ${nomeComando(s.voz.pos)}` : 'Sem voz')
 
 // Duração real dos áudios de voz (lida dos MP3), por idioma e comando.
 const duracoesVoz = reactive({})
 const chaveVoz = (s, campo) => `${s.voz.idioma}|${s.voz[campo]}`
-const durVoz = (s, campo) => (vozOk(s) ? duracoesVoz[chaveVoz(s, campo)] : undefined)
+// Comando de voz é opcional: sem o comando, a fase dele não existe (0 s).
+const temComando = (s, campo) => !!(s.voz && s.voz[campo])
+const durVoz = (s, campo) => (temComando(s, campo) ? duracoesVoz[chaveVoz(s, campo)] : 0)
 // Preset Delay Time (quadro de voz): espera entre o comando Pre e o raio X. Padrão 3 s.
 const presetDelay = (s) => { const d = Number(s.voz?.delay); return Number.isFinite(d) && d >= 0 ? d : 3 }
 const totalSerie = (s) => {
@@ -286,11 +291,11 @@ const totalSerie = (s) => {
 }
 const fmt = (seg) => (seg == null ? '…' : `${seg.toFixed(1)} s`)
 async function carregarDuracoes(lista) {
-  await Promise.all(lista.filter(vozOk).flatMap(s => ['pre', 'pos'].map(async (campo) => {
+  await Promise.all(lista.flatMap(s => ['pre', 'pos'].filter(campo => temComando(s, campo)).map(async (campo) => {
     duracoesVoz[chaveVoz(s, campo)] = await duracaoComando(s.voz[campo], s.voz.idioma)
   })))
 }
-watch(() => series.value.map(s => (vozOk(s) ? `${s.voz.idioma}|${s.voz.pre}|${s.voz.pos}` : '')).join(','), (_, antes) => {
+watch(() => series.value.map(s => (s.voz ? `${s.voz.idioma}|${s.voz.pre}|${s.voz.pos}` : '')).join(','), (_, antes) => {
   carregarDuracoes(series.value)
   if (antes !== undefined) emit('voz-alterada', series.value.map(s => (s.voz ? { ...s.voz } : null)))
 }, { immediate: true })
@@ -316,6 +321,10 @@ function salvarLocal() {
   const numero = Number(String(local.value.numero).replace(',', '.'))
   if (local.value.numero === '' || !Number.isFinite(numero) || numero < 0) {
     local.value.erro = 'Digite só números (ex.: 150 ou 150.5).'
+    return
+  }
+  if (numero > MESA_MAX_MM) {
+    local.value.erro = `A mesa vai até ${MESA_MAX_MM} mm.`
     return
   }
   series.value[local.value.linha][local.value.campo] = `${local.value.dir}${numero.toFixed(2)}`
@@ -353,9 +362,7 @@ const msgScan = computed(() => {
   switch (estado.value) {
     case 'pronto': {
       const prox = series.value[Math.max(0, proximaPendente())]
-      return vozOk(prox)
-        ? `Prep Delay after [Start Scan] will be ${fmt(durVoz(prox, 'pre') == null ? undefined : durVoz(prox, 'pre') + presetDelay(prox))}. Total scan time: ${fmt(totalPrevisto.value)}`
-        : 'Select the voice command of each series to calculate the scan time.'
+      return `Prep Delay after [Start Scan] will be ${fmt(durVoz(prox, 'pre') == null ? undefined : durVoz(prox, 'pre') + presetDelay(prox))}. Total scan time: ${fmt(totalPrevisto.value)}`
     }
     case 'carregando': return 'Calculating the scan time…'
     case 'pre': return `Prep Delay — voice command before scout ${atual.value + 1} of ${total}`
@@ -460,24 +467,17 @@ async function iniciarAquisicao() {
   // Entre um scout e o próximo, a mesa leva INTERVALO_SCOUTS segundos para chegar à nova posição.
   fases.value = lista.flatMap(({ s, i }, k) => [
     ...(k > 0 ? [{ tipo: 'mesa', serie: i, dur: INTERVALO_SCOUTS }] : []),
-    { tipo: 'pre', serie: i, dur: durVoz(s, 'pre') },
+    ...(temComando(s, 'pre') ? [{ tipo: 'pre', serie: i, dur: durVoz(s, 'pre') }] : []),
     ...(presetDelay(s) > 0 ? [{ tipo: 'delay', serie: i, dur: presetDelay(s) }] : []),
     { tipo: 'exposicao', serie: i, dur: duracao(s) },
-    { tipo: 'pos', serie: i, dur: durVoz(s, 'pos') }
+    ...(temComando(s, 'pos') ? [{ tipo: 'pos', serie: i, dur: durVoz(s, 'pos') }] : [])
   ])
   entrarNaFase(0)
 }
 
 function acionarDisparo() {
   if (estado.value === 'pronto') {
-    const semVoz = series.value.findIndex(s => !vozOk(s))
-    if (semVoz !== -1) {
-      mostrarAviso('Selecione o comando de voz', [
-        'Antes de iniciar o scan, escolha para cada série o comando de voz Pre (início), o Post (fim) e o idioma.',
-        `A série ${semVoz + 1} ainda não tem comando de voz.`
-      ], { rotulo: 'Selecionar agora', fazer: () => { aviso.value = null; linhaVoz.value = semVoz } })
-      return
-    }
+    // O comando de voz é opcional: scout sem voz vai direto para o Preset Delay e o raio X.
     if (proximaPendente() !== -1) iniciarAquisicao()
   } else if (estado.value === 'pausado') {
     // Ao retomar, o comando de voz interrompido é repetido do início.
@@ -589,7 +589,6 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 .loc:hover:not(:disabled) { background: #2a5d9c; }
 .loc:disabled { opacity: .6; cursor: not-allowed; }
 .loc.voz { min-width: 120px; }
-.loc.voz.falta { border-color: #f39c12; color: #f39c12; }
 
 /* ações */
 .acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }

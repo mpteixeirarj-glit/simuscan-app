@@ -22,11 +22,20 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.26.0'
+export const APP_VERSION = 'v0.27.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.27.0', data: '2026-12-14', titulo: "Gama: scout de cada protocolo, voz opcional e topograma maior",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Scout (topograma): todo scout começa em 0.0 mm e vai até o fim da estrutura de cada protocolo, ex.: crânio 300 mm, face e seios 250, pescoço e cervical 400, tórax 500, abdome e pelve 500, TX ABD PELVE 750, MMII 1200, corpo inteiro 1500. O Protocol Manager mostra o tamanho do scout de cada protocolo." },
+      { tipo: 'Simulação', texto: "O comando de voz não é mais obrigatório para fazer o scout: sem aviso e sem bloqueio. Os protocolos de tronco (tórax, abdome, pelve, colunas dorsal e lombar, angios, cardíacos e outros) já vêm com Inspiration / Breathe; os demais vêm sem voz." },
+      { tipo: 'Simulação', texto: "Scout maior que o do protocolo: o topograma passa a mostrar uma imagem maior, de acordo com o novo tamanho (ex.: crânio esticado até 450 mm mostra crânio e cervical). Vale só naquele exame." },
+      { tipo: 'Simulação', texto: "A mesa vai até 1500 mm: Start e End do scout não passam disso, e o scout mais longo leva 15 s. Start, End e mA da grade do Scout só aceitam a edição com Enter." }
+    ]
+  },
   {
     versao: 'v0.26.0', data: '2026-12-14', titulo: "Gama: dica em todos os botões",
     itens: [

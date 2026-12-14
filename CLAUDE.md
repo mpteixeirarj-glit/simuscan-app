@@ -44,6 +44,20 @@ abas, setas e itens clicáveis com cara de botão):
 5. `npm run build` roda `scripts/checar-dicas.mjs` e **FALHA** se algum botão do console Gama ficar sem dica.
    Ao revisar outro console (ex.: Sigma), acrescente as pastas dele em `ALVOS` no script. Não desligue a checagem.
 
+## Regra permanente: scout (topograma)
+
+Scout e topograma são o mesmo procedimento.
+1. **Todo scout começa em 0.0 mm** e termina no fim da estrutura estudada. O tamanho de cada protocolo fica na tabela
+   de `src/data/gama/protocolos.js` (coluna "tamanho do scout em mm"; tabela completa no `ORIENTACOES-SIMUSCAN.md`, seção 7).
+   **A mesa vai até 1500 mm** (`MESA_MAX_MM`): nenhum Start/End passa disso.
+2. **Comando de voz não é obrigatório** para fazer o scout (sem aviso, sem bloqueio). Os protocolos que precisam
+   (tronco: tórax, abdome, pelve, TX ABD PLV, colunas dorsal/lombar, cardíacos, angios, urografia, entero, colono,
+   biópsia, corpo inteiro, densitometria) já vêm com Pre Inspiration / Post Breathe; os outros vêm sem voz.
+3. **Scout maior que o do protocolo → topograma maior**: a imagem é escolhida pelo tamanho real do scout, na sequência
+   de imagens da região (`CADEIAS` e `REGIOES[].mm` em `src/data/gama/topogramas.js`). Vale só naquele exame: o
+   protocolo não muda. Se a imagem maior ainda não estiver em `imagens/`, a tela usa a anterior da sequência.
+4. Protocolo novo: definir o tamanho do scout; se não souber, perguntar ao dono.
+
 ## Cuidados do projeto
 - Conteúdo técnico (valores de kV, mAs, pitch, protocolos, fluxos do console) deve ser plausível; na dúvida,
   pergunte ao dono antes de inventar números. O aviso de uso educacional da página de Novidades não pode sair.
