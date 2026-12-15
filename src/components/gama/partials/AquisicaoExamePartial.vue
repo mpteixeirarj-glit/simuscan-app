@@ -30,30 +30,29 @@
         </div>
         <div class="rt-bloco rt-timer">
           <span class="rt-titulo">Delay Timer</span>
-          <div class="rt-caixa timer" :class="{ contando: emAndamento }">{{ emAndamento ? restanteTotal.toFixed(1) : '' }}</div>
+          <div class="rt-caixa timer" :class="{ contando: mostrarTimer }">{{ mostrarTimer ? restanteTotal.toFixed(1) : '' }}</div>
         </div>
       </section>
 
-      <!-- 3. Imagens axiais: o vídeo do exame roda durante a exposição -->
+      <!-- 3. Imagens axiais: nada antes do Start Scan; no raio X, os dados brutos; depois, as reconstruções -->
       <section class="gm-caixa video-panel">
         <div class="video-cab">
           <h3 class="gm-caixa-titulo">Axial Images</h3>
-          <div v-if="telasProntas.length" class="video-abas" role="tablist" aria-label="Séries adquiridas">
+          <div v-if="telasProntas.length && !emAndamento" class="video-abas" role="tablist" aria-label="Reconstruções prontas">
             <button
               v-for="t in telasProntas"
               :key="t.id"
               role="tab"
               :aria-selected="tela?.id === t.id"
               :class="{ ativo: tela?.id === t.id }"
-              :disabled="emAndamento"
-              :title="`Série ${t.serie} · ${t.janela} (${t.fase}): mostra de novo os cortes axiais desta série nesta janela.`"
-              @click="mostrarTela(t)"
+              :title="`Série ${t.serie}, ${t.rotulo} (${t.nome}): mostra uma imagem desta reconstrução.`"
+              @click="verReconstrucao(t)"
             >S{{ t.serie }} {{ t.rotulo }}</button>
           </div>
         </div>
         <div class="video-area">
           <video
-            v-show="tela && !videoErro"
+            v-show="visivel && tela?.url && !videoErro"
             ref="videoEl"
             class="video"
             :src="tela?.url || undefined"
@@ -64,24 +63,21 @@
             @error="videoErro = !!tela?.url"
             @loadeddata="videoErro = false"
           ></video>
-          <div v-if="tela && videoErro" class="video-vazio">
+          <div v-if="visivel && (!tela?.url || videoErro)" class="video-vazio">
             <strong>Vídeo em produção</strong>
-            <span>{{ tela.nome }}</span>
+            <span>{{ tela?.nome || 'Este protocolo ainda não tem vídeo de cortes axiais.' }}</span>
           </div>
-          <div v-else-if="semVideo" class="video-vazio">
-            <strong>Vídeo em produção</strong>
-            <span>Este protocolo ainda não tem vídeo de cortes axiais. O tempo de exposição é estimado pelo comprimento do exame.</span>
-          </div>
-          <p v-else-if="!tela" class="video-vazio">As imagens axiais aparecem aqui durante a exposição.</p>
-          <span v-if="tela" class="video-legenda">S{{ tela.serie }} · {{ tela.janela }} · {{ tela.fase }}</span>
+          <p v-else-if="!visivel" class="video-vazio">{{ textoEspera }}</p>
           <span v-if="estado === 'exposicao'" class="video-xray" aria-hidden="true">X-RAY</span>
-          <button
-            v-if="tela && !videoErro && !emAndamento"
-            class="video-replay"
-            title="Replay (rever): mostra de novo os cortes axiais desta série, do primeiro ao último."
-            aria-label="Replay (rever) os cortes axiais"
-            @click="mostrarTela(tela)"
-          >▶</button>
+          <span v-if="visivel && tela" class="video-legenda">S{{ tela.serie }} · {{ tela.rotulo }}</span>
+        </div>
+        <!-- Mesma lógica do Retro Recon: barra de porcentagem e número de imagens logo abaixo do vídeo. -->
+        <div class="video-recon" aria-live="polite">
+          <template v-if="barra">
+            <div class="barra-recon"><div class="barra-recon-feito" :class="{ raio: barra.raio }" :style="{ width: (barra.pct * 100) + '%' }"></div></div>
+            <span>{{ barra.texto }}</span>
+          </template>
+          <span v-else class="video-recon-vazio">{{ textoBarra }}</span>
         </div>
       </section>
     </div>
@@ -108,10 +104,10 @@
         <h3>Scan Progress</h3>
         <table class="tabela">
           <thead>
-            <tr><th>Series</th><th>Description</th><th>Scan Type</th><th>Start</th><th>End</th><th>Thick</th><th>kV</th><th>mA</th><th>Time(s)</th><th>Voice</th></tr>
+            <tr><th>Series</th><th>Description</th><th>Scan Type</th><th>Start</th><th>End</th><th>Thick</th><th>kV</th><th>mA</th><th>Time(s)</th><th>Recon</th><th>Voice</th></tr>
           </thead>
           <tbody>
-            <tr v-for="(a, i) in aquisicoes" :key="a.id" :class="{ atual: i === atual && (emAndamento || estado === 'pronto'), feito: progresso[i] >= 1 }">
+            <tr v-for="(a, i) in aquisicoes" :key="a.id" :class="{ atual: i === atual && (emAndamento || estado === 'pronto'), feito: serieCompleta(i) }">
               <td>{{ numeroSerie(i) }}</td>
               <td class="desc">{{ descricao(a) }}</td>
               <td>{{ a.scanType }}</td>
@@ -121,6 +117,7 @@
               <td>{{ a.kv }}</td>
               <td>{{ a.ma }}</td>
               <td>{{ fmtNum(exposicao(i)) }}</td>
+              <td :title="reconsDe(i).map(r => r.rotulo).join(', ')">{{ estadoRecon(i) }}</td>
               <td>{{ vozCurta }}</td>
             </tr>
           </tbody>
@@ -166,17 +163,19 @@
       <div class="modal-caixa" role="dialog" aria-labelledby="info-exame-titulo">
         <h3 id="info-exame-titulo">Scan Information</h3>
         <table class="tabela tabela-info">
-          <thead><tr><th>Series</th><th>Description</th><th>Start</th><th>End</th><th>Length</th><th>Voice Pre / Post</th><th>Pre</th><th>Delay</th><th>Exposure</th><th>Post</th><th>Total</th></tr></thead>
+          <thead><tr><th>Series</th><th>Description</th><th>Start</th><th>End</th><th>Length</th><th>Voice Pre / Post</th><th>Pre</th><th>Delay</th><th>Exposure</th><th>Post</th><th>Recons</th></tr></thead>
           <tbody>
             <tr v-for="(a, i) in aquisicoes" :key="a.id">
               <td>{{ numeroSerie(i) }}</td><td>{{ descricao(a) }}</td><td>{{ a.start }}</td><td>{{ a.end }}</td>
               <td>{{ comprimento(a).toFixed(0) }} mm</td><td>{{ vozTitulo }}</td>
-              <td>{{ fmt(durVoz('pre')) }}</td><td>{{ fmt(espera(i)) }}</td><td>{{ fmt(exposicao(i)) }}</td><td>{{ fmt(durVoz('pos')) }}</td><td>{{ fmt(totalSerie(i)) }}</td>
+              <td>{{ grupoDe(i)[0] === i ? fmt(durVoz('pre')) : '—' }}</td><td>{{ fmt(esperaAntes(i)) }}</td><td>{{ fmt(exposicao(i)) }}</td><td>{{ grupoDe(i)[grupoDe(i).length - 1] === i ? fmt(durVoz('pos')) : '—' }}</td><td>{{ reconsDe(i).map(r => `${r.rotulo} ${fmt(durRecon(r))}`).join(' · ') || '—' }}</td>
             </tr>
           </tbody>
         </table>
         <p class="modal-nota">
-          Exposure = duração do vídeo de cortes axiais da série (sem vídeo: comprimento ÷ {{ VELOCIDADE_ESTIMADA.toFixed(1) }} mm/s, estimativa didática).
+          Exposure = duração do vídeo de dados brutos (sem vídeo: comprimento ÷ {{ VELOCIDADE_ESTIMADA.toFixed(1) }} mm/s, estimativa didática).
+          As reconstruções começam {{ ESPERA_RECON }} s depois do fim do raio X, uma depois da outra, com {{ INTERVALO_RECON }} s entre elas; cada uma dura o tempo do seu vídeo.
+          <template v-if="grupos.some(g => g.length > 1)">Várias fases: a sem contraste tem o seu Start; as fases com contraste vêm juntas no Start seguinte, com o atraso mínimo de {{ MIN_DELAY_FASES }} s (+ Phase Delay do protocolo) entre elas.</template>
           Delay = Preset Delay Time do Voice Lights Timer ({{ presetDelay.toFixed(1) }} s){{ prepGroup ? ` + Prep Group (${prepGroup.toFixed(1)} s) na 1ª série` : '' }}.
           Pre/Post = duração do áudio do comando de voz.
           {{ plano.autoScan ? `Auto Scan ligado: as séries seguem sozinhas, com ${INTERVALO_SERIES} s de deslocamento da mesa entre elas.` : 'Auto Scan desligado: cada série espera um novo [Start Scan].' }}
@@ -200,7 +199,7 @@ import '@/assets/css/gama-tela.css'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
-import { videosDoProtocolo, duracaoVideo } from '@/data/gama/videos.js'
+import { fasesDoProtocolo, rawdataDoProtocolo, duracaoVideo, infoVideo, tempoEstimado, gruposDeFases, VELOCIDADE_ESTIMADA, MAX_RECONS, MIN_DELAY_FASES, FASE_SEM_CONTRASTE } from '@/data/gama/videos.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
@@ -212,47 +211,75 @@ const BASE_URL = import.meta.env.BASE_URL
 const TICK = 0.1
 // Com Auto Scan, a mesa leva este tempo para ir ao início da série seguinte.
 const INTERVALO_SERIES = 2.5
-// Sem vídeo: helicoidal com cobertura de 40 mm, pitch 0,984 e rotação de 0,6 s ≈ 65,6 mm/s.
-const VELOCIDADE_ESTIMADA = 40 * 0.984 / 0.6
+// Reconstruções: começam 3 s depois do fim do raio X e têm 1,5 s entre uma e outra.
+const ESPERA_RECON = 3
+const INTERVALO_RECON = 1.5
+// Protocolo sem vídeo de reconstrução: uma reconstrução simulada com este tempo.
+const RECON_SEM_VIDEO = 3
 
 // ── séries do exame ──
-// Cada fase de contraste do vídeo do protocolo é uma aquisição; as janelas da mesma fase (ex.: mediastino e
-// pulmão) são reconstruções da mesma aquisição. Séries do protocolo além das fases repetem a última fase;
-// fases além das séries repetem os parâmetros da última série.
+// Cada fase de contraste do protocolo é uma série, com as reconstruções escolhidas no protocolo (Recons, até 3 por fase).
+// Exames com várias fases: a fase sem contraste é um Start; as fases com contraste vêm juntas no Start seguinte.
+const protocolo = props.plano.protocolo || props.patient?.protocol
+const fases = fasesDoProtocolo(protocolo)
+const rawdata = rawdataDoProtocolo(protocolo)
 function montarAquisicoes() {
-  const grupos = []
-  for (const v of videosDoProtocolo(props.plano.protocolo || props.patient?.protocol)) {
-    let g = grupos.find(x => x.fase === v.fase)
-    if (!g) grupos.push(g = { fase: v.fase, videos: [] })
-    g.videos.push(v)
-  }
   const series = props.plano.series?.length ? props.plano.series : [{}]
-  const n = Math.max(series.length, grupos.length)
+  const n = Math.max(series.length, fases.length)
   return Array.from({ length: n }, (_, i) => ({
     ...series[Math.min(i, series.length - 1)],
     id: i,
-    grupo: grupos.length ? grupos[Math.min(i, grupos.length - 1)] : null
+    grupo: fases.length ? fases[Math.min(i, fases.length - 1)] : null
   }))
 }
 const aquisicoes = ref(montarAquisicoes())
-const semVideo = computed(() => !aquisicoes.value.some(a => a.grupo))
+// Grupos de séries que rodam num mesmo Start Scan.
+const grupos = (() => {
+  const n = aquisicoes.value.length
+  if (fases.length < 2) return aquisicoes.value.map((_, i) => [i])
+  const g = gruposDeFases(fases)
+  for (let i = fases.length; i < n; i++) g.push([i])
+  return g
+})()
+const grupoDe = (i) => grupos.find(g => g.includes(i)) || [i]
+// Tempo que o usuário somou antes de cada fase com contraste (Phase Delay do protocolo).
+const atrasoExtra = (i) => {
+  const fase = aquisicoes.value[i]?.grupo?.fase
+  return fases.length > 1 && fase && fase !== FASE_SEM_CONTRASTE ? Math.max(0, Number(props.plano.atrasosFase?.[fase]) || 0) : 0
+}
+const rotuloRecon = (v, g) => (g.videos.length > 1 || fases.length === 1 ? v.janela : v.fase.split(' / ')[0])
+const reconsDe = (i) => {
+  const a = aquisicoes.value[i]
+  if (!a?.grupo) return [{ chave: 'sem-video', rotulo: 'Recon 1', nome: 'Reconstrução sem vídeo', url: '' }]
+  let lista = a.grupo.videos.slice(0, MAX_RECONS)
+  if (props.plano.recons?.length) {
+    const escolhidas = lista.filter(v => props.plano.recons.includes(v.chave))
+    if (escolhidas.length) lista = escolhidas
+  }
+  return lista.map(v => ({ chave: v.chave, rotulo: rotuloRecon(v, a.grupo), janela: v.janela, nome: v.nome, url: v.url, duracao: v.duracao }))
+}
 
 const toggles = ref({ autoStore: true, autoPacs: false, doseReport: false, doseSr: false, ...props.plano.toggles })
 const anatRef = ref(props.plano.anatRef ?? 'OM')
 const dir = ref(props.plano.dir ?? 'HF')
 const posIdx = ref(props.plano.posIdx ?? 0)
-const progresso = ref(aquisicoes.value.map((_, i) => props.plano.progresso?.[i] ?? 0))
+// progresso = raio X (dados brutos) de cada série; reconFeitas = quantas reconstruções de cada série terminaram.
+const progresso = ref(aquisicoes.value.map(() => 0))
+const reconFeitas = ref(aquisicoes.value.map(() => 0))
+const reconPct = ref(0)
 
-// estados: pronto | carregando | pre | delay | exposicao | pos | mesa | pausado | concluido
-const estado = ref(progresso.value.every(p => p >= 1) ? 'concluido' : 'pronto')
+// estados: pronto | carregando | pre | delay | exposicao | pos | espera | recon | intervalo | mesa | pausado | concluido
+const estado = ref('pronto')
 const estadoAntesPausa = ref('')
-const atual = ref(Math.max(0, progresso.value.findIndex(p => p < 1)))
+const atual = ref(0)
 const infoAberta = ref(false)
 const confirmarFim = ref(false)
 
-const FASES_ATIVAS = ['pre', 'delay', 'exposicao', 'pos', 'mesa']
+const FASES_ATIVAS = ['pre', 'delay', 'exposicao', 'pos', 'espera', 'recon', 'intervalo', 'mesa']
+const FASES_SCAN = ['pre', 'delay', 'exposicao', 'pos']
 const emAndamento = computed(() => ['carregando', ...FASES_ATIVAS, 'pausado'].includes(estado.value))
 const concluido = computed(() => estado.value === 'concluido')
+const serieCompleta = (i) => progresso.value[i] >= 1 && reconFeitas.value[i] >= reconsDe(i).length
 const ultimaFeita = computed(() => progresso.value.reduce((u, p, i) => (p > 0 ? i : u), -1))
 // O scout é a série 1; as séries do exame começam na 2.
 const numeroSerie = (i) => i + 2
@@ -266,12 +293,12 @@ const cabecalho = computed(() => [
 const descricao = (a) => {
   if (!a) return ''
   if (!a.grupo) return `${a.scanType || 'Helical'} · sem vídeo`
-  return `${a.grupo.fase} · ${a.grupo.videos.map(v => v.janela).join(' / ')}`
+  return `${a.grupo.fase} · ${reconsDe(a.id).map(r => r.janela).join(' / ')}`
 }
 const dicaDisparo = computed(() => {
-  if (estado.value === 'pausado') return 'Resume (continuar): retoma a aquisição; o comando de voz interrompido é repetido.'
-  if (emAndamento.value) return 'Pause (pausar): interrompe a aquisição, o raio X e os cortes axiais.'
-  return 'Start Scan (iniciar aquisição): toca o comando de voz, espera o Preset Delay e liga o raio X da série; os cortes axiais aparecem durante a exposição.'
+  if (estado.value === 'pausado') return 'Resume (continuar): retoma a aquisição ou a reconstrução; o comando de voz interrompido é repetido.'
+  if (emAndamento.value) return 'Pause (pausar): interrompe o raio X, a reconstrução e os cortes axiais.'
+  return 'Start Scan (iniciar aquisição): toca o comando de voz, espera o Preset Delay e liga o raio X (dados brutos); depois as reconstruções aparecem uma a uma.'
 })
 const rotuloDisparo = computed(() => {
   if (estado.value === 'pausado') return 'Resume'
@@ -286,18 +313,25 @@ const loc = (txt) => {
 }
 const comprimento = (a) => Math.abs(loc(a.start) - loc(a.end))
 const formatarLocal = (mm) => `${mm >= 0 ? 'S' : 'I'}${Math.abs(mm).toFixed(1)}`
-
-// Tempo de exposição de cada série = duração do vídeo (lida do arquivo); sem vídeo, estimativa pelo comprimento.
-const duracoes = reactive({})
-const exposicao = (i) => {
-  const a = aquisicoes.value[i]
-  if (a?.grupo) return duracoes[a.grupo.videos[0].chave] ?? a.grupo.videos[0].duracao
-  return Math.max(2, comprimento(a) / VELOCIDADE_ESTIMADA)
+// Número de imagens da reconstrução: o No. Img do protocolo; sem ele, comprimento ÷ intervalo.
+const numeroImagens = (a) => {
+  const n = Number(a?.noImg)
+  if (Number.isFinite(n) && n > 0) return Math.round(n)
+  return Math.max(1, Math.round(comprimento(a) / (Number(a?.interval) || 1.25)) + 1)
 }
+
+// Raio X = duração do vídeo de dados brutos (lida do arquivo); sem o vídeo, estimativa pelo comprimento.
+const raw = reactive({ ok: false, duracao: 0, lido: false })
+const exposicao = (i) => (raw.ok ? raw.duracao : tempoEstimado(comprimento(aquisicoes.value[i])))
+const duracoesRecon = reactive({})
+const durRecon = (r) => (r.chave === 'sem-video' ? RECON_SEM_VIDEO : (duracoesRecon[r.chave] ?? r.duracao))
 const escala = computed(() => Math.max(5, Math.ceil(Math.max(...aquisicoes.value.map((_, i) => exposicao(i))))))
 async function carregarDuracoesVideo() {
-  const chaves = [...new Set(aquisicoes.value.filter(a => a.grupo).map(a => a.grupo.videos[0].chave))]
-  await Promise.all(chaves.map(async (c) => { duracoes[c] = await duracaoVideo(c) }))
+  const chaves = [...new Set(aquisicoes.value.flatMap((_, i) => reconsDe(i).map(r => r.chave)).filter(c => c !== 'sem-video'))]
+  await Promise.all([
+    infoVideo(rawdata?.url).then(info => Object.assign(raw, info, { lido: true })),
+    ...chaves.map(async (c) => { duracoesRecon[c] = await duracaoVideo(c) })
+  ])
 }
 
 const voz = computed(() => props.plano.voz || {})
@@ -319,18 +353,23 @@ async function carregarDuracoesVoz() {
 const presetDelay = computed(() => { const d = Number(voz.value.delay); return Number.isFinite(d) && d >= 0 ? d : 3 })
 const prepGroup = computed(() => Math.max(0, Number(props.plano.prepGroup) || 0))
 const espera = (i) => presetDelay.value + (i === 0 ? prepGroup.value : 0)
-const totalSerie = (i) => {
+// Espera antes do raio X de cada série: a 1ª do grupo, o Preset Delay; as seguintes (fases com contraste), o atraso
+// mínimo. Nas duas, mais o tempo que o usuário somou para a fase.
+const esperaAntes = (i) => (grupoDe(i)[0] === i ? espera(i) : MIN_DELAY_FASES) + atrasoExtra(i)
+const totalGrupo = (g) => {
   const pre = durVoz('pre'), pos = durVoz('pos')
-  return pre == null || pos == null ? undefined : pre + espera(i) + exposicao(i) + pos
+  return pre == null || pos == null ? undefined : pre + pos + g.reduce((soma, i) => soma + esperaAntes(i) + exposicao(i), 0)
 }
 const fmt = (seg) => (seg == null ? '…' : `${seg.toFixed(1)} s`)
 const fmtNum = (seg) => (seg == null ? '…' : seg.toFixed(2))
 
 // ── mensagens ──
 const pendentes = () => progresso.value.map((p, i) => (p < 1 ? i : -1)).filter(i => i >= 0)
+const gruposPendentes = () => grupos.map(g => g.filter(i => !serieCompleta(i))).filter(g => g.length)
 const totalPrevisto = computed(() => {
-  const lista = props.plano.autoScan ? pendentes() : pendentes().slice(0, 1)
-  const totais = lista.map(totalSerie)
+  const todos = gruposPendentes()
+  const lista = props.plano.autoScan ? todos : todos.slice(0, 1)
+  const totais = lista.map(totalGrupo)
   if (totais.some(t => t == null)) return undefined
   return totais.reduce((a, b) => a + b, 0) + INTERVALO_SERIES * Math.max(0, totais.length - 1)
 })
@@ -338,6 +377,8 @@ const posicaoMesa = computed(() => {
   const a = aquisicoes.value[atual.value]
   return formatarLocal(loc(a.start) + (loc(a.end) - loc(a.start)) * progresso.value[atual.value])
 })
+const faseCorrente = computed(() => fases_.value[faseAtual.value] || null)
+const estadoVisivel = computed(() => (estado.value === 'pausado' ? estadoAntesPausa.value : estado.value))
 // Com comando de voz, o paciente segura a respiração; sem ele, só fica parado.
 const ficar = computed(() => (temComando('pre') ? 'Patient must hold the breath and remain still.' : 'Patient must remain still.'))
 const msgPaciente = computed(() => {
@@ -347,39 +388,61 @@ const msgPaciente = computed(() => {
       : `Series ${numeroSerie(atual.value)} ready. Press [Start Scan] to continue.`
     case 'carregando': return 'Preparing the scan…'
     case 'pre': return `Voice command: "${nomeComando(voz.value.pre)}"`
-    case 'delay': return `${ficar.value} X-ray starts after the delay.`
+    case 'delay': return faseCorrente.value?.entreFases ? `${ficar.value} Next contrast phase starts after the delay.` : `${ficar.value} X-ray starts after the delay.`
     case 'exposicao': return ficar.value
     case 'pos': return `Voice command: "${nomeComando(voz.value.pos)}"`
+    case 'espera': case 'recon': case 'intervalo': return 'Scan done. Images are being reconstructed.'
     case 'mesa': return 'Table moving to the next series start position. Patient must remain still.'
-    case 'pausado': return 'Scan paused. Press [Resume] to continue.'
+    case 'pausado': return 'Paused. Press [Resume] to continue.'
     default: return 'Exam acquisition complete. Patient may relax.'
   }
+})
+const seriesDoGrupo = computed(() => {
+  const g = grupoDe(atual.value)
+  return g.length > 1 ? `Series ${numeroSerie(g[0])}–${numeroSerie(g[g.length - 1])}` : `Series ${numeroSerie(g[0])}`
 })
 const msgScan = computed(() => {
   const a = aquisicoes.value[atual.value]
   const total = aquisicoes.value.length
   const n = `${numeroSerie(atual.value)} (${atual.value + 1} of ${total})`
+  const f = faseCorrente.value
   switch (estado.value) {
     case 'pronto': {
       const pre = durVoz('pre')
-      return `Prep Delay after [Start Scan] will be ${fmt(pre == null ? undefined : pre + espera(atual.value))}. Total scan time: ${fmt(totalPrevisto.value)}`
+      const fasesTxt = grupoDe(atual.value).length > 1 ? ` · ${grupoDe(atual.value).length} phases` : ''
+      return `Prep Delay after [Start Scan] will be ${fmt(pre == null ? undefined : pre + esperaAntes(atual.value))}. Total scan time: ${fmt(totalPrevisto.value)}${fasesTxt}`
     }
     case 'carregando': return 'Calculating the scan time…'
     case 'pre': return `Prep Delay — voice command before series ${n}`
-    case 'delay': return `Delay (${espera(atual.value).toFixed(1)} s) — X-ray for series ${n} starts next`
+    case 'delay': return f?.entreFases
+      ? `Phase delay (${f.dur.toFixed(1)} s) — X-ray for series ${n} (${a.grupo?.fase || ''}) starts next`
+      : `Delay (${(f?.dur ?? esperaAntes(atual.value)).toFixed(1)} s) — X-ray for series ${n} starts next`
     case 'exposicao': return `X-RAY ON — Series ${n} · ${a.scanType} · ${a.kv} kV · ${a.ma} mA · Table ${posicaoMesa.value}`
-    case 'pos': return `Series ${n} done — voice command after scan`
+    case 'pos': return `${seriesDoGrupo.value} scanned — voice command after scan`
+    case 'espera': return `${seriesDoGrupo.value} scanned — reconstruction starts in ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s`
+    case 'recon': return `Reconstructing series ${numeroSerie(atual.value)} — Recon ${f.recon + 1} of ${reconsDe(atual.value).length} (${f.r.rotulo})`
+    case 'intervalo': return `Next recon in ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s`
     case 'mesa': return `Interscan delay (${INTERVALO_SERIES.toFixed(1)} s) — next: series ${n}`
-    case 'pausado': return 'Scan paused'
-    default: return 'Scan complete'
+    case 'pausado': return 'Paused'
+    default: return 'Scan and recon complete'
   }
 })
 const msgStatus = computed(() => {
   if (estado.value === 'exposicao') return 'Exposure in progress'
-  if (concluido.value) return `Exam complete: ${aquisicoes.value.length} series acquired. Press [End Exam] to finish.`
+  if (['espera', 'recon', 'intervalo'].includes(estado.value)) return 'Reconstruction in progress'
+  if (concluido.value) return `Exam complete: ${aquisicoes.value.length} series acquired and reconstructed. Press [End Exam] to finish.`
   if (emAndamento.value) return 'Scanning'
   return 'Ready to scan'
 })
+const estadoRecon = (i) => {
+  const total = reconsDe(i).length
+  const feitas = reconFeitas.value[i]
+  if (feitas >= total) return `✓ ${total}`
+  if (i === atual.value && ['recon', 'intervalo', 'espera'].includes(estadoVisivel.value)) {
+    return `${feitas + 1}/${total} · ${Math.round(reconPct.value * 100)}%`
+  }
+  return progresso.value[i] >= 1 ? `${feitas}/${total}` : '—'
+}
 
 // ── relógio do exame ──
 const inicioExame = props.plano.inicioExame ?? Date.now()
@@ -399,138 +462,223 @@ function tocarRaio() {
 }
 function pararRaio() { if (somRaio) { somRaio.pause(); somRaio = null } }
 
-// ── vídeo axial ──
-// Durante a exposição roda a 1ª janela da fase; depois, cada janela adquirida vira uma aba para rever.
+// ── vídeo ──
+// Como o topograma no scout, nada aparece antes do Start Scan: o vídeo só fica visível a partir do raio X.
+// No raio X roda o vídeo de dados brutos; depois, cada reconstrução roda no seu tempo. O botão de "play" é o Start Scan.
 const videoEl = ref(null)
 const tela = ref(null)
 const videoErro = ref(false)
-// Aba: a janela quando a fase tem mais de uma (Mediastino / Pulmão); senão, a fase (Portal, Tardia…).
-const telaDe = (i, v) => {
-  const varias = (aquisicoes.value[i]?.grupo?.videos.length || 0) > 1
-  return { id: `${i}-${v.chave}`, serie: numeroSerie(i), url: v.url, nome: v.nome, janela: v.janela, fase: v.fase, rotulo: varias ? v.janela : v.fase.split(' / ')[0] }
+const visivel = ref(false)
+const telaRaw = (i) => ({
+  id: `${i}-raw`,
+  serie: numeroSerie(i),
+  rotulo: 'Raw data',
+  // Arquivo ainda não publicado: fica sem url e a tela mostra "Vídeo em produção".
+  url: rawdata && !(raw.lido && !raw.ok) ? rawdata.url : '',
+  nome: rawdata ? `Dados brutos (${rawdata.arquivo})` : 'Este protocolo ainda não tem vídeo de dados brutos.'
+})
+const telaRecon = (i, k) => {
+  const r = reconsDe(i)[k]
+  return { id: `${i}-${r.chave}`, serie: numeroSerie(i), url: r.url, nome: r.nome, rotulo: r.rotulo, k }
 }
-const telasProntas = computed(() => aquisicoes.value.flatMap((a, i) =>
-  (progresso.value[i] >= 1 && a.grupo ? a.grupo.videos.map(v => telaDe(i, v)) : [])))
-async function carregarTela(t) {
+const telasProntas = computed(() => aquisicoes.value.flatMap((_, i) =>
+  reconsDe(i).slice(0, reconFeitas.value[i]).map((_, k) => telaRecon(i, k)).filter(t => t.url)))
+async function carregarTela(t, momento = 0) {
   if (tela.value?.url !== t?.url) videoErro.value = false
   tela.value = t
   await nextTick()
   const v = videoEl.value
-  if (!v) return
-  try { v.currentTime = 0 } catch { /* vídeo ainda sem dados */ }
-  // Se a exposição já começou (sem voz e sem delay), o vídeo entra rodando.
-  if (estado.value === 'exposicao') v.play().catch(() => {})
+  if (!v || !t?.url) return
+  const posicionar = () => { try { v.currentTime = momento === 'meio' ? (v.duration || 0) / 2 : momento } catch { /* sem dados ainda */ } }
+  if (v.readyState >= 1) posicionar()
+  else v.addEventListener('loadedmetadata', posicionar, { once: true })
+  if (['exposicao', 'recon'].includes(estado.value)) v.play().catch(() => {})
   else v.pause()
 }
-async function mostrarTela(t) {
-  await carregarTela(t)
-  videoEl.value?.play().catch(() => {})
+// Depois do exame, as abas mostram uma imagem (o meio da série) de cada reconstrução pronta.
+function verReconstrucao(t) {
+  visivel.value = true
+  carregarTela(t, 'meio')
 }
-function videoDaSerie(i) {
-  const g = aquisicoes.value[i]?.grupo
-  return g ? telaDe(i, g.videos[0]) : null
-}
+const textoEspera = computed(() => {
+  if (['pre', 'delay', 'carregando'].includes(estadoVisivel.value)) return 'Aguardando o raio X…'
+  return 'As imagens axiais aparecem aqui depois do [Start Scan].'
+})
+
+// Barra abaixo do vídeo (igual ao Retro Recon): porcentagem e número de imagens.
+const barra = computed(() => {
+  const f = faseCorrente.value
+  const ev = estadoVisivel.value
+  if (!f || !emAndamento.value) return null
+  const a = aquisicoes.value[f.serie]
+  if (ev === 'exposicao') {
+    const pct = progresso.value[f.serie]
+    return { pct, raio: true, texto: `Aquisição (dados brutos)… ${Math.round(pct * 100)}% · Table ${posicaoMesa.value}` }
+  }
+  if (ev === 'recon') {
+    const total = numeroImagens(a)
+    const img = Math.max(1, Math.round(reconPct.value * total))
+    return { pct: reconPct.value, raio: false, texto: `Recon ${f.recon + 1} de ${reconsDe(f.serie).length} (${f.r.rotulo}): ${Math.round(reconPct.value * 100)}% · imagem ${img} de ${total}` }
+  }
+  if (ev === 'delay' && f.entreFases) {
+    return { pct: 0, raio: false, texto: `Próxima fase (${a.grupo?.fase || ''}) em ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s` }
+  }
+  if (ev === 'espera' || ev === 'intervalo') {
+    return { pct: 0, raio: false, texto: `${ev === 'espera' ? 'Reconstrução' : 'Próxima reconstrução'} em ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s` }
+  }
+  return null
+})
+const textoBarra = computed(() => {
+  if (!emAndamento.value && (concluido.value || telasProntas.value.length)) {
+    const i = Math.max(0, ultimaFeita.value)
+    return `✓ Recon finalizada: série ${numeroSerie(i)}, ${reconsDe(i).length} reconstrução(ões) de ${numeroImagens(aquisicoes.value[i])} imagens`
+  }
+  return 'Recon: aguardando a aquisição'
+})
 
 // ── máquina de estados ──
-// Cada Start Scan monta as fases: Pre (voz) → Delay (Preset Delay, + Prep Group na 1ª) → exposição (vídeo) → Post (voz).
+// Série: Pre (voz) → Delay (Preset Delay, + Prep Group na 1ª) → raio X (dados brutos) → Post (voz)
+//        → reconstruções (começam 3 s após o raio X; 1,5 s entre elas).
 // Com Auto Scan, todas as séries pendentes seguem, com o deslocamento da mesa entre elas; sem ele, uma por vez.
 let timer = null
-const fases = ref([])
+const fases_ = ref([])
 const faseAtual = ref(-1)
 const decorrido = ref(0)
-const TOLERANCIA_VOZ = 1
+// O raio X (dados brutos) só começa quando o comando de voz termina de verdade.
+const TOLERANCIA_VOZ = 8
 let vozTerminou = true
 let esperaVoz = 0
+// Delay Timer: só o que falta até o fim do raio X e da voz (a reconstrução não conta).
 const restanteTotal = computed(() => {
   if (faseAtual.value < 0) return 0
-  return fases.value.slice(faseAtual.value).reduce((soma, f, k) => soma + (k === 0 ? Math.max(0, f.dur - decorrido.value) : f.dur), 0)
+  let soma = 0
+  for (let k = faseAtual.value; k < fases_.value.length; k++) {
+    const f = fases_.value[k]
+    if (!FASES_SCAN.includes(f.tipo)) { if (k === faseAtual.value) continue; else break }
+    soma += k === faseAtual.value ? Math.max(0, f.dur - decorrido.value) : f.dur
+  }
+  return soma
 })
+const mostrarTimer = computed(() => emAndamento.value && FASES_SCAN.includes(estadoVisivel.value))
 
 function entrarNaFase(k) {
   faseAtual.value = k
   decorrido.value = 0
-  const f = fases.value[k]
+  const f = fases_.value[k]
   if (!f) { terminarGrupo(); return }
-  // O vídeo da série é carregado antes da exposição (parado no primeiro corte).
-  if (k === 0 || fases.value[k - 1].serie !== f.serie) {
-    const t = videoDaSerie(f.serie)
-    if (t) carregarTela(t)
-    else tela.value = null
-  }
   atual.value = f.serie
+  estado.value = f.tipo
+  if (f.tipo === 'pre' || (f.tipo === 'delay' && !f.entreFases) || f.tipo === 'mesa') {
+    // Antes do raio X a tela fica vazia; o vídeo de dados brutos já vai carregando escondido.
+    // Entre fases com contraste, a última imagem da fase anterior continua na tela.
+    visivel.value = false
+    const t = telaRaw(f.serie)
+    if (tela.value?.id !== t.id) carregarTela(t)
+  }
   if (f.tipo === 'exposicao') {
     tocarRaio()
-    videoEl.value?.play().catch(() => {})
-  } else if (f.tipo === 'mesa' || f.tipo === 'delay') {
-    pararRaio()
-    vozTerminou = true
+    visivel.value = true
+    carregarTela(telaRaw(f.serie))
   } else {
     pararRaio()
+  }
+  if (f.tipo === 'recon') {
+    reconPct.value = 0
+    visivel.value = true
+    carregarTela(telaRecon(f.serie, f.recon))
+  }
+  if (f.tipo === 'pre' || f.tipo === 'pos') {
     vozTerminou = false
     esperaVoz = 0
     const id = k
     tocarComando(f.tipo === 'pre' ? voz.value.pre : voz.value.pos, voz.value.idioma).then(() => { if (faseAtual.value === id) vozTerminou = true })
+  } else {
+    vozTerminou = true
   }
-  estado.value = f.tipo
 }
 function terminarGrupo() {
   pararRaio()
   faseAtual.value = -1
-  const prox = progresso.value.findIndex(p => p < 1)
+  const prox = aquisicoes.value.findIndex((_, i) => !serieCompleta(i))
   if (prox === -1) { estado.value = 'concluido'; return }
   atual.value = prox
   estado.value = 'pronto'
 }
+function sincronizarVideo(alvo) {
+  const v = videoEl.value
+  if (v && !videoErro.value && v.readyState >= 2 && Math.abs(v.currentTime - alvo) > 0.35) {
+    try { v.currentTime = Math.min(alvo, v.duration || alvo) } catch { /* ignora */ }
+  }
+}
 function passo() {
   agora.value = Date.now()
   if (!FASES_ATIVAS.includes(estado.value)) return
-  const f = fases.value[faseAtual.value]
+  const f = fases_.value[faseAtual.value]
   decorrido.value = Math.min(f.dur, decorrido.value + TICK)
+  // Os cortes acompanham o tempo (corrige se o vídeo atrasar ou adiantar).
   if (f.tipo === 'exposicao') {
     progresso.value[f.serie] = decorrido.value / f.dur
-    // Os cortes acompanham o tempo da exposição (corrige se o vídeo atrasar ou adiantar).
-    const v = videoEl.value
-    if (v && !videoErro.value && v.readyState >= 2 && Math.abs(v.currentTime - decorrido.value) > 0.35) {
-      try { v.currentTime = Math.min(decorrido.value, v.duration || decorrido.value) } catch { /* ignora */ }
-    }
+    sincronizarVideo(decorrido.value)
+  } else if (f.tipo === 'recon') {
+    reconPct.value = decorrido.value / f.dur
+    sincronizarVideo(decorrido.value)
   }
   if (decorrido.value >= f.dur) {
-    // A fala real pode demorar um pouco mais que a duração do arquivo: o raio X só entra depois dela.
+    // A fala real pode demorar um pouco mais que a duração do arquivo: espera por ela.
     if ((f.tipo === 'pre' || f.tipo === 'pos') && !vozTerminou && esperaVoz < TOLERANCIA_VOZ) { esperaVoz += TICK; return }
     if (f.tipo === 'exposicao') progresso.value[f.serie] = 1
+    if (f.tipo === 'recon') { reconPct.value = 1; reconFeitas.value[f.serie] = f.recon + 1 }
     entrarNaFase(faseAtual.value + 1)
   }
 }
 
+// Um Start: Pre (voz) → para cada série do grupo, espera + raio X (dados brutos), em sequência → Post (voz)
+// → 3 s → as reconstruções de cada série, uma depois da outra, com 1,5 s entre elas.
+function fasesDoGrupo(g) {
+  const pos = temComando('pos') ? durVoz('pos') : 0
+  const ultima = g[g.length - 1]
+  const recons = g.flatMap(i => reconsDe(i).map((r, k) => ({ i, r, k })))
+  return [
+    ...(temComando('pre') ? [{ tipo: 'pre', serie: g[0], dur: durVoz('pre') }] : []),
+    ...g.flatMap((i, k) => [
+      ...(esperaAntes(i) > 0 ? [{ tipo: 'delay', serie: i, dur: esperaAntes(i), entreFases: k > 0 }] : []),
+      { tipo: 'exposicao', serie: i, dur: exposicao(i) }
+    ]),
+    ...(pos ? [{ tipo: 'pos', serie: ultima, dur: pos }] : []),
+    // A reconstrução começa 3 s depois do fim do raio X (o comando Post conta dentro desses 3 s).
+    ...(ESPERA_RECON - pos > 0 ? [{ tipo: 'espera', serie: g[0], dur: ESPERA_RECON - pos }] : []),
+    ...recons.flatMap((x, n) => [
+      ...(n > 0 ? [{ tipo: 'intervalo', serie: x.i, dur: INTERVALO_RECON }] : []),
+      { tipo: 'recon', serie: x.i, recon: x.k, r: x.r, dur: durRecon(x.r) }
+    ])
+  ]
+}
 async function iniciarAquisicao() {
   estado.value = 'carregando'
   await Promise.all([carregarDuracoesVoz(), carregarDuracoesVideo()])
   if (estado.value !== 'carregando') return
-  const todas = pendentes()
-  const lista = props.plano.autoScan ? todas : todas.slice(0, 1)
-  fases.value = lista.flatMap((i, k) => [
-    ...(k > 0 ? [{ tipo: 'mesa', serie: i, dur: INTERVALO_SERIES }] : []),
-    ...(temComando('pre') ? [{ tipo: 'pre', serie: i, dur: durVoz('pre') }] : []),
-    ...(espera(i) > 0 ? [{ tipo: 'delay', serie: i, dur: espera(i) }] : []),
-    { tipo: 'exposicao', serie: i, dur: exposicao(i) },
-    ...(temComando('pos') ? [{ tipo: 'pos', serie: i, dur: durVoz('pos') }] : [])
+  const todos = gruposPendentes()
+  const lista = props.plano.autoScan ? todos : todos.slice(0, 1)
+  lista.flat().forEach(i => { progresso.value[i] = 0; reconFeitas.value[i] = 0 })
+  fases_.value = lista.flatMap((g, k) => [
+    ...(k > 0 ? [{ tipo: 'mesa', serie: g[0], dur: INTERVALO_SERIES }] : []),
+    ...fasesDoGrupo(g)
   ])
   entrarNaFase(0)
 }
 
 function acionarDisparo() {
   if (estado.value === 'pronto') {
-    if (pendentes().length) iniciarAquisicao()
+    if (aquisicoes.value.some((_, i) => !serieCompleta(i))) iniciarAquisicao()
   } else if (estado.value === 'pausado') {
     // Ao retomar, o comando de voz interrompido é repetido do início.
-    if (estadoAntesPausa.value === 'exposicao') {
-      estado.value = 'exposicao'
-      tocarRaio()
-      videoEl.value?.play().catch(() => {})
-    } else if (estadoAntesPausa.value === 'mesa' || estadoAntesPausa.value === 'delay') {
-      estado.value = estadoAntesPausa.value
-    } else {
+    const antes = estadoAntesPausa.value
+    if (antes === 'pre' || antes === 'pos') {
       entrarNaFase(faseAtual.value)
+    } else {
+      estado.value = antes
+      if (antes === 'exposicao') tocarRaio()
+      if (antes === 'exposicao' || antes === 'recon') videoEl.value?.play().catch(() => {})
     }
   } else if (FASES_ATIVAS.includes(estado.value)) {
     estadoAntesPausa.value = estado.value
@@ -543,16 +691,24 @@ function acionarDisparo() {
   }
 }
 
+function limparTela() {
+  visivel.value = false
+  tela.value = null
+  videoEl.value?.pause()
+}
 function repetirUltima() {
   const i = ultimaFeita.value
   progresso.value[i] = 0
+  reconFeitas.value[i] = 0
   atual.value = i
+  limparTela()
   estado.value = 'pronto'
 }
 function repetirGrupo() {
   progresso.value = aquisicoes.value.map(() => 0)
+  reconFeitas.value = aquisicoes.value.map(() => 0)
   atual.value = 0
-  tela.value = null
+  limparTela()
   estado.value = 'pronto'
 }
 function voltar() {
@@ -563,9 +719,6 @@ function encerrar() { confirmarFim.value = false; emit('end-exam') }
 onMounted(() => {
   carregarDuracoesVoz()
   carregarDuracoesVideo()
-  const prontas = telasProntas.value
-  if (prontas.length) carregarTela(prontas[prontas.length - 1])
-  else { const t = videoDaSerie(atual.value); if (t) carregarTela(t) }
   timer = setInterval(passo, TICK * 1000)
 })
 onUnmounted(() => {
@@ -604,8 +757,11 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 .video-vazio strong { color: #f39c12; font-size: 15px; }
 .video-legenda { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; color: #aac4e6; font-size: 12px; pointer-events: none; text-shadow: 0 0 3px #000; }
 .video-xray { position: absolute; top: 6px; left: 6px; padding: 1px 6px; background: #f5d000; color: #000; font-weight: bold; font-size: 11px; border-radius: 3px; animation: pisca .6s steps(2, start) infinite; }
-.video-replay { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; background: rgba(28,78,140,.85); color: #fff; border: 1px solid #5c8ebc; border-radius: 50%; cursor: pointer; font-size: 14px; }
-.video-replay:hover { background: #2a5d9c; }
+.video-recon { flex: 0 0 auto; min-height: 30px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: #cfe0f5; text-align: center; }
+.video-recon-vazio { color: #8fa6c6; }
+.barra-recon { width: 90%; height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; }
+.barra-recon-feito { height: 100%; background: #f39c12; transition: width .1s linear; }
+.barra-recon-feito.raio { background: #f5d000; }
 
 /* progresso */
 .progress-panel { flex: 1 0 auto; min-height: 130px; display: flex; gap: 12px; padding: 6px 10px; }
@@ -667,6 +823,6 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .disparo.ativo .trefoil, .video-xray { animation: none; }
-  .barra-feito { transition: none; }
+  .barra-feito, .barra-recon-feito { transition: none; }
 }
 </style>

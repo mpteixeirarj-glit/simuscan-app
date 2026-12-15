@@ -22,11 +22,24 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.28.0'
+export const APP_VERSION = 'v0.29.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.29.0', data: '2026-12-15', titulo: "Gama: dados brutos, reconstruções e várias fases na aquisição",
+    itens: [
+      { tipo: 'Correção', texto: "Aquisição do exame: as imagens não aparecem mais antes do Start Scan, como o topograma no scout." },
+      { tipo: 'Simulação', texto: "No raio X roda o vídeo de dados brutos (poucos cortes); o tempo de exposição é a duração dele, e ele só começa quando o comando de voz termina." },
+      { tipo: 'Simulação', texto: "3 s depois do raio X, as reconstruções rodam uma depois da outra, com 1,5 s entre elas, cada uma com barra de porcentagem e \"imagem X de N\", como no Retro Recon." },
+      { tipo: 'Novo', texto: "Protocolo do exame: lista Recons na aba de reconstrução para escolher quais reconstruções rodam (até 3 por fase; ex.: Mediastino e Pulmão)." },
+      { tipo: 'Simulação', texto: "Exames com várias fases: a fase sem contraste tem o seu Start; as fases com contraste vêm juntas no Start seguinte, com os dados brutos de cada fase em sequência e depois as reconstruções de cada fase." },
+      { tipo: 'Novo', texto: "Protocolo do exame: Phase Delay na aba de preparo, para somar tempo antes de cada fase com contraste (a 1ª entra após o Preset Delay; as outras, após o atraso mínimo de 2,5 s)." },
+      { tipo: 'Visual', texto: "Depois do exame, as abas de cada reconstrução mostram uma imagem do meio da série; o botão ▶ saiu (o \"play\" é o Start Scan)." },
+      { tipo: 'Conteúdo', texto: "Vídeos de dados brutos ainda não enviados mostram \"Vídeo em produção\" e usam um tempo estimado." }
+    ]
+  },
   {
     versao: 'v0.28.0', data: '2026-12-15', titulo: "Gama: aquisição das imagens do exame",
     itens: [
