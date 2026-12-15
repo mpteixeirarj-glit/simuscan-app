@@ -48,23 +48,83 @@ export function videosDoProtocolo(nome) {
   return (VIDEOS_POR_PROTOCOLO[numero] || []).map(chave => ({ chave, ...VIDEOS[chave], url: urlDoVideo(chave) }))
 }
 
-// Duração real do vídeo (lida do arquivo publicado, com cache); se não carregar, usa a `duracao` do catálogo.
-const cacheDuracao = {}
-export function duracaoVideo(chave) {
-  const v = VIDEOS[chave]
-  if (!v) return Promise.resolve(0)
-  if (!cacheDuracao[chave]) {
-    cacheDuracao[chave] = new Promise((resolve) => {
-      if (typeof document === 'undefined') { resolve(v.duracao); return }
+// Dados brutos (aquisição): vídeo curto, com poucos cortes, que roda durante o raio X da aquisição do exame.
+// Um por tipo de exame; o arquivo que ainda não estiver no simuscan-assets aparece como "Vídeo em produção".
+export const RAWDATA = {
+  cranio:      'rawdata.cranio.mp4',
+  angioCranio: 'rawdata.angio-cranio.mp4',
+  spn:         'rawdata.spn.mp4',
+  torax:       'rawdata.torax.mp4',
+  coronaria:   'rawdata.coronaria.mp4',
+  txAbdPlv:    'rawdata.tx-abd-plv.mp4',
+  abdplv:      'rawdata.abdplv.mp4',
+  entero:      'rawdata.entero.mp4'
+}
+export const RAWDATA_POR_PROTOCOLO = {
+  '1.1': 'cranio', '1.2': 'spn', '1.7': 'spn', '1.8': 'angioCranio', '2.2': 'torax', '2.10': 'coronaria',
+  '3.1': 'abdplv', '3.5': 'txAbdPlv', '3.6': 'abdplv', '3.9': 'abdplv', '3.10': 'entero'
+}
+/** Vídeo de dados brutos do protocolo: { chave, arquivo, url } ou null. */
+export function rawdataDoProtocolo(nome) {
+  const chave = RAWDATA_POR_PROTOCOLO[acharProtocolo(nome)?.numero]
+  return chave ? { chave, arquivo: RAWDATA[chave], url: VIDEOS_URL + RAWDATA[chave] } : null
+}
+
+/** Séries de vídeo do protocolo agrupadas por fase de contraste: [{ fase, videos: [...] }]. */
+export function fasesDoProtocolo(nome) {
+  const fases = []
+  for (const v of videosDoProtocolo(nome)) {
+    let f = fases.find(x => x.fase === v.fase)
+    if (!f) fases.push(f = { fase: v.fase, videos: [] })
+    f.videos.push(v)
+  }
+  return fases
+}
+// Reconstruções que o protocolo oferece: até 3 por fase (as janelas de cada fase), cada uma com a sua fase.
+export const MAX_RECONS = 3
+export function reconsDoProtocolo(nome) {
+  return fasesDoProtocolo(nome).flatMap(f => f.videos.slice(0, MAX_RECONS))
+}
+
+// Exames com várias fases: a fase sem contraste é um Start; as fases com contraste vêm juntas no Start seguinte,
+// uma depois da outra, separadas pelo atraso mínimo (deslocamento da mesa) + o tempo que o usuário acrescentar.
+export const FASE_SEM_CONTRASTE = 'Sem contraste'
+export const MIN_DELAY_FASES = 2.5
+/** Grupos de fases (índices) que rodam num mesmo Start: [[sem contraste], [fases com contraste]]. */
+export function gruposDeFases(fases) {
+  const sem = fases.map((f, i) => (f.fase === FASE_SEM_CONTRASTE ? i : -1)).filter(i => i >= 0)
+  const com = fases.map((f, i) => (f.fase !== FASE_SEM_CONTRASTE ? i : -1)).filter(i => i >= 0)
+  return [...sem.map(i => [i]), ...(com.length ? [com] : [])]
+}
+
+// Sem vídeo: tempo estimado de um helicoidal com cobertura de 40 mm, pitch 0,984 e rotação de 0,6 s ≈ 65,6 mm/s.
+export const VELOCIDADE_ESTIMADA = 40 * 0.984 / 0.6
+export const tempoEstimado = (mm) => Math.max(2, (Number(mm) || 0) / VELOCIDADE_ESTIMADA)
+
+// Lê o vídeo publicado (com cache): { ok, duracao }. ok = false se o arquivo não carregou.
+const cacheInfo = {}
+export function infoVideo(url) {
+  if (!url) return Promise.resolve({ ok: false, duracao: 0 })
+  if (!cacheInfo[url]) {
+    cacheInfo[url] = new Promise((resolve) => {
+      if (typeof document === 'undefined') { resolve({ ok: false, duracao: 0 }); return }
       const el = document.createElement('video')
-      const fim = (d) => { clearTimeout(limite); el.removeAttribute('src'); el.load(); resolve(d) }
-      const limite = setTimeout(() => fim(v.duracao), 6000)
+      const fim = (r) => { clearTimeout(limite); el.removeAttribute('src'); el.load(); resolve(r) }
+      const limite = setTimeout(() => fim({ ok: false, duracao: 0 }), 6000)
       el.preload = 'metadata'
       el.muted = true
-      el.onloadedmetadata = () => fim(Number.isFinite(el.duration) && el.duration > 0 ? el.duration : v.duracao)
-      el.onerror = () => fim(v.duracao)
-      el.src = urlDoVideo(chave)
+      el.onloadedmetadata = () => fim(Number.isFinite(el.duration) && el.duration > 0 ? { ok: true, duracao: el.duration } : { ok: false, duracao: 0 })
+      el.onerror = () => fim({ ok: false, duracao: 0 })
+      el.src = url
     })
   }
-  return cacheDuracao[chave]
+  return cacheInfo[url]
+}
+
+// Duração real do vídeo do catálogo; se não carregar, usa a `duracao` do catálogo.
+export async function duracaoVideo(chave) {
+  const v = VIDEOS[chave]
+  if (!v) return 0
+  const info = await infoVideo(urlDoVideo(chave))
+  return info.ok ? info.duracao : v.duracao
 }

@@ -470,22 +470,46 @@ Os nomes têm que ser exatamente esses (minúsculas, `.jpg`). Ao subir, marcar �
 
 ---
 
-## 8. Aquisição das imagens do exame (15/12/2026)
+## 8. Aquisição das imagens do exame (15/12/2026; refeita na v0.29.0)
 
 Tela que abre no **Accept** do protocolo do exame (`src/components/gama/partials/AquisicaoExamePartial.vue`),
-no mesmo formato da aquisição do scout; no lugar do topograma, o painel **Axial Images** toca o vídeo de cortes axiais.
+no mesmo formato da aquisição do scout; no lugar do topograma fica o painel **Axial Images**.
 
-- **Parâmetros:** vêm do protocolo do exame como estavam no Accept (Scan Type, Start, End, Thick, kV, mA, voz,
-  Prep Group, Auto Scan). Na tela eles só aparecem; para mudar, **Return** volta ao protocolo com tudo como estava.
-- **Séries:** cada fase de contraste do vídeo do protocolo é uma série (urografia = sem contraste, portal, tardia);
-  janelas da mesma fase (mediastino / pulmão) são da mesma série e viram abas para rever. O scout é a série 1.
-- **Tempo de exposição = duração do vídeo** (lida do próprio arquivo). Sem vídeo: "Vídeo em produção" e tempo estimado
-  pelo comprimento (40 mm × pitch 0,984 ÷ 0,6 s ≈ 65,6 mm/s).
-- **Fases de cada série:** voz Pre → Preset Delay (+ Prep Group na 1ª) → raio X com o vídeo → voz Post.
-  Auto Scan ligado: as séries seguem sozinhas, com 2,5 s de mesa entre elas; desligado: um Start Scan por série.
-- Pause congela o raio X, o vídeo e o Delay Timer; Resume continua.
+- **Nada aparece antes do Start Scan** (como o topograma no scout). O "play" é o próprio Start Scan.
+- **Um Start:** voz Pre → Preset Delay (+ Prep Group no 1º) → raio X com o vídeo de **dados brutos** (`rawdata.<exame>.mp4`,
+  poucos cortes; exposição = duração dele) → voz Post → **3 s** → as **reconstruções** (vídeos maiores), uma depois da
+  outra, com **1,5 s** entre elas. Abaixo do vídeo, como no Retro Recon: barra de % e "imagem X de N" (N = No. Img).
+- O raio X só começa quando o comando de voz termina de verdade (espera a fala até 8 s a mais).
+- **Recons** (aba de reconstrução do protocolo do exame): até 3 por fase, já preenchidas pelo catálogo; o aluno liga e
+  desliga cada uma (pelo menos uma por fase). Também ficam salvas no Protocol Manager.
+- **Várias fases** (pedido do dono): a fase **sem contraste** é um Start (dados brutos → 3 s → reconstruções). As fases
+  **com contraste** vêm juntas no Start seguinte: depois da voz, os dados brutos de cada fase em sequência — a 1ª após o
+  Preset Delay, as outras após o **atraso mínimo de 2,5 s** — mais o tempo que o usuário somar em **Phase Delay**
+  (aba de preparo). Depois, 3 s e as reconstruções de cada fase em sequência.
+  Ex. do dono (TX ABD PLV, 4 fases): Start 1 = rawdata + mediastino + pulmão (+ osso, se ligado); Start 2 = rawdata arterial,
+  portal e tardia em sequência, depois as reconstruções de cada fase.
+- Sem o vídeo: "Vídeo em produção" e tempo estimado (40 mm × pitch 0,984 ÷ 0,6 s ≈ 65,6 mm/s). Todas as fases usam o mesmo
+  `rawdata` do exame.
+- Depois da aquisição, abas para ver uma imagem (o meio da série) de cada reconstrução pronta.
+- Parâmetros vêm do protocolo do exame (só leitura); **Return** volta ao protocolo com tudo como estava.
+  Auto Scan ligado: os grupos seguem sozinhos (2,5 s de mesa entre eles); desligado: um Start por grupo.
+
+### 8.1 Vídeos de dados brutos (a subir em `simuscan-assets/videos/`)
+
+| Arquivo | Protocolos |
+|---|---|
+| ⬜ `rawdata.cranio.mp4` | 1.1 |
+| ⬜ `rawdata.angio-cranio.mp4` | 1.8 |
+| ⬜ `rawdata.spn.mp4` | 1.2, 1.7 |
+| ⬜ `rawdata.torax.mp4` | 2.2 |
+| ⬜ `rawdata.coronaria.mp4` | 2.10 |
+| ⬜ `rawdata.tx-abd-plv.mp4` | 3.5 |
+| ⬜ `rawdata.abdplv.mp4` | 3.1, 3.6, 3.9 |
+| ⬜ `rawdata.entero.mp4` | 3.10 |
 
 Pendências desta tela:
 - ⬜ Tocar os cortes no sentido da varredura (os vídeos de crânio e `spn` sobem; inverter quando o Start → End descer).
 - ⬜ Mostrar só o trecho entre o Start e o End marcados no topograma.
 - ⬜ Bolus Tracking ligado: fazer os cortes de monitoramento antes da série (hoje a série começa direto).
+- ⬜ TX ABD PLV com 4 fases e recon de osso: precisa dos vídeos (arterial, portal, tardia, `torax-osso`) no catálogo.
+- ⬜ Dados brutos próprios de cada fase (hoje todas as fases usam o `rawdata` do exame).

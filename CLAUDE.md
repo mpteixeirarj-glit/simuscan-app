@@ -74,6 +74,8 @@ Scout e topograma são o mesmo procedimento.
   `VIDEOS_URL`, `VIDEOS` (arquivo, fase, janela, direção dos cortes) e `VIDEOS_POR_PROTOCOLO` (número do protocolo
   → séries). Arquivo ausente → aviso "Vídeo em produção". Não colocar vídeos em `public/` deste repositório.
   Plano de cobertura e vídeos a adquirir: `ORIENTACOES-SIMUSCAN.md`, seção 6.
+  Aquisição do exame: no raio X roda o `rawdata.<exame>.mp4` (dados brutos; `RAWDATA`/`RAWDATA_POR_PROTOCOLO`), depois
+  de 3 s as reconstruções em sequência (1,5 s entre elas). Fluxo e fases: `ORIENTACOES-SIMUSCAN.md`, seção 8.
 - O deploy também falha se o app mudou (src, public, index.html) sem subir `APP_VERSION`. Uploads só em `imagens/` e `sons/`
   da raiz passam sem versão nova; quando o código passar a usar um arquivo novo, a mudança no código sobe a versão.
 - Caixas editáveis de texto/número nas telas do console: a edição só vale depois do **Enter** (Esc ou sair do campo desfaz),

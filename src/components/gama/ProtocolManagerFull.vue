@@ -237,6 +237,14 @@
               <div class="data-pair-value">{{ cineDuration.toFixed(2) }}</div>
               <small class="cine-detalhe">{{ detalheCine }}</small>
             </div>
+            <!-- Exames com várias fases: as fases com contraste rodam num Start só, uma depois da outra. -->
+            <div v-if="fasesComContraste.length && fasesProtocolo > 1" class="data-pair fases-delay" :title="dicaFases">
+              <div class="data-pair-label">Phase Delay (s)</div>
+              <div v-for="(f, k) in fasesComContraste" :key="f" class="fase-delay">
+                <span class="fase-nome">{{ f }}: {{ baseFase(k).toFixed(1) }} +</span>
+                <CampoEnter v-model="atrasosFase[f]" class="data-pair-value" :rotulo="`Delay da fase ${f}`" :validar="validarNumero(0, 600, 1)" @erro="avisoCampo = $event" />
+              </div>
+            </div>
           </div>
           <!-- Recon -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'recon' }">
@@ -251,6 +259,28 @@
               </select>
             </div>
             <div class="data-pair"><div class="data-pair-label">Window</div><CampoEnter v-model="janelaRecon" class="data-pair-value" rotulo="Window (WW/WL)" :validar="validarJanela" @erro="avisoCampo = $event" /></div>
+            <!-- Reconstruções: cada uma é um vídeo que roda depois dos dados brutos, na aquisição (até 3 por fase). -->
+            <div class="data-pair recons">
+              <div class="data-pair-label">Recons ({{ reconsSel.length }} de {{ opcoesRecon.length }})</div>
+              <div v-if="opcoesRecon.length" class="recons-lista">
+                <template v-for="g in reconsPorFase" :key="g.fase">
+                  <span v-if="reconsPorFase.length > 1" class="recons-fase">{{ g.fase }}</span>
+                  <button
+                    v-for="(r, k) in g.recons"
+                    :key="r.chave"
+                    class="toggle-btn"
+                    :class="{ active: reconsSel.includes(r.chave) }"
+                    :aria-pressed="reconsSel.includes(r.chave)"
+                    :disabled="unicaDaFase(r)"
+                    :title="unicaDaFase(r)
+                      ? `Recon ${k + 1} (${r.janela}): é a única reconstrução ligada${reconsPorFase.length > 1 ? ' desta fase' : ''}; precisa de pelo menos uma.`
+                      : `Recon ${k + 1} (reconstrução ${r.janela}): ${reconsSel.includes(r.chave) ? 'ligada, roda' : 'desligada; se ligada, roda'} na aquisição depois dos dados brutos. Clique para ${reconsSel.includes(r.chave) ? 'desligar' : 'ligar'}.`"
+                    @click="alternarRecon(r.chave)"
+                  >Recon {{ k + 1 }} · {{ r.janela }}</button>
+                </template>
+              </div>
+              <small v-else class="cine-detalhe">Este protocolo ainda não tem reconstrução em vídeo.</small>
+            </div>
           </div>
           <!-- Photo -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'photo' }">
@@ -495,7 +525,7 @@ import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { SFOVS, RECON_TYPES, KERNELS } from '@/data/gama/reconstrucao.js'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
-import { videosDoProtocolo, duracaoVideo } from '@/data/gama/videos.js'
+import { rawdataDoProtocolo, reconsDoProtocolo, fasesDoProtocolo, infoVideo, tempoEstimado, FASE_SEM_CONTRASTE, MIN_DELAY_FASES } from '@/data/gama/videos.js'
 import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero, scoutDoProtocolo } from '@/data/gama/protocolos.js'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
@@ -675,6 +705,8 @@ function openEditor(protocol) {
   voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || (protocol.numero ? scoutDoProtocolo(protocol.name).voz : null) || {}) }
   functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
   Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
+  definirRecons(protocol.recons, protocol.name)
+  definirAtrasos(protocol.atrasosFase, protocol.name)
   currentSeriesNum.value = 1
   activeIconTab.value = 'prep'
   showEditor.value = true
@@ -706,6 +738,8 @@ function acceptEdit() {
     voz: { ...voiceCfg.value },
     botoes: Object.fromEntries(functionButtons.map(fb => [fb.key, fb.active])),
     bolus: { ...smartPrepCfg },
+    recons: [...reconsSel.value],
+    atrasosFase: atrasosNumericos(),
     editado: true
   }
   if (idx >= 0 && idx < lista.length) {
@@ -727,6 +761,8 @@ function planoDoExame() {
     voz: { ...voiceCfg.value },
     prepGroup: Number(prepGroup.value) || 0,
     autoScan: autoScan.value,
+    recons: [...reconsSel.value],
+    atrasosFase: atrasosNumericos(),
     dir: dir.value,
     posIdx: posIdx.value,
     anatRef: anatRef.value,
@@ -774,6 +810,8 @@ onMounted(() => {
     if (anterior.voz) voiceCfg.value = { ...configVozPadrao(), ...anterior.voz }
     prepGroup.value = Number(anterior.prepGroup || 0).toFixed(1)
     autoScan.value = !!anterior.autoScan
+    if (anterior.recons) definirRecons(anterior.recons, editorProtocol.value?.name)
+    if (anterior.atrasosFase) definirAtrasos(anterior.atrasosFase, editorProtocol.value?.name)
     dir.value = anterior.dir ?? dir.value
     posIdx.value = anterior.posIdx ?? posIdx.value
     anatRef.value = anterior.anatRef ?? anatRef.value
@@ -930,22 +968,63 @@ const janelaRecon = ref('400/50')
 const reconTypeProt = ref('Standard')
 
 // ── Cine Duration ──
-const duracaoVideoProtocolo = ref(null)
+// Tempo dos dados brutos (o vídeo que roda no raio X da aquisição); sem o vídeo, tempo estimado pela série 1.
+const rawdataProtocolo = ref(null)
 watch(() => editorProtocol.value?.name, async (nome) => {
-  const serie = videosDoProtocolo(nome || props.exame?.protocolo)[0]
-  duracaoVideoProtocolo.value = null
-  if (serie) {
-    const d = await duracaoVideo(serie.chave)
-    if (editorProtocol.value?.name === nome) duracaoVideoProtocolo.value = d
-  }
+  const raw = rawdataDoProtocolo(nome || props.exame?.protocolo)
+  rawdataProtocolo.value = null
+  const info = await infoVideo(raw?.url)
+  if (editorProtocol.value?.name === nome) rawdataProtocolo.value = info.ok ? info.duracao : null
 }, { immediate: true })
+const tempoAquisicao = computed(() => {
+  if (rawdataProtocolo.value != null) return rawdataProtocolo.value
+  const s = seriesData.value[0]
+  return s ? tempoEstimado(Math.abs(lerLocal(s.end) - lerLocal(s.start))) : 0
+})
 const presetDelay = computed(() => { const d = Number(voiceCfg.value.delay); return Number.isFinite(d) ? d : 3 })
-const cineDuration = computed(() => (duracaoVideoProtocolo.value || 0) + (Number(prepGroup.value) || 0) + presetDelay.value)
+const cineDuration = computed(() => tempoAquisicao.value + (Number(prepGroup.value) || 0) + presetDelay.value)
 const detalheCine = computed(() => {
-  const video = duracaoVideoProtocolo.value == null ? 'sem vídeo' : `vídeo ${duracaoVideoProtocolo.value.toFixed(2)}`
+  const video = rawdataProtocolo.value == null ? `estimado ${tempoAquisicao.value.toFixed(2)}` : `dados brutos ${rawdataProtocolo.value.toFixed(2)}`
   return `${video} + prep ${(Number(prepGroup.value) || 0).toFixed(1)} + delay ${presetDelay.value}`
 })
-const dicaCine = 'Tempo do vídeo da aquisição deste protocolo + Prep Group + Preset Delay Time (Voice Lights Timer), em segundos.'
+
+// ── Recons (reconstruções) ──
+const protocoloAtual = () => editorProtocol.value?.name || props.exame?.protocolo
+const opcoesRecon = computed(() => reconsDoProtocolo(protocoloAtual()))
+const fasesProtocolo = computed(() => fasesDoProtocolo(protocoloAtual()).length)
+const reconsPorFase = computed(() => fasesDoProtocolo(protocoloAtual()).map(f => ({ fase: f.fase, recons: opcoesRecon.value.filter(r => r.fase === f.fase) })))
+const reconsSel = ref([])
+// Cada fase precisa de pelo menos uma reconstrução ligada.
+const unicaDaFase = (r) => reconsSel.value.includes(r.chave) && opcoesRecon.value.filter(o => o.fase === r.fase && reconsSel.value.includes(o.chave)).length === 1
+function definirRecons(salvas, nome) {
+  const opcoes = reconsDoProtocolo(nome || props.exame?.protocolo)
+  const validas = (salvas || []).filter(c => opcoes.some(o => o.chave === c))
+  // Fase sem nenhuma escolhida (ou protocolo novo): liga todas as da fase.
+  reconsSel.value = opcoes.filter(o => validas.includes(o.chave) || !opcoes.some(x => x.fase === o.fase && validas.includes(x.chave))).map(o => o.chave)
+}
+function alternarRecon(chave) {
+  const r = opcoesRecon.value.find(o => o.chave === chave)
+  if (!r) return
+  if (reconsSel.value.includes(chave)) {
+    if (!unicaDaFase(r)) reconsSel.value = reconsSel.value.filter(c => c !== chave)
+  } else {
+    // Mantém a ordem do protocolo (Recon 1, 2, 3).
+    reconsSel.value = opcoesRecon.value.map(o => o.chave).filter(c => c === chave || reconsSel.value.includes(c))
+  }
+}
+
+// ── Atraso das fases com contraste ──
+// A 1ª fase com contraste entra após o Preset Delay; as seguintes, após o atraso mínimo. O usuário pode somar tempo.
+const fasesComContraste = computed(() => fasesDoProtocolo(protocoloAtual()).map(f => f.fase).filter(f => f !== FASE_SEM_CONTRASTE))
+const atrasosFase = ref({})
+const baseFase = (k) => (k === 0 ? presetDelay.value : MIN_DELAY_FASES)
+function definirAtrasos(salvos, nome) {
+  const fasesC = fasesDoProtocolo(nome || props.exame?.protocolo).map(f => f.fase).filter(f => f !== FASE_SEM_CONTRASTE)
+  atrasosFase.value = Object.fromEntries(fasesC.map(f => [f, Number(salvos?.[f] || 0).toFixed(1)]))
+}
+const atrasosNumericos = () => Object.fromEntries(Object.entries(atrasosFase.value).map(([f, v]) => [f, Number(v) || 0]))
+const dicaFases = `Fases com contraste: rodam num Start só, uma depois da outra. A 1ª entra após o Preset Delay; as outras, após o atraso mínimo de ${MIN_DELAY_FASES} s. O número na caixa é o tempo a mais (s) antes da fase.`
+const dicaCine = 'Tempo dos dados brutos (vídeo do raio X na aquisição; sem vídeo, estimado pelo comprimento) + Prep Group + Preset Delay Time (Voice Lights Timer), em segundos.'
 const kernelProt = ref('Body Standard')
 const opcoesKv = (kv) => (KV_SCOUT.includes(String(kv)) ? KV_SCOUT : [...KV_SCOUT, String(kv)])
 function validarLocal(t) {
@@ -1087,6 +1166,15 @@ function applyThickness() {
 .aviso-campo { color: #ffb3b3; font-weight: bold; }
 .estado-resp { color: #9aa9bd; }
 .estado-resp.ligado { color: #f39c12; }
+.recons-lista { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.recons-fase { color: #aac4e6; font-size: 11px; text-align: left; margin-top: 2px; }
+.fases-delay { grid-column: span 2; }
+.fase-delay { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 4px; }
+.fase-delay .fase-nome { color: #cfe0f5; font-size: 12px; white-space: nowrap; }
+.fase-delay .data-pair-value { width: 70px; }
+.recons-lista .toggle-btn { width: 100%; display: block; margin: 0; padding: 4px 8px; background: rgba(0,0,0,.25); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 4px; cursor: pointer; font-size: var(--gama-font, 13px); }
+.recons-lista .toggle-btn.active { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
+.recons-lista .toggle-btn:disabled { cursor: not-allowed; opacity: .85; }
 .cine-detalhe { display: block; margin-top: 2px; color: #8aa0bd; font-size: 11px; }
 .nota-bolus { margin: 8px 0 0; color: #aac4e6; font-size: .9em; line-height: 1.4; }
 .modal-acoes { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
