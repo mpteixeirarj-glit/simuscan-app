@@ -22,11 +22,23 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.27.0'
+export const APP_VERSION = 'v0.28.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.28.0', data: '2026-12-15', titulo: "Gama: aquisição das imagens do exame",
+    itens: [
+      { tipo: 'Novo', texto: "Gama: o Accept do protocolo do exame abre a nova tela de aquisição das imagens, no mesmo formato da aquisição do scout." },
+      { tipo: 'Simulação', texto: "Durante o raio X, o painel Axial Images mostra o vídeo dos cortes axiais do exame; o tempo de exposição é a duração do vídeo." },
+      { tipo: 'Simulação', texto: "Cada série segue os parâmetros do protocolo do exame (Scan Type, Start, End, espessura, kV, mA, comando de voz, Preset Delay e Prep Group)." },
+      { tipo: 'Simulação', texto: "Exames com várias fases (ex.: urografia sem contraste, portal e tardia) fazem uma série por fase; com Auto Scan ligado elas seguem sozinhas, senão cada uma espera o Start Scan." },
+      { tipo: 'Novo', texto: "Depois da aquisição, abas para rever cada série e janela (ex.: mediastino e pulmão) e o botão ▶ para rever os cortes." },
+      { tipo: 'Simulação', texto: "Pause congela o raio X, os cortes e o Delay Timer; Return volta ao protocolo do exame com as séries como estavam." },
+      { tipo: 'Conteúdo', texto: "Protocolos ainda sem vídeo mostram \"Vídeo em produção\" e usam um tempo estimado pelo comprimento do exame." }
+    ]
+  },
   {
     versao: 'v0.27.0', data: '2026-12-14', titulo: "Gama: scout de cada protocolo, voz opcional e topograma maior",
     itens: [

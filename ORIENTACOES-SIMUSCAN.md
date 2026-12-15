@@ -467,3 +467,25 @@ Imagens novas que o dono vai subir em `imagens/` (o código já procura; até l�
 | ⬜ `mmii-ap.jpg` / `mmii-perfil.jpg` | Membros inferiores (substitui os .png) | 1200 |
 
 Os nomes têm que ser exatamente esses (minúsculas, `.jpg`). Ao subir, marcar ✅ aqui.
+
+---
+
+## 8. Aquisição das imagens do exame (15/12/2026)
+
+Tela que abre no **Accept** do protocolo do exame (`src/components/gama/partials/AquisicaoExamePartial.vue`),
+no mesmo formato da aquisição do scout; no lugar do topograma, o painel **Axial Images** toca o vídeo de cortes axiais.
+
+- **Parâmetros:** vêm do protocolo do exame como estavam no Accept (Scan Type, Start, End, Thick, kV, mA, voz,
+  Prep Group, Auto Scan). Na tela eles só aparecem; para mudar, **Return** volta ao protocolo com tudo como estava.
+- **Séries:** cada fase de contraste do vídeo do protocolo é uma série (urografia = sem contraste, portal, tardia);
+  janelas da mesma fase (mediastino / pulmão) são da mesma série e viram abas para rever. O scout é a série 1.
+- **Tempo de exposição = duração do vídeo** (lida do próprio arquivo). Sem vídeo: "Vídeo em produção" e tempo estimado
+  pelo comprimento (40 mm × pitch 0,984 ÷ 0,6 s ≈ 65,6 mm/s).
+- **Fases de cada série:** voz Pre → Preset Delay (+ Prep Group na 1ª) → raio X com o vídeo → voz Post.
+  Auto Scan ligado: as séries seguem sozinhas, com 2,5 s de mesa entre elas; desligado: um Start Scan por série.
+- Pause congela o raio X, o vídeo e o Delay Timer; Resume continua.
+
+Pendências desta tela:
+- ⬜ Tocar os cortes no sentido da varredura (os vídeos de crânio e `spn` sobem; inverter quando o Start → End descer).
+- ⬜ Mostrar só o trecho entre o Start e o End marcados no topograma.
+- ⬜ Bolus Tracking ligado: fazer os cortes de monitoramento antes da série (hoje a série começa direto).

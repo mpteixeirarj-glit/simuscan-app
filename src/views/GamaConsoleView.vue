@@ -77,6 +77,14 @@
             @marcacao="m => { state.marcacao = m }"
             @bolus="v => { state.bolus = v }"
             @voltar="state.panel = 'scan_scout'"
+            @aceitar="abrirAquisicaoExame"
+          />
+          <AquisicaoExamePartial
+            v-else-if="state.panel === 'aquisicao_exame'"
+            :patient="state.currentPatient"
+            :plano="state.planoExame"
+            @voltar="voltarAoProtocoloExame"
+            @end-exam="state.panel = 'initial'"
           />
           <DataScreenPartial v-else-if="state.panel === 'data_screen'" @back="state.panel = 'initial'" />
           <ReconManagerPartial v-else-if="state.panel === 'recon_manager'" @back="state.panel = 'initial'" />
@@ -149,6 +157,7 @@ import WorklistPanel from '@/components/gama/WorklistPanel.vue'
 import TopogramaPartial from '@/components/gama/partials/TopogramaPartial.vue'
 import ScanScoutPartial from '@/components/gama/partials/ScanScoutPartial.vue'
 import ProtocolManagerFull from '@/components/gama/ProtocolManagerFull.vue'
+import AquisicaoExamePartial from '@/components/gama/partials/AquisicaoExamePartial.vue'
 import { acharProtocolo, useProtocolos, scoutDoProtocolo } from '@/data/gama/protocolos.js'
 import DataScreenPartial from '@/components/gama/partials/DataScreenPartial.vue'
 import ReconManagerPartial from '@/components/gama/partials/ReconManagerPartial.vue'
@@ -168,6 +177,8 @@ const state = reactive({
   prefill: null,
   patientState: null,
   planoScout: null,
+  // Séries do exame aceitas no protocolo do exame (aquisição das imagens).
+  planoExame: null,
   retomarTopo: false,
   retornando: false,
   viewerMode: false,
@@ -204,8 +215,8 @@ onUnmounted(() => {
   window.removeEventListener('orientationchange', checkOrientation)
 })
 
-// Scout, aquisição e protocolo do exame têm os próprios botões: a barra principal some nas três.
-const barraPrincipal = computed(() => !['topograma', 'scan_scout', 'protocolo_exame'].includes(state.panel))
+// Scout, aquisições e protocolo do exame têm os próprios botões: a barra principal some nelas.
+const barraPrincipal = computed(() => !['topograma', 'scan_scout', 'protocolo_exame', 'aquisicao_exame'].includes(state.panel))
 
 function toggleViewMode() {
   if (state.viewerMode) sndOut.value?.play()
@@ -226,6 +237,7 @@ function onPatientOk({ estado, ...patientData }) {
   state.patientState = estado
   state.retornando = false
   state.planoScout = null
+  state.planoExame = null
   state.marcacao = null
   state.bolus = null
   state.retomarTopo = false
@@ -273,7 +285,9 @@ const dadosExame = computed(() => {
     // Topogramas adquiridos e a marcação do exame feita sobre eles.
     scout: { series: p?.series || [], progresso: p?.progresso || [] },
     marcacao: state.marcacao,
-    bolus: state.bolus
+    bolus: state.bolus,
+    // Voltando da aquisição do exame: séries e ajustes como estavam no Accept.
+    plano: state.planoExame
   }
 })
 function aceitarTopograma() {
@@ -289,6 +303,14 @@ function voltarAoScout(plano) {
 }
 function abrirProtocoloExame(plano) {
   state.planoScout = plano
+  state.panel = 'protocolo_exame'
+}
+function abrirAquisicaoExame(plano) {
+  state.planoExame = { ...plano, inicioExame: state.planoScout?.inicioExame }
+  state.panel = 'aquisicao_exame'
+}
+function voltarAoProtocoloExame(plano) {
+  state.planoExame = plano
   state.panel = 'protocolo_exame'
 }
 function topoNewSeries() { topoRef.value?.createNewSeries() }
