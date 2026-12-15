@@ -163,20 +163,21 @@
       <div class="modal-caixa" role="dialog" aria-labelledby="info-exame-titulo">
         <h3 id="info-exame-titulo">Scan Information</h3>
         <table class="tabela tabela-info">
-          <thead><tr><th>Series</th><th>Description</th><th>Start</th><th>End</th><th>Length</th><th>Voice Pre / Post</th><th>Pre</th><th>Delay</th><th>Exposure</th><th>Post</th><th>Recons</th></tr></thead>
+          <thead><tr><th>Series</th><th>Description</th><th>Start</th><th>End</th><th>Length</th><th>Voice Pre / Post</th><th>Pre</th><th>Prep Group</th><th>Delay</th><th>Exposure</th><th>Post</th><th>Recons</th></tr></thead>
           <tbody>
             <tr v-for="(a, i) in aquisicoes" :key="a.id">
               <td>{{ numeroSerie(i) }}</td><td>{{ descricao(a) }}</td><td>{{ a.start }}</td><td>{{ a.end }}</td>
               <td>{{ comprimento(a).toFixed(0) }} mm</td><td>{{ vozTitulo }}</td>
-              <td>{{ grupoDe(i)[0] === i ? fmt(durVoz('pre')) : '—' }}</td><td>{{ fmt(esperaAntes(i)) }}</td><td>{{ fmt(exposicao(i)) }}</td><td>{{ grupoDe(i)[grupoDe(i).length - 1] === i ? fmt(durVoz('pos')) : '—' }}</td><td>{{ reconsDe(i).map(r => `${r.rotulo} ${fmt(durRecon(r))}`).join(' · ') || '—' }}</td>
+              <td>{{ grupoDe(i)[0] === i ? fmt(durVoz('pre')) : '—' }}</td><td>{{ fmt(itemDe(i).inicio) }}{{ itemDe(i).minimo ? ' (mín)' : '' }}</td><td>{{ fmt(esperaAntes(i)) }}</td><td>{{ fmt(exposicao(i)) }}</td><td>{{ grupoDe(i)[grupoDe(i).length - 1] === i ? fmt(durVoz('pos')) : '—' }}</td><td>{{ reconsDe(i).map(r => `${r.rotulo} ${fmt(durRecon(r))}`).join(' · ') || '—' }}</td>
             </tr>
           </tbody>
         </table>
         <p class="modal-nota">
           Exposure = duração do vídeo de dados brutos (sem vídeo: comprimento ÷ {{ VELOCIDADE_ESTIMADA.toFixed(1) }} mm/s, estimativa didática).
           As reconstruções começam {{ ESPERA_RECON }} s depois do fim do raio X, uma depois da outra, com {{ INTERVALO_RECON }} s entre elas; cada uma dura o tempo do seu vídeo.
-          <template v-if="grupos.some(g => g.length > 1)">Várias fases: a sem contraste tem o seu Start; as fases com contraste vêm juntas no Start seguinte, com o atraso mínimo de {{ MIN_DELAY_FASES }} s (+ Phase Delay do protocolo) entre elas.</template>
-          Delay = Preset Delay Time do Voice Lights Timer ({{ presetDelay.toFixed(1) }} s){{ prepGroup ? ` + Prep Group (${prepGroup.toFixed(1)} s) na 1ª série` : '' }}.
+          <template v-if="grupos.some(g => g.length > 1)">Várias fases: a sem contraste tem o seu Start; as fases com contraste vêm juntas no Start seguinte, cada uma no seu Prep Group.</template>
+          Prep Group = tempo do Start Scan (início da injeção) até o raio X da série; nunca menos que o mínimo: comando de voz + delay mínimo ({{ presetDelay.toFixed(1) }} s, o Preset Delay) na 1ª série do Start, e fim do raio X anterior + delay mínimo nas seguintes.
+          Delay = espera entre o fim da voz (ou do raio X anterior) e o raio X da série.
           Pre/Post = duração do áudio do comando de voz.
           {{ plano.autoScan ? `Auto Scan ligado: as séries seguem sozinhas, com ${INTERVALO_SERIES} s de deslocamento da mesa entre elas.` : 'Auto Scan desligado: cada série espera um novo [Start Scan].' }}
         </p>
@@ -199,7 +200,7 @@ import '@/assets/css/gama-tela.css'
 import ConfirmModal from '@/components/gama/ConfirmModal.vue'
 import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
-import { fasesDoProtocolo, rawdataDoProtocolo, duracaoVideo, infoVideo, tempoEstimado, gruposDeFases, VELOCIDADE_ESTIMADA, MAX_RECONS, MIN_DELAY_FASES, FASE_SEM_CONTRASTE } from '@/data/gama/videos.js'
+import { fasesDoProtocolo, rawdataDoProtocolo, duracaoVideo, infoVideo, tempoEstimado, gruposDeFases, VELOCIDADE_ESTIMADA, MAX_RECONS, FASE_SEM_CONTRASTE, prepPadraoDaFase } from '@/data/gama/videos.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
@@ -242,10 +243,13 @@ const grupos = (() => {
   return g
 })()
 const grupoDe = (i) => grupos.find(g => g.includes(i)) || [i]
-// Tempo que o usuário somou antes de cada fase com contraste (Phase Delay do protocolo).
-const atrasoExtra = (i) => {
+// Prep Group da série (protocolo do exame): tempo do Start Scan até o raio X da fase; null = automático (mínimo).
+const prepDe = (i) => {
   const fase = aquisicoes.value[i]?.grupo?.fase
-  return fases.length > 1 && fase && fase !== FASE_SEM_CONTRASTE ? Math.max(0, Number(props.plano.atrasosFase?.[fase]) || 0) : 0
+  const chave = fase || '_'
+  const salvo = props.plano.prepGroups?.[chave]
+  if (salvo != null && Number.isFinite(Number(salvo))) return Number(salvo)
+  return fases.length > 1 || fase ? prepPadraoDaFase(fase) : null
 }
 const rotuloRecon = (v, g) => (g.videos.length > 1 || fases.length === 1 ? v.janela : v.fase.split(' / ')[0])
 const reconsDe = (i) => {
@@ -349,16 +353,30 @@ async function carregarDuracoesVoz() {
     duracoesVoz[campo] = await duracaoComando(voz.value[campo], voz.value.idioma)
   }))
 }
-// Preset Delay Time (Voice Lights Timer, padrão 3 s) antes de cada série; Prep Group antes da primeira.
+// Delay mínimo = Preset Delay Time (Voice Lights Timer, padrão 3 s): depois do comando de voz e entre uma fase e outra.
 const presetDelay = computed(() => { const d = Number(voz.value.delay); return Number.isFinite(d) && d >= 0 ? d : 3 })
-const prepGroup = computed(() => Math.max(0, Number(props.plano.prepGroup) || 0))
-const espera = (i) => presetDelay.value + (i === 0 ? prepGroup.value : 0)
-// Espera antes do raio X de cada série: a 1ª do grupo, o Preset Delay; as seguintes (fases com contraste), o atraso
-// mínimo. Nas duas, mais o tempo que o usuário somou para a fase.
-const esperaAntes = (i) => (grupoDe(i)[0] === i ? espera(i) : MIN_DELAY_FASES) + atrasoExtra(i)
+// Cronograma de um Start: cada série entra no seu Prep Group (contado do Start Scan = início da injeção), mas nunca
+// antes do mínimo: 1ª série = voz + delay mínimo; as outras = fim do raio X anterior + delay mínimo.
+function cronograma(g) {
+  const v = durVoz('pre') || 0
+  let fimAnterior = v
+  return g.map((i, k) => {
+    const minimo = fimAnterior + presetDelay.value
+    const alvo = prepDe(i)
+    const inicio = Math.max(alvo ?? 0, minimo)
+    const item = { i, inicio, atraso: inicio - fimAnterior, minimo: alvo == null || alvo < minimo, primeira: k === 0 }
+    fimAnterior = inicio + exposicao(i)
+    return item
+  })
+}
+const itemDe = (i) => cronograma(grupoDe(i)).find(x => x.i === i)
+const esperaAntes = (i) => itemDe(i).atraso
 const totalGrupo = (g) => {
   const pre = durVoz('pre'), pos = durVoz('pos')
-  return pre == null || pos == null ? undefined : pre + pos + g.reduce((soma, i) => soma + esperaAntes(i) + exposicao(i), 0)
+  if (pre == null || pos == null) return undefined
+  const c = cronograma(g)
+  const ult = c[c.length - 1]
+  return ult.inicio + exposicao(ult.i) + pos
 }
 const fmt = (seg) => (seg == null ? '…' : `${seg.toFixed(1)} s`)
 const fmtNum = (seg) => (seg == null ? '…' : seg.toFixed(2))
@@ -410,13 +428,13 @@ const msgScan = computed(() => {
     case 'pronto': {
       const pre = durVoz('pre')
       const fasesTxt = grupoDe(atual.value).length > 1 ? ` · ${grupoDe(atual.value).length} phases` : ''
-      return `Prep Delay after [Start Scan] will be ${fmt(pre == null ? undefined : pre + esperaAntes(atual.value))}. Total scan time: ${fmt(totalPrevisto.value)}${fasesTxt}`
+      return `Prep Delay after [Start Scan] will be ${fmt(pre == null ? undefined : itemDe(atual.value).inicio)}. Total scan time: ${fmt(totalPrevisto.value)}${fasesTxt}`
     }
     case 'carregando': return 'Calculating the scan time…'
     case 'pre': return `Prep Delay — voice command before series ${n}`
     case 'delay': return f?.entreFases
-      ? `Phase delay (${f.dur.toFixed(1)} s) — X-ray for series ${n} (${a.grupo?.fase || ''}) starts next`
-      : `Delay (${(f?.dur ?? esperaAntes(atual.value)).toFixed(1)} s) — X-ray for series ${n} starts next`
+      ? `Prep Group ${f.inicio.toFixed(1)} s${f.minimo ? ' (minimum delay)' : ''} — X-ray for series ${n} (${a.grupo?.fase || ''}) starts next`
+      : `Prep Group ${(f?.inicio ?? 0).toFixed(1)} s${f?.minimo ? ' (minimum)' : ''} — X-ray for series ${n} starts next`
     case 'exposicao': return `X-RAY ON — Series ${n} · ${a.scanType} · ${a.kv} kV · ${a.ma} mA · Table ${posicaoMesa.value}`
     case 'pos': return `${seriesDoGrupo.value} scanned — voice command after scan`
     case 'espera': return `${seriesDoGrupo.value} scanned — reconstruction starts in ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s`
@@ -520,8 +538,9 @@ const barra = computed(() => {
     const img = Math.max(1, Math.round(reconPct.value * total))
     return { pct: reconPct.value, raio: false, texto: `Recon ${f.recon + 1} de ${reconsDe(f.serie).length} (${f.r.rotulo}): ${Math.round(reconPct.value * 100)}% · imagem ${img} de ${total}` }
   }
-  if (ev === 'delay' && f.entreFases) {
-    return { pct: 0, raio: false, texto: `Próxima fase (${a.grupo?.fase || ''}) em ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s` }
+  if (ev === 'delay') {
+    const fase = a.grupo && fases.length > 1 ? ` (${a.grupo.fase})` : ''
+    return { pct: decorrido.value / f.dur, raio: false, texto: `Raio X da série ${numeroSerie(f.serie)}${fase} em ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s · Prep Group ${f.inicio.toFixed(1)} s${f.minimo ? ' (mínimo)' : ''}` }
   }
   if (ev === 'espera' || ev === 'intervalo') {
     return { pct: 0, raio: false, texto: `${ev === 'espera' ? 'Reconstrução' : 'Próxima reconstrução'} em ${Math.max(0, f.dur - decorrido.value).toFixed(1)} s` }
@@ -640,9 +659,9 @@ function fasesDoGrupo(g) {
   const recons = g.flatMap(i => reconsDe(i).map((r, k) => ({ i, r, k })))
   return [
     ...(temComando('pre') ? [{ tipo: 'pre', serie: g[0], dur: durVoz('pre') }] : []),
-    ...g.flatMap((i, k) => [
-      ...(esperaAntes(i) > 0 ? [{ tipo: 'delay', serie: i, dur: esperaAntes(i), entreFases: k > 0 }] : []),
-      { tipo: 'exposicao', serie: i, dur: exposicao(i) }
+    ...cronograma(g).flatMap((c, k) => [
+      ...(c.atraso > 0 ? [{ tipo: 'delay', serie: c.i, dur: c.atraso, entreFases: k > 0, inicio: c.inicio, minimo: c.minimo }] : []),
+      { tipo: 'exposicao', serie: c.i, dur: exposicao(c.i) }
     ]),
     ...(pos ? [{ tipo: 'pos', serie: ultima, dur: pos }] : []),
     // A reconstrução começa 3 s depois do fim do raio X (o comando Post conta dentro desses 3 s).

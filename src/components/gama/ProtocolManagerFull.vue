@@ -225,7 +225,22 @@
         <div class="icon-tabs-content">
           <!-- Prep -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'prep' }">
-            <div class="data-pair"><div class="data-pair-label">Prep Group</div><CampoEnter v-model="prepGroup" class="data-pair-value" rotulo="Prep Group" :validar="validarNumero(0, 60, 1)" @erro="avisoCampo = $event" /></div>
+            <!-- Prep Group: tempo do Start Scan (início da injeção) até o raio X de cada fase. -->
+            <div class="data-pair prep-fases" :title="dicaPrep">
+              <div class="data-pair-label">Prep Group (s)</div>
+              <div v-for="l in linhasPrep" :key="l.chave" class="prep-fase">
+                <span v-if="linhasPrep.length > 1" class="fase-nome" :title="l.chave">{{ l.chave.split(' / ')[0] }}</span>
+                <CampoEnter
+                  :model-value="textoPrep(l)"
+                  class="data-pair-value"
+                  :rotulo="linhasPrep.length > 1 ? `Prep Group da fase ${l.chave}` : 'Prep Group'"
+                  :validar="validarPrep(l)"
+                  @update:model-value="v => definirPrep(l, v)"
+                  @erro="avisoCampo = $event"
+                />
+                <small class="fase-min">{{ l.primeira ? `mín ${minimoPrep.toFixed(1)}` : 'após a anterior' }}</small>
+              </div>
+            </div>
             <div class="data-pair"><div class="data-pair-label">ISD</div><div class="data-pair-value">1.3</div></div>
             <!-- Ligados só quando Voice Command, Breathing Light e Timer estão ligados no Voice Lights Timer. -->
             <div class="data-pair" :title="dicaRespiracao"><div class="data-pair-label">Breath Hold</div><div class="data-pair-value estado-resp" :class="{ ligado: respiracaoAtiva }">{{ respiracaoAtiva ? 'S' : 'N' }}</div></div>
@@ -236,14 +251,6 @@
               <div class="data-pair-label">Cine Duration (s)</div>
               <div class="data-pair-value">{{ cineDuration.toFixed(2) }}</div>
               <small class="cine-detalhe">{{ detalheCine }}</small>
-            </div>
-            <!-- Exames com várias fases: as fases com contraste rodam num Start só, uma depois da outra. -->
-            <div v-if="fasesComContraste.length && fasesProtocolo > 1" class="data-pair fases-delay" :title="dicaFases">
-              <div class="data-pair-label">Phase Delay (s)</div>
-              <div v-for="(f, k) in fasesComContraste" :key="f" class="fase-delay">
-                <span class="fase-nome">{{ f }}: {{ baseFase(k).toFixed(1) }} +</span>
-                <CampoEnter v-model="atrasosFase[f]" class="data-pair-value" :rotulo="`Delay da fase ${f}`" :validar="validarNumero(0, 600, 1)" @erro="avisoCampo = $event" />
-              </div>
             </div>
           </div>
           <!-- Recon -->
@@ -524,8 +531,8 @@ import { PROTOCOLOS_SERVICO } from '@/data/gama/protocolosServico.js'
 import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { SFOVS, RECON_TYPES, KERNELS } from '@/data/gama/reconstrucao.js'
-import { configVozPadrao } from '@/data/gama/comandosVoz.js'
-import { rawdataDoProtocolo, reconsDoProtocolo, fasesDoProtocolo, infoVideo, tempoEstimado, FASE_SEM_CONTRASTE, MIN_DELAY_FASES } from '@/data/gama/videos.js'
+import { configVozPadrao, duracaoComando } from '@/data/gama/comandosVoz.js'
+import { rawdataDoProtocolo, reconsDoProtocolo, fasesDoProtocolo, infoVideo, tempoEstimado, FASE_SEM_CONTRASTE, prepPadraoDaFase } from '@/data/gama/videos.js'
 import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero, scoutDoProtocolo } from '@/data/gama/protocolos.js'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
@@ -706,7 +713,7 @@ function openEditor(protocol) {
   functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
   Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
   definirRecons(protocol.recons, protocol.name)
-  definirAtrasos(protocol.atrasosFase, protocol.name)
+  definirPreps(protocol.prepGroups, protocol.name)
   currentSeriesNum.value = 1
   activeIconTab.value = 'prep'
   showEditor.value = true
@@ -739,7 +746,7 @@ function acceptEdit() {
     botoes: Object.fromEntries(functionButtons.map(fb => [fb.key, fb.active])),
     bolus: { ...smartPrepCfg },
     recons: [...reconsSel.value],
-    atrasosFase: atrasosNumericos(),
+    prepGroups: prepsParaSalvar(),
     editado: true
   }
   if (idx >= 0 && idx < lista.length) {
@@ -759,10 +766,9 @@ function planoDoExame() {
     protocolo: editorProtocol.value?.name || props.exame?.protocolo,
     series: seriesData.value.map(x => ({ ...x })),
     voz: { ...voiceCfg.value },
-    prepGroup: Number(prepGroup.value) || 0,
     autoScan: autoScan.value,
     recons: [...reconsSel.value],
-    atrasosFase: atrasosNumericos(),
+    prepGroups: prepsParaSalvar(),
     dir: dir.value,
     posIdx: posIdx.value,
     anatRef: anatRef.value,
@@ -808,10 +814,9 @@ onMounted(() => {
   if (anterior) {
     if (anterior.series?.length) seriesData.value = anterior.series.map(x => ({ ...x }))
     if (anterior.voz) voiceCfg.value = { ...configVozPadrao(), ...anterior.voz }
-    prepGroup.value = Number(anterior.prepGroup || 0).toFixed(1)
     autoScan.value = !!anterior.autoScan
     if (anterior.recons) definirRecons(anterior.recons, editorProtocol.value?.name)
-    if (anterior.atrasosFase) definirAtrasos(anterior.atrasosFase, editorProtocol.value?.name)
+    if (anterior.prepGroups) definirPreps(anterior.prepGroups, editorProtocol.value?.name)
     dir.value = anterior.dir ?? dir.value
     posIdx.value = anterior.posIdx ?? posIdx.value
     anatRef.value = anterior.anatRef ?? anatRef.value
@@ -963,7 +968,6 @@ const dicaRespiracao = 'Ligado (S) quando Voice Command, Breathing Light e Timer
 
 // ── Caixas editáveis (Enter aceita) ──
 const avisoCampo = ref('')
-const prepGroup = ref('0.0')
 const janelaRecon = ref('400/50')
 const reconTypeProt = ref('Standard')
 
@@ -982,10 +986,11 @@ const tempoAquisicao = computed(() => {
   return s ? tempoEstimado(Math.abs(lerLocal(s.end) - lerLocal(s.start))) : 0
 })
 const presetDelay = computed(() => { const d = Number(voiceCfg.value.delay); return Number.isFinite(d) ? d : 3 })
-const cineDuration = computed(() => tempoAquisicao.value + (Number(prepGroup.value) || 0) + presetDelay.value)
+// Cine Duration = dados brutos + Prep Group da 1ª fase (que já inclui o comando de voz e o delay mínimo).
+const cineDuration = computed(() => tempoAquisicao.value + prepEfetivo(linhasPrep.value[0]))
 const detalheCine = computed(() => {
   const video = rawdataProtocolo.value == null ? `estimado ${tempoAquisicao.value.toFixed(2)}` : `dados brutos ${rawdataProtocolo.value.toFixed(2)}`
-  return `${video} + prep ${(Number(prepGroup.value) || 0).toFixed(1)} + delay ${presetDelay.value}`
+  return `${video} + prep ${prepEfetivo(linhasPrep.value[0]).toFixed(1)} (voz ${durVozPre.value.toFixed(1)} + delay mín ${presetDelay.value})`
 })
 
 // ── Recons (reconstruções) ──
@@ -1013,18 +1018,51 @@ function alternarRecon(chave) {
   }
 }
 
-// ── Atraso das fases com contraste ──
-// A 1ª fase com contraste entra após o Preset Delay; as seguintes, após o atraso mínimo. O usuário pode somar tempo.
-const fasesComContraste = computed(() => fasesDoProtocolo(protocoloAtual()).map(f => f.fase).filter(f => f !== FASE_SEM_CONTRASTE))
-const atrasosFase = ref({})
-const baseFase = (k) => (k === 0 ? presetDelay.value : MIN_DELAY_FASES)
-function definirAtrasos(salvos, nome) {
-  const fasesC = fasesDoProtocolo(nome || props.exame?.protocolo).map(f => f.fase).filter(f => f !== FASE_SEM_CONTRASTE)
-  atrasosFase.value = Object.fromEntries(fasesC.map(f => [f, Number(salvos?.[f] || 0).toFixed(1)]))
+// ── Prep Group por fase ──
+// Tempo do Start Scan (início da injeção) até o raio X da fase. A 1ª fase de cada Start tem um mínimo:
+// áudio do comando de voz + delay mínimo (Preset Delay). Sem contraste vem no mínimo (automático); as fases com
+// contraste vêm com os tempos mais comuns (arterial 30 s, portal/venosa 70 s, tardia 300 s).
+const durVozPre = ref(0)
+watch(() => [voiceCfg.value.autoVoice, voiceCfg.value.pre, voiceCfg.value.idioma], async ([liga, pre, idioma]) => {
+  durVozPre.value = 0
+  if (liga === false || !pre) return
+  const d = await duracaoComando(pre, idioma)
+  if (voiceCfg.value.pre === pre && voiceCfg.value.idioma === idioma) durVozPre.value = d || 0
+}, { immediate: true, deep: true })
+const minimoPrep = computed(() => durVozPre.value + presetDelay.value)
+const prepGroups = ref({})
+const linhasPrep = computed(() => {
+  const fases = fasesDoProtocolo(protocoloAtual()).map(f => f.fase)
+  if (fases.length < 2) return [{ chave: fases[0] || '_', primeira: true }]
+  // A sem contraste é um Start; as com contraste, o Start seguinte (a 1ª delas também tem o mínimo).
+  const com = fases.filter(f => f !== FASE_SEM_CONTRASTE)
+  return fases.map(f => ({ chave: f, primeira: f === FASE_SEM_CONTRASTE || f === com[0] }))
+})
+const prepEfetivo = (l) => {
+  if (!l) return minimoPrep.value
+  const v = prepGroups.value[l.chave]
+  const n = v == null ? null : Number(v)
+  return l.primeira ? Math.max(n ?? minimoPrep.value, minimoPrep.value) : (n ?? 0)
 }
-const atrasosNumericos = () => Object.fromEntries(Object.entries(atrasosFase.value).map(([f, v]) => [f, Number(v) || 0]))
-const dicaFases = `Fases com contraste: rodam num Start só, uma depois da outra. A 1ª entra após o Preset Delay; as outras, após o atraso mínimo de ${MIN_DELAY_FASES} s. O número na caixa é o tempo a mais (s) antes da fase.`
-const dicaCine = 'Tempo dos dados brutos (vídeo do raio X na aquisição; sem vídeo, estimado pelo comprimento) + Prep Group + Preset Delay Time (Voice Lights Timer), em segundos.'
+const textoPrep = (l) => prepEfetivo(l).toFixed(1)
+function definirPrep(l, v) { prepGroups.value = { ...prepGroups.value, [l.chave]: Number(v) } }
+const validarPrep = (l) => (t) => {
+  const r = validarNumero(0, 900, 1)(t)
+  if (r.erro) return r
+  if (l.primeira && Number(r.valor) < Math.round(minimoPrep.value * 10) / 10) {
+    return { erro: `mínimo ${minimoPrep.value.toFixed(1)} s (comando de voz ${durVozPre.value.toFixed(1)} + delay mínimo ${presetDelay.value})` }
+  }
+  return r
+}
+function definirPreps(salvos, nome) {
+  const fases = fasesDoProtocolo(nome || props.exame?.protocolo).map(f => f.fase)
+  const chaves = fases.length < 2 ? [fases[0] || '_'] : fases
+  // Sem valor salvo: tempo comum da fase (contraste) ou automático (null = mínimo).
+  prepGroups.value = Object.fromEntries(chaves.map(c => [c, salvos?.[c] ?? (fases.length > 1 || c !== '_' ? prepPadraoDaFase(c) : null)]))
+}
+const prepsParaSalvar = () => Object.fromEntries(linhasPrep.value.map(l => [l.chave, prepGroups.value[l.chave] == null ? null : prepEfetivo(l)]))
+const dicaPrep = 'Prep Group: tempo (s) do Start Scan, que marca o início da injeção, até o raio X de cada fase. Mínimo da 1ª fase: comando de voz + delay mínimo (Preset Delay). Tempos comuns: arterial 30, portal/venosa 70, tardia 300. Se não der tempo, a fase entra com o delay mínimo depois da anterior.'
+const dicaCine = 'Tempo dos dados brutos (vídeo do raio X na aquisição; sem vídeo, estimado pelo comprimento) + Prep Group da 1ª fase, em segundos.'
 const kernelProt = ref('Body Standard')
 const opcoesKv = (kv) => (KV_SCOUT.includes(String(kv)) ? KV_SCOUT : [...KV_SCOUT, String(kv)])
 function validarLocal(t) {
@@ -1168,10 +1206,11 @@ function applyThickness() {
 .estado-resp.ligado { color: #f39c12; }
 .recons-lista { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .recons-fase { color: #aac4e6; font-size: 11px; text-align: left; margin-top: 2px; }
-.fases-delay { grid-column: span 2; }
-.fase-delay { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 4px; }
-.fase-delay .fase-nome { color: #cfe0f5; font-size: 12px; white-space: nowrap; }
-.fase-delay .data-pair-value { width: 70px; }
+.prep-fases { min-width: 0; grid-column: span 2; }
+.prep-fase { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 4px; }
+.prep-fase .fase-nome { color: #cfe0f5; font-size: 12px; white-space: nowrap; width: 90px; text-align: right; }
+.prep-fase .data-pair-value { width: 72px; flex: 0 0 auto; }
+.prep-fase .fase-min { color: #8aa0bd; font-size: 11px; white-space: nowrap; width: 100px; text-align: left; }
 .recons-lista .toggle-btn { width: 100%; display: block; margin: 0; padding: 4px 8px; background: rgba(0,0,0,.25); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 4px; cursor: pointer; font-size: var(--gama-font, 13px); }
 .recons-lista .toggle-btn.active { background: #f39c12; color: #000; font-weight: bold; border-color: #f39c12; }
 .recons-lista .toggle-btn:disabled { cursor: not-allowed; opacity: .85; }

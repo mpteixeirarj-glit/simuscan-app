@@ -476,18 +476,25 @@ Tela que abre no **Accept** do protocolo do exame (`src/components/gama/partials
 no mesmo formato da aquisição do scout; no lugar do topograma fica o painel **Axial Images**.
 
 - **Nada aparece antes do Start Scan** (como o topograma no scout). O "play" é o próprio Start Scan.
-- **Um Start:** voz Pre → Preset Delay (+ Prep Group no 1º) → raio X com o vídeo de **dados brutos** (`rawdata.<exame>.mp4`,
+- **Um Start:** voz Pre → espera até o **Prep Group** → raio X com o vídeo de **dados brutos** (`rawdata.<exame>.mp4`,
   poucos cortes; exposição = duração dele) → voz Post → **3 s** → as **reconstruções** (vídeos maiores), uma depois da
   outra, com **1,5 s** entre elas. Abaixo do vídeo, como no Retro Recon: barra de % e "imagem X de N" (N = No. Img).
 - O raio X só começa quando o comando de voz termina de verdade (espera a fala até 8 s a mais).
+- **Prep Group** (aba de preparo do protocolo do exame; v0.30.0, regra do dono) = tempo do **Start Scan** (início da injeção)
+  até o raio X de **cada fase**. É onde o usuário coloca o tempo.
+  - Sem contraste (e exames de uma fase sem contraste): automático = **áudio do comando de voz + delay mínimo**.
+  - Tempos mais comuns que já vêm preenchidos: **arterial 30 s, portal/venosa 70 s, tardia 300 s**.
+  - **Delay mínimo = Preset Delay Time** (Voice Lights Timer, padrão 3 s). A 1ª fase de cada Start não aceita menos que
+    voz + delay mínimo (a caixa recusa com o motivo); as fases seguintes, se o tempo não der, entram no fim do raio X
+    anterior + delay mínimo ("minimum delay").
+  - Cine Duration = dados brutos + Prep Group da 1ª fase.
 - **Recons** (aba de reconstrução do protocolo do exame): até 3 por fase, já preenchidas pelo catálogo; o aluno liga e
-  desliga cada uma (pelo menos uma por fase). Também ficam salvas no Protocol Manager.
+  desliga cada uma (pelo menos uma por fase). Recons e Prep Group também ficam salvos no Protocol Manager.
 - **Várias fases** (pedido do dono): a fase **sem contraste** é um Start (dados brutos → 3 s → reconstruções). As fases
-  **com contraste** vêm juntas no Start seguinte: depois da voz, os dados brutos de cada fase em sequência — a 1ª após o
-  Preset Delay, as outras após o **atraso mínimo de 2,5 s** — mais o tempo que o usuário somar em **Phase Delay**
-  (aba de preparo). Depois, 3 s e as reconstruções de cada fase em sequência.
-  Ex. do dono (TX ABD PLV, 4 fases): Start 1 = rawdata + mediastino + pulmão (+ osso, se ligado); Start 2 = rawdata arterial,
-  portal e tardia em sequência, depois as reconstruções de cada fase.
+  **com contraste** vêm juntas no Start seguinte: depois da voz, os dados brutos de cada fase no seu Prep Group, em
+  sequência; depois, 3 s e as reconstruções de cada fase em sequência.
+  Ex. do dono (TX ABD PLV, 4 fases): Start 1 = rawdata + mediastino + pulmão (+ osso, se ligado); Start 2 = rawdata arterial
+  (30 s), portal (70 s) e tardia (300 s), depois as reconstruções de cada fase.
 - Sem o vídeo: "Vídeo em produção" e tempo estimado (40 mm × pitch 0,984 ÷ 0,6 s ≈ 65,6 mm/s). Todas as fases usam o mesmo
   `rawdata` do exame.
 - Depois da aquisição, abas para ver uma imagem (o meio da série) de cada reconstrução pronta.
