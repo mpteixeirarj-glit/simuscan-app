@@ -288,7 +288,7 @@
         <div class="action-buttons-right">
           <button class="toggle-btn" :class="{ active: priorityRecon }" title="Priority Recon (reconstrução prioritária): a reconstrução desta série passa na frente das outras na fila." @click="priorityRecon = !priorityRecon">Priority Recon</button>
           <button class="toggle-btn" :class="{ active: autoScan }" title="Auto Scan (aquisição automática): a série seguinte começa sozinha, sem apertar Start Scan de novo." @click="autoScan = !autoScan">Auto Scan</button>
-          <button class="accept" :title="exame ? 'Accept (aceitar): confirma as séries deste exame. O protocolo salvo não muda.' : 'Accept (aceitar): salva as alterações no protocolo; valem nos exames até você sair do SimuScan.'" @click="acceptEdit">Accept</button>
+          <button class="accept" :title="exame ? 'Accept (aceitar): confirma as séries deste exame e abre a aquisição das imagens. O protocolo salvo não muda.' : 'Accept (aceitar): salva as alterações no protocolo; valem nos exames até você sair do SimuScan.'" @click="acceptEdit">Accept</button>
         </div>
       </div>
     </div>
@@ -459,8 +459,8 @@
     <!-- Success Modal -->
     <div class="modal" v-show="showSuccessModal">
       <div class="modal-content">
-        <h3>{{ exame ? '✓ Séries do exame confirmadas' : '✓ Protocolo salvo com sucesso!' }}</h3>
-        <p>{{ exame ? 'A aquisição das séries do exame é a próxima etapa do simulador (em breve).' : 'As alterações foram salvas no protocolo e aparecem nos exames simulados até você sair do SimuScan.' }}</p>
+        <h3>✓ Protocolo salvo com sucesso!</h3>
+        <p>As alterações foram salvas no protocolo e aparecem nos exames simulados até você sair do SimuScan.</p>
         <button title="Fecha o aviso." @click="showSuccessModal = false">OK</button>
       </div>
     </div>
@@ -544,7 +544,7 @@ function dicaOpcao(grupo, v) {
   if (grupo === 'pitch') { const [p, vel] = v.split(' '); return `Pitch ${p} e velocidade da mesa de ${vel} mm por volta. Pitch maior: exame mais rápido e menos dose.` }
   return v
 }
-const emit = defineEmits(['voltar', 'marcacao', 'bolus'])
+const emit = defineEmits(['voltar', 'marcacao', 'bolus', 'aceitar'])
 
 const router = useRouter()
 const BASE_URL = import.meta.env.BASE_URL
@@ -691,8 +691,8 @@ function cancelEdit() {
 function acceptEdit() {
   const tab = currentTab.value
   if (tab === 'service') { showEditor.value = false; return }
-  // No exame, o Accept confirma só as séries deste exame: o protocolo salvo não muda.
-  if (props.exame) { showSuccessModal.value = true; return }
+  // No exame, o Accept confirma só as séries deste exame (o protocolo salvo não muda) e abre a aquisição.
+  if (props.exame) { emit('aceitar', planoDoExame()); return }
   const lista = listaDaAba(tab)
   const idx = selectedIndex.value
   const updated = {
@@ -717,6 +717,21 @@ function acceptEdit() {
   salvarProtocolos()
   showSuccessModal.value = true
   setTimeout(() => { showSuccessModal.value = false; showEditor.value = false }, 1500)
+}
+
+// Plano da aquisição do exame: as séries e os parâmetros como estão no editor.
+function planoDoExame() {
+  return {
+    protocolo: editorProtocol.value?.name || props.exame?.protocolo,
+    series: seriesData.value.map(x => ({ ...x })),
+    voz: { ...voiceCfg.value },
+    prepGroup: Number(prepGroup.value) || 0,
+    autoScan: autoScan.value,
+    dir: dir.value,
+    posIdx: posIdx.value,
+    anatRef: anatRef.value,
+    toggles: { ...toggles.value }
+  }
 }
 
 function pedirRestauracao() {
@@ -752,6 +767,18 @@ onMounted(() => {
   if (props.exame.anatRef) anatRef.value = props.exame.anatRef
   if (props.exame.toggles) toggles.value = { ...toggles.value, ...props.exame.toggles }
   if (props.exame.voz) voiceCfg.value = { ...configVozPadrao(), ...props.exame.voz }
+  // Voltando da aquisição do exame: as séries e os ajustes ficam como estavam no Accept.
+  const anterior = props.exame.plano
+  if (anterior) {
+    if (anterior.series?.length) seriesData.value = anterior.series.map(x => ({ ...x }))
+    if (anterior.voz) voiceCfg.value = { ...configVozPadrao(), ...anterior.voz }
+    prepGroup.value = Number(anterior.prepGroup || 0).toFixed(1)
+    autoScan.value = !!anterior.autoScan
+    dir.value = anterior.dir ?? dir.value
+    posIdx.value = anterior.posIdx ?? posIdx.value
+    anatRef.value = anterior.anatRef ?? anatRef.value
+    toggles.value = { ...toggles.value, ...(anterior.toggles || {}) }
+  }
   // A marcação no topograma define o Start/End da série 1 desde o início.
   vistaTopo.value = imagensScout.value[0] ?? null
   if (props.exame.bolus) {
