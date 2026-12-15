@@ -86,10 +86,17 @@ export function reconsDoProtocolo(nome) {
   return fasesDoProtocolo(nome).flatMap(f => f.videos.slice(0, MAX_RECONS))
 }
 
-// Exames com várias fases: a fase sem contraste é um Start; as fases com contraste vêm juntas no Start seguinte,
-// uma depois da outra, separadas pelo atraso mínimo (deslocamento da mesa) + o tempo que o usuário acrescentar.
+// Exames com várias fases: a fase sem contraste é um Start; as fases com contraste vêm juntas no Start seguinte.
+// Prep Group de cada fase = tempo do Start Scan (início da injeção) até o raio X daquela fase. Tempos mais comuns
+// (dono): arterial 30 s, portal/venosa 70 s, tardia 300 s. Sem contraste: automático = áudio da voz + delay mínimo.
 export const FASE_SEM_CONTRASTE = 'Sem contraste'
-export const MIN_DELAY_FASES = 2.5
+export function prepPadraoDaFase(fase) {
+  const f = String(fase || '')
+  if (/arterial/i.test(f)) return 30
+  if (/portal|venosa|nefrogr/i.test(f)) return 70
+  if (/tardia|excretora/i.test(f)) return 300
+  return null
+}
 /** Grupos de fases (índices) que rodam num mesmo Start: [[sem contraste], [fases com contraste]]. */
 export function gruposDeFases(fases) {
   const sem = fases.map((f, i) => (f.fase === FASE_SEM_CONTRASTE ? i : -1)).filter(i => i >= 0)

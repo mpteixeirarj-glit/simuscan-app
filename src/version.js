@@ -22,11 +22,22 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.29.0'
+export const APP_VERSION = 'v0.30.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.30.0', data: '2026-12-15', titulo: "Gama: Prep Group de cada fase do exame",
+    itens: [
+      { tipo: 'Simulação', texto: "Prep Group agora é o tempo do Start Scan (início da injeção) até o raio X de cada fase, um para cada fase do exame." },
+      { tipo: 'Conteúdo', texto: "Fases com contraste já vêm com os tempos mais comuns: arterial 30 s, portal/venosa 70 s e tardia 300 s." },
+      { tipo: 'Simulação', texto: "Fase sem contraste: o Prep Group é automático, a soma do comando de voz com o delay mínimo (Preset Delay, padrão 3 s); valor menor que o mínimo é recusado com o motivo." },
+      { tipo: 'Simulação', texto: "Se o tempo de uma fase não der depois da anterior, ela entra com o delay mínimo; a tela avisa \"minimum delay\"." },
+      { tipo: 'Visual', texto: "Abaixo do vídeo, a contagem até o raio X de cada série, com o Prep Group; More Info mostra o Prep Group e o delay de cada série." },
+      { tipo: 'Correção', texto: "Saiu a caixa Phase Delay: o tempo das fases fica só no Prep Group, como no equipamento. Cine Duration = dados brutos + Prep Group da 1ª fase." }
+    ]
+  },
   {
     versao: 'v0.29.0', data: '2026-12-15', titulo: "Gama: dados brutos, reconstruções e várias fases na aquisição",
     itens: [
