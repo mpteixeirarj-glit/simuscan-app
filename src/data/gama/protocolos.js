@@ -5,8 +5,9 @@
 import { reactive } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
-import { formatarLocal } from '@/data/gama/posicionamento.js'
-import { SOBE, DESCE } from '@/data/gama/coordenadas.js'
+import { formatarLocal, lerLocal } from '@/data/gama/posicionamento.js'
+import { SOBE, DESCE, scoutPadrao, posicaoDoY } from '@/data/gama/coordenadas.js'
+import { REFERENCIA_DA_REGIAO, REFERENCIAS, calibracaoDe } from '@/data/gama/calibracaoTopogramas.js'
 
 export const REGIOES_PROTOCOLO = [
   { area: 'cranio',  numero: 1, nome: 'Crânio' },
@@ -18,8 +19,8 @@ export const REGIOES_PROTOCOLO = [
 ]
 
 // [número, nome, SFOV, região do topograma (ver topogramas.js), tamanho do scout em mm, comando de voz]
-// Scout (= topograma): começa no ponto zero (0.0 mm) e vai até o fim da estrutura estudada (tamanhos do dono, 14/12/2026;
-// mesa de até 1500 mm). Sentido: crânio (1.x) sobe; as outras regiões descem (coordenadas.js).
+// Scout (= topograma): começa 60 mm antes do ponto zero (referência anatômica da região) e termina no tamanho abaixo
+// depois dele (tamanhos do dono, 14/12/2026; mesa de até 1500 mm). Sentido: crânio (1.x) sobe; as outras descem.
 // Comando de voz: os protocolos de tronco já vêm com Inspiration / Breathe; os outros, sem voz.
 const TABELA = [
   ['1.1', 'CRANIO ROTINA', 'Head', 'cranio', 300, false],
@@ -89,20 +90,35 @@ export const RECON_PADRAO = () => ({ reconType: 'Standard', kernel: 'Body Standa
 /** Sentido padrão do scout pela região: crânio sobe (de baixo para cima); as outras descem. */
 export const sentidoDaRegiao = (regiao) => (regiao === 'cranio' ? SOBE : DESCE)
 
-// Start/End padrão do exame (série 1), no mesmo sentido do scout e dentro dele.
-// Crânio (imagem de crânio): começa logo abaixo da base do crânio e termina 3 mm acima da calota (posições tiradas das
-// imagens de topograma: base do crânio a 62% da altura, calota a 4%; 3 mm ≈ 1% num scout de 300 mm).
-// Outras regiões: a metade do meio do scout (25% a 75%), até o dono definir os limites anatômicos de cada uma.
-const FAIXA_CRANIO = { base: 0.62, topo: 0.03 }
-const FAIXA_GERAL = { base: 0.75, topo: 0.25 }
-export function faixaExamePadrao(topograma, scoutMm, sentido) {
-  const f = topograma === 'cranio' ? FAIXA_CRANIO : FAIXA_GERAL
-  // Posição (mm) de uma altura da imagem: topo do scout = End se sobe, Start (0) se desce.
-  const topo = sentido === SOBE ? scoutMm : 0
-  const pos = (y) => topo - scoutMm * y
-  const inferior = formatarLocal(pos(f.base)), superior = formatarLocal(pos(f.topo))
+// Start/End padrão do exame (série 1), em mm a partir do ponto zero (referência anatômica), no sentido do scout.
+// Crânio (1.x): começa logo abaixo da base do crânio e termina 3 mm acima da calota. As alturas vêm da imagem de
+// crânio (base do crânio a 62% da altura, calota a 4%) convertidas pela calibração dela: I24.00 → S118.00.
+// Outras regiões: a metade do meio da parte do scout que a imagem mostra, até o dono definir os limites de cada uma.
+const ANATOMIA_CRANIO = { base: 0.62, calota: 0.04, folgaMm: 3 }
+const redondo = (mm) => formatarLocal(Math.round(mm))
+export function faixaExamePadrao(topograma, scoutMm, sentido, regiao) {
+  const cranio = regiao === 'cranio' || topograma === 'cranio' || topograma === 'face'
+  const ref = REFERENCIA_DA_REGIAO[topograma] || 'om'
+  const calib = calibracaoDe(cranio ? 'cranio' : topograma, cranio ? 'om' : ref)
+  let inferior, superior
+  if (cranio && calib) {
+    inferior = posicaoDoY(ANATOMIA_CRANIO.base, calib)
+    superior = posicaoDoY(ANATOMIA_CRANIO.calota, calib) + ANATOMIA_CRANIO.folgaMm
+  } else {
+    const sc = scoutPadrao(scoutMm, sentido)
+    const ini = lerLocal(sc.startLoc), fim = lerLocal(sc.endLoc)
+    let topo = Math.max(ini, fim), base = Math.min(ini, fim)
+    if (calib) {
+      // Só a parte do scout que aparece na imagem.
+      const t = Math.min(topo, posicaoDoY(0, calib)), b = Math.max(base, posicaoDoY(1, calib))
+      if (t > b) { topo = t; base = b }
+    }
+    const quarto = (topo - base) / 4
+    superior = topo - quarto
+    inferior = base + quarto
+  }
   // O exame anda no mesmo sentido do scout: sobe = começa embaixo; desce = começa em cima.
-  return sentido === SOBE ? { start: inferior, end: superior } : { start: superior, end: inferior }
+  return sentido === SOBE ? { start: redondo(inferior), end: redondo(superior) } : { start: redondo(superior), end: redondo(inferior) }
 }
 
 const regiaoDoNumero = (numero) => REGIOES_PROTOCOLO.find(r => String(r.numero) === String(numero).split('.')[0])?.area
@@ -118,7 +134,7 @@ function padraoGama() {
     return {
       ...MODELO, ...POSICIONAMENTO_PADRAO(), ...RECON_PADRAO(),
       name: `${numero} ${nome}`, numero, regiao, topograma, sfov, scoutMm, scoutSentido,
-      ...faixaExamePadrao(topograma, scoutMm, scoutSentido),
+      ...faixaExamePadrao(topograma, scoutMm, scoutSentido, regiao),
       ...(comVoz ? { voz: vozPadraoTronco() } : {})
     }
   })
@@ -133,10 +149,15 @@ export function scoutDoProtocolo(nome) {
   const p = acharProtocolo(nome)
   const padrao = PADRAO_POR_NUMERO[p?.numero] || {}
   const voz = p?.voz?.pre && p?.voz?.pos ? { ...p.voz } : (padrao.comVoz ? vozPadraoTronco() : null)
+  const topograma = padrao.topograma || p?.topograma
+  const referencia = REFERENCIA_DA_REGIAO[topograma] || (p?.regiao === 'cranio' ? 'om' : null)
   return {
     scoutMm: p?.scoutMm || padrao.scoutMm || 500,
     sentido: p?.scoutSentido || sentidoDaRegiao(p?.regiao),
-    topograma: padrao.topograma || p?.topograma,
+    topograma,
+    // Ponto zero do protocolo: chave (calibracaoTopogramas.js) e nome para mostrar.
+    referencia,
+    nomeReferencia: REFERENCIAS[referencia] || '',
     voz
   }
 }

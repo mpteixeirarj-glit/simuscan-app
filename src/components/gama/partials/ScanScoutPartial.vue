@@ -39,7 +39,8 @@
         :topograma="topograma"
         :imagens="imagensProntas"
         :progresso="progresso"
-        :sentidos="series.map(s => sentidoDaFaixa(s.startLoc, s.endLoc))"
+        :faixas="series"
+        :referencia="topograma?.nomeReferencia"
         v-model:vista="imagemVista"
       />
     </div>
@@ -202,7 +203,6 @@ import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import { tocarComando, pararVoz, duracaoComando, nomeComando, IDIOMAS } from '@/data/gama/comandosVoz.js'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
 import { MESA_MAX_MM } from '@/data/gama/protocolos.js'
-import { sentidoDaFaixa } from '@/data/gama/coordenadas.js'
 import { KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX } from '@/data/gama/posicionamento.js'
 
 const props = defineProps({

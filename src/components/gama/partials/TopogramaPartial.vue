@@ -25,7 +25,8 @@
           <div class="dado"><span>Sexo</span><strong>{{ patient.sex }}</strong></div>
           <div class="dado"><span>Médico</span><strong>{{ patient.physician }}</strong></div>
           <div class="dado"><span>Protocolo</span><strong>{{ patient.protocol }}</strong></div>
-          <div class="dado" :title="`Scout do protocolo: começa no ponto zero (0.0) e vai até o fim da estrutura estudada, ${sentido === SOBE ? 'de baixo para cima (sobe)' : 'de cima para baixo (desce)'}. Se você inverter Start/End, o scout segue o que estiver na grade.`"><span>Scout do protocolo</span><strong>0.0 → {{ sentido === SOBE ? 'S' : 'I' }}{{ scoutMm }} mm {{ sentido === SOBE ? '↑' : '↓' }}</strong></div>
+          <div class="dado" :title="`Scout do protocolo: começa 60 mm antes do ponto zero e vai até ${scoutMm} mm depois dele, ${sentido === SOBE ? 'de baixo para cima (sobe)' : 'de cima para baixo (desce)'}. Se você mudar ou inverter Start/End, o scout segue o que estiver na grade.`"><span>Scout do protocolo</span><strong>{{ padraoTxt }} {{ sentido === SOBE ? '↑' : '↓' }}</strong></div>
+          <div v-if="pp.nomeReferencia" class="dado" title="Ponto zero: referência anatômica onde o laser é alinhado e a mesa é zerada. S = acima dele (para a cabeça); I = abaixo (para os pés)."><span>Ponto zero</span><strong>{{ pp.nomeReferencia }}</strong></div>
         </div>
       </section>
 
@@ -90,7 +91,7 @@
       </table>
       <p class="dica-grade">
         <span v-if="aviso" class="aviso-campo" role="alert">⚠ {{ aviso }}</span>
-        <span v-else>O scout começa em 0.0 mm. Start/End/mA: digite e tecle <kbd>Enter</kbd>. Mesa até {{ MESA_MAX_MM }} mm; um scout maior que o do protocolo usa um topograma maior, só neste exame.</span>
+        <span v-else>Posições em mm a partir do ponto zero (S = para a cabeça, I = para os pés). Start/End/mA: digite e tecle <kbd>Enter</kbd>. Mesa até {{ MESA_MAX_MM }} mm; um scout maior que o do protocolo usa um topograma maior, só neste exame.</span>
       </p>
     </div>
 
@@ -145,17 +146,19 @@ const cabecalho = computed(() => [
 
 let _rowId = 0
 const copiaVoz = (v) => (v ? { ...v } : null)
-// Todo scout começa no ponto zero (0.0) e vai até o fim da estrutura do protocolo (scoutMm), no sentido do protocolo:
-// crânio sobe (End S…), as outras regiões descem (End I…). Ver coordenadas.js.
+// Ponto zero = referência anatômica da região (linha OM, fúrcula…). O scout começa 60 mm antes dele e termina no
+// tamanho do protocolo (scoutMm) depois dele, no sentido do protocolo: crânio sobe (I60 → S300), as outras regiões
+// descem (ex.: S60 → I500). Ver coordenadas.js.
 const scoutMm = pp.scoutMm || 500
 const sentido = pp.sentido || DESCE
+const padraoTxt = (() => { const sc = scoutPadrao(scoutMm, sentido); return `${sc.startLoc} → ${sc.endLoc}` })()
 const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', ...scoutPadrao(scoutMm, sentido), kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
 
 // Caixas da grade (Enter aceita). Posição: S/I + mm (número sem letra = no sentido do protocolo), mesa de 0 a 1500 mm.
 const aviso = ref('')
 function validarLocal(t) {
   const m = /^([SI])?\s*(\d+(?:[.,]\d+)?)$/i.exec(String(t).trim())
-  if (!m) return { erro: 'use S ou I seguido da posição em mm (ex.: I300); o scout começa em 0.0' }
+  if (!m) return { erro: 'use S ou I seguido da posição em mm a partir do ponto zero (ex.: S60 ou I300)' }
   const mm = parseFloat(m[2].replace(',', '.'))
   if (mm > MESA_MAX_MM) return { erro: `a mesa vai até ${MESA_MAX_MM} mm` }
   return { valor: formatarLocal((m[1] || (sentido === SOBE ? 'S' : 'I')).toUpperCase() === 'S' ? mm : -mm) }

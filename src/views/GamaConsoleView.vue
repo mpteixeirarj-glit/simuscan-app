@@ -264,9 +264,9 @@ const ajustesDoProtocolo = computed(() => {
   // Tudo vem do protocolo (o mesmo do Protocol Manager, com as edições salvas): scout, voz, posição e botões.
   const nome = state.currentPatient?.protocol
   const p = acharProtocolo(nome)
-  const { scoutMm, sentido, voz } = scoutDoProtocolo(nome)
+  const { scoutMm, sentido, voz, referencia, nomeReferencia } = scoutDoProtocolo(nome)
   const pos = { ...POSICIONAMENTO_PADRAO(), ...(p ? { dir: p.dir, posIdx: p.posIdx, anatRef: p.anatRef, toggles: p.toggles } : {}) }
-  return { scoutMm, sentido, voz, dir: pos.dir ?? 'HF', posIdx: pos.posIdx ?? 0, anatRef: pos.anatRef || 'OM', toggles: { ...POSICIONAMENTO_PADRAO().toggles, ...(pos.toggles || {}) } }
+  return { scoutMm, sentido, voz, referencia, nomeReferencia, dir: pos.dir ?? 'HF', posIdx: pos.posIdx ?? 0, anatRef: pos.anatRef || 'OM', toggles: { ...POSICIONAMENTO_PADRAO().toggles, ...(pos.toggles || {}) } }
 })
 const vozesDoProtocolo = computed(() =>
   state.vozProtocolo?.protocolo === state.currentPatient?.protocol ? state.vozProtocolo.vozes : null)

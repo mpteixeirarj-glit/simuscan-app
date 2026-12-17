@@ -7,11 +7,14 @@
 // protocolo não muda. Se a imagem maior ainda não estiver em imagens/, a tela usa a anterior da sequência (candidatos).
 // Cotovelos (6.3) usam a imagem do antebraço, que mostra a articulação, até haver uma imagem própria.
 import { acharProtocolo, scoutDoProtocolo } from '@/data/gama/protocolos.js'
+import { calibracaoDe, REFERENCIA_DA_REGIAO, REFERENCIAS } from '@/data/gama/calibracaoTopogramas.js'
+import { MARGEM_SCOUT } from '@/data/gama/coordenadas.js'
 
 // Região do topograma por região do corpo, para protocolos novos criados no Protocol Manager.
 export const TOPOGRAMA_DA_AREA = { cranio: 'cranio', torax: 'torax', abd_plv: 'abdplv', joelhos: 'mmii', pes: 'tornozeloPe', ombros: 'braco' }
 
-// mm: quanto do corpo a imagem mostra, a partir do início do scout (0.0 mm).
+// mm: tamanho de scout que a imagem atende (escolha da imagem maior). A posição da anatomia na imagem (ponto zero e
+// mm por altura) fica em calibracaoTopogramas.js.
 // ap/perfil: arquivos em imagens/, na ordem de preferência. reserva: região usada se nenhum arquivo carregar.
 export const REGIOES = {
   face:         { nome: 'Face',                         mm: 250,  ap: ['face-ap.jpg'],                 perfil: ['face-perfil.jpg'],              reserva: 'cranio' },
@@ -98,21 +101,25 @@ export function regiaoDoTopograma(protocolo) {
 
 /**
  * Topograma do protocolo para um scout de `comprimentoMm` (omitido = imagem da região do protocolo).
- * Devolve { nome, chave, mm, ampliado, AP, Perfil, candidatos: { AP: [{url, nome}], Perfil: [...] } } ou null.
+ * Devolve { nome, chave, mm, ampliado, referencia, nomeReferencia, AP, Perfil,
+ *   candidatos: { AP: [{url, nome, calib}], Perfil: [...] } } ou null (calib = { zero, alturaMm } da imagem).
  */
 export function topogramaDoProtocolo(protocolo, comprimentoMm) {
   const base = regiaoDoTopograma(protocolo)
   if (!base || !REGIOES[base]) return null
   const cadeia = CADEIAS[base] || [base]
   const mm = Number(comprimentoMm) || 0
-  let idx = mm > 0 ? cadeia.findIndex(k => REGIOES[k].mm >= mm) : 0
+  // O scout padrão mede o tamanho do protocolo + a margem antes do zero (60 mm): isso ainda é a imagem da região.
+  let idx = mm > 0 ? cadeia.findIndex(k => REGIOES[k].mm + MARGEM_SCOUT >= mm) : 0
   if (idx < 0) idx = cadeia.length - 1
   // Do escolhido para trás na sequência, depois as reservas: a primeira imagem que carregar é a usada.
   const ordem = []
   for (let i = idx; i >= 0; i--) ordem.push(cadeia[i])
   for (let r = REGIOES[base].reserva; r && !ordem.includes(r); r = REGIOES[r].reserva) ordem.push(r)
   const pasta = import.meta.env.BASE_URL + 'imagens/'
-  const lista = (vista) => ordem.flatMap(k => REGIOES[k][vista].map(arq => ({ url: pasta + encodeURIComponent(arq), nome: REGIOES[k].nome })))
+  // Ponto zero do protocolo: cada imagem diz onde ele fica nela (calibracaoTopogramas.js).
+  const referencia = (acharProtocolo(protocolo) && scoutDoProtocolo(protocolo).referencia) || REFERENCIA_DA_REGIAO[base]
+  const lista = (vista) => ordem.flatMap(k => REGIOES[k][vista].map(arq => ({ url: pasta + encodeURIComponent(arq), nome: REGIOES[k].nome, calib: calibracaoDe(k, referencia) })))
   const candidatos = { AP: lista('ap'), Perfil: lista('perfil') }
   const escolhida = REGIOES[cadeia[idx]]
   return {
@@ -120,6 +127,8 @@ export function topogramaDoProtocolo(protocolo, comprimentoMm) {
     chave: cadeia[idx],
     mm: escolhida.mm,
     ampliado: idx > 0,
+    referencia,
+    nomeReferencia: REFERENCIAS[referencia] || '',
     AP: candidatos.AP[0].url,
     Perfil: candidatos.Perfil[0].url,
     candidatos
