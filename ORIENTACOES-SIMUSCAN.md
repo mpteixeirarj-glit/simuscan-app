@@ -546,8 +546,8 @@ Pendências desta tela:
   seção "Direitos autorais" nos dois README; regra no `CLAUDE.md`.
 - Segredos no histórico: nenhum segredo de verdade. A configuração web do Firebase (chave `AIza…`) ficou escrita em
   `src/firebase.js` de 14/08 a 18/08/2026 (commits f840856 → edbfeda). Ela não é segredo, mas fica pública para sempre.
-- `.gitignore` não cobre `.env.production`/`.env.*` (fora `.env.example`), `*.pem` e `*.key` (só relatado).
-- `npm audit`: 2 críticas, 8 altas, 2 médias; nenhuma chega ao app publicado (o app só usa Firebase Auth). O
-  `npm audit fix` subiria versões minor (Firebase, Vite), então não foi aplicado.
+- `.gitignore` não cobria `.env.production`/`.env.*` (fora `.env.example`), `*.pem` e `*.key`: corrigido na v0.30.1.
+- `npm audit`: 2 críticas, 8 altas, 2 médias; nenhuma chegava ao app publicado (o app só usa Firebase Auth).
+  Na v0.30.1 (com ordem do dono) as bibliotecas foram atualizadas (Firebase 13, Vue, Vite...): 0 vulnerabilidades.
 - Firebase: só Auth; sem regras no repositório. Sourcemaps desligados. Workflow sem vazamento de secrets.
 
