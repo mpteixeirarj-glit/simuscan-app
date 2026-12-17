@@ -4,6 +4,13 @@ Thumbs.db
 site teste/
 node_modules/
 dist/
+# Variáveis e chaves: nunca vão para o repositório (só o modelo .env.example)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+serviceAccount*.json
+*credentials*.json
