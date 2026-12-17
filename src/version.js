@@ -22,11 +22,17 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.30.0'
+export const APP_VERSION = 'v0.30.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.30.1', data: '2026-12-17', titulo: "Atualização de segurança das bibliotecas",
+    itens: [
+      { tipo: 'Correção', texto: "Bibliotecas do SimuScan atualizadas (Firebase 13, Vue, Vite e outras), sem nenhum alerta de segurança conhecido. O simulador funciona igual." }
+    ]
+  },
   {
     versao: 'v0.30.0', data: '2026-12-15', titulo: "Gama: Prep Group de cada fase do exame",
     itens: [
