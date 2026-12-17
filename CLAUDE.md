@@ -44,30 +44,54 @@ abas, setas e itens clicáveis com cara de botão):
 5. `npm run build` roda `scripts/checar-dicas.mjs` e **FALHA** se algum botão do console Gama ficar sem dica.
    Ao revisar outro console (ex.: Sigma), acrescente as pastas dele em `ALVOS` no script. Não desligue a checagem.
 
-## Regra permanente: scout (topograma) e coordenadas da mesa
+## Regra permanente: scout (topograma), ponto zero e coordenadas da mesa
 
-Scout e topograma são o mesmo procedimento. Código: `src/data/gama/coordenadas.js` (uma função para cada regra abaixo).
-1. **Ponto zero = onde o scout começa a ser adquirido.** O Start de todo scout é 0.0. Posições da mesa em mm a partir
-   dele: **S** = superior (para a cabeça), **I** = inferior (para os pés). A mesa vai até **1500 mm** (`MESA_MAX_MM`).
-2. **Sentido do scout pela região:**
-   - **crânio (todos os 1.x) sobe**, de baixo para cima: Start S0.00 → End S<tamanho>; a imagem aparece de baixo para cima;
-   - **as outras regiões descem**, de cima para baixo: Start S0.00 → End I<tamanho>; a imagem aparece de cima para baixo.
-3. **O que estiver no protocolo manda.** Se o sentido ou o tamanho do scout forem mudados ou invertidos (no Protocol Manager,
-   aba de preparo, "Scout"; ou na grade do Scout do exame), o scout segue: End acima do Start = sobe; abaixo = desce.
-4. **Na imagem do topograma o topo é sempre o lado da cabeça:** o ponto mais alto do scout fica no topo e o mais baixo na
-   base, qualquer que seja o sentido da aquisição.
-5. **Start/End do exame** (série 1) ficam no mesmo sentido do scout e são a marcação inicial no topograma:
-   - crânio: começa logo abaixo da base do crânio e termina 3 mm acima da calota (scout de 300 mm: **S114.00 → S291.00**);
-   - outras regiões: a metade do meio do scout, até o dono definir os limites anatômicos de cada uma.
-   Mudar o tamanho ou o sentido do scout leva o Start/End junto (mesma anatomia, contada a partir do topo da imagem).
-6. **Tamanho de cada protocolo:** tabela em `src/data/gama/protocolos.js` ("tamanho do scout em mm"; completa no
-   `ORIENTACOES-SIMUSCAN.md`, seção 7). Protocolo novo: definir o tamanho; se não souber, perguntar ao dono.
-7. **Scout maior que o do protocolo → topograma maior**: a imagem é escolhida pelo tamanho real do scout, na sequência
-   de imagens da região (`CADEIAS` e `REGIOES[].mm` em `src/data/gama/topogramas.js`). Vale só naquele exame. Se a
-   imagem maior ainda não estiver em `imagens/`, a tela usa a anterior da sequência.
-8. **Comando de voz não é obrigatório** para fazer o scout (sem aviso, sem bloqueio). Os protocolos que precisam
-   (tronco: tórax, abdome, pelve, TX ABD PLV, colunas dorsal/lombar, cardíacos, angios, urografia, entero, colono,
-   biópsia, corpo inteiro, densitometria) já vêm com Pre Inspiration / Post Breathe; os outros vêm sem voz.
+Vale para o Gama e para qualquer console futuro (Sigma, Kappa…). Scout e topograma são o mesmo procedimento.
+Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogramas.js` e `src/data/gama/protocolos.js`.
+
+1. **Ponto zero = referência anatômica.** Como no equipamento real: o técnico posiciona o paciente, alinha o laser no
+   ponto de referência da região e aperta o botão de zerar (reset). Toda posição da mesa é contada a partir dele.
+2. **S e I:** S = superior ao zero, **sempre em direção à cabeça**; I = inferior ao zero, **sempre em direção aos pés**
+   (vale para qualquer posição do paciente e qualquer sentido do scout). Mesa até **1500 mm** (`MESA_MAX_MM`).
+3. **Ponto zero de cada região** (confirmado pelo dono em 17/12/2026; `REFERENCIA_DA_REGIAO`):
+
+   | Região | Ponto zero |
+   |---|---|
+   | Crânio e face (todos os 1.x) | linha orbitomeatal (OM) |
+   | Pescoço e coluna cervical | meato acústico externo (linha OM) |
+   | Tórax, coluna torácica, aorta, TX ABD PLV, biópsia | fúrcula esternal |
+   | Abdome, abdome e pelve, lombar, urografia, entero, colono, densitometria | apêndice xifoide |
+   | Pelve/bacia/quadril, MMII, coxa | crista ilíaca |
+   | Corpo inteiro | vértice do crânio |
+   | Joelhos, TAGT, pernas | ápice da patela |
+   | Tornozelo e pé | maléolos |
+   | Ombros e braço | acrômio |
+   | Cotovelo e antebraço | epicôndilos |
+   | Punho e mão | processo estiloide do rádio |
+
+4. **O scout começa um pouco antes do zero e termina no tamanho do protocolo depois dele.** A margem antes do zero é
+   **60 mm em todas as regiões** (`MARGEM_SCOUT`); o tamanho de cada protocolo está na tabela de `protocolos.js`
+   ("tamanho do scout em mm"; completa no `ORIENTACOES-SIMUSCAN.md`, seção 7). Protocolo novo: definir o tamanho; se não
+   souber, perguntar ao dono.
+5. **Sentido padrão:** crânio (1.x) **sobe**, de baixo para cima: **I60.00 → S300.00** (começa na ponta do queixo e pega
+   parte do pescoço); as outras regiões **descem**, de cima para baixo (ex.: tórax **S60.00 → I500.00**).
+   Corpo inteiro: o fim é limitado para caber na mesa (S60.00 → I1440.00).
+6. **O que estiver no protocolo manda.** Se o sentido ou o tamanho do scout forem mudados ou invertidos (Protocol Manager,
+   aba de preparo, "Scout"; ou a grade do Scout do exame), o scout segue: End acima do Start = sobe; abaixo = desce.
+   A imagem aparece no mesmo sentido, a partir do Start; o que o scout não varreu fica preto.
+7. **Imagem do topograma:** o topo é sempre o lado da cabeça. Cada imagem tem uma calibração (`calibracaoTopogramas.js`):
+   a altura de cada ponto de referência na imagem e quantos mm do corpo ela mostra. Uma linha amarela tracejada marca o
+   ponto zero. Imagem nova: medir esses valores nela e conferir (os provisórios estão marcados no arquivo).
+8. **Start/End do exame** (série 1) são contados a partir do zero e são a marcação inicial no topograma, no sentido do
+   scout. Mudar o tamanho ou o sentido do scout NÃO muda o Start/End (o zero é o mesmo; muda só o quanto o scout cobre).
+   - crânio: logo abaixo da base do crânio até 3 mm acima da calota: **I24.00 → S118.00**;
+   - outras regiões: a metade do meio da parte do scout que a imagem mostra, até o dono definir os limites de cada uma.
+9. **Scout maior que o do protocolo → topograma maior**: a imagem é escolhida pelo tamanho real do scout (tamanho do
+   protocolo + 60 mm ainda é a imagem da região), na sequência `CADEIAS`/`REGIOES[].mm` de `topogramas.js`. Vale só
+   naquele exame. Se a imagem maior ainda não estiver em `imagens/`, a tela usa a anterior da sequência.
+10. **Comando de voz não é obrigatório** para fazer o scout (sem aviso, sem bloqueio). Os protocolos que precisam
+    (tronco: tórax, abdome, pelve, TX ABD PLV, colunas dorsal/lombar, cardíacos, angios, urografia, entero, colono,
+    biópsia, corpo inteiro, densitometria) já vêm com Pre Inspiration / Post Breathe; os outros vêm sem voz.
 
 ## Regra permanente: protocolo único (Protocol Manager = exame)
 

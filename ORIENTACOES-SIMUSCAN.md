@@ -431,16 +431,22 @@ Ao subir um vídeo novo: incluir em `VIDEOS` e em `VIDEOS_POR_PROTOCOLO` (sobe a
 Regra do dono: scout = topograma; **todo scout começa em 0.0 mm** e vai até o fim da estrutura; mesa até **1500 mm**.
 O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm com **Inspiration / Breathe**.
 
-**Atualização de 17/12/2026 (v0.31.0), regras completas no `CLAUDE.md`:**
-- O ponto zero é onde o scout começa a ser adquirido. **Crânio (1.x) sobe** (S0.00 → S300.00, a imagem aparece de baixo
-  para cima); **as outras regiões descem** (S0.00 → I<tamanho>). O que estiver no protocolo manda (Protocol Manager,
-  aba de preparo, "Scout": tamanho e ↑ Sobe / ↓ Desce; ou a grade do Scout do exame).
-- Start/End do exame = marcação inicial no topograma, no sentido do scout. Crânio: logo abaixo da base do crânio até
-  3 mm acima da calota (S114.00 → S291.00). Outras regiões: metade do meio do scout (ex.: tórax I125.00 → I375.00).
+**Atualização de 17/12/2026 (v0.32.0, refaz a v0.31.0), regras completas no `CLAUDE.md`:**
+- **Ponto zero = referência anatômica** onde o técnico zera a mesa (linha OM no crânio, fúrcula esternal no tórax, crista
+  ilíaca na pelve, apêndice xifoide no abdome… tabela no `CLAUDE.md`). S = para a cabeça, I = para os pés.
+- O scout começa **60 mm antes do zero** e termina no tamanho do protocolo depois dele: crânio **I60.00 → S300.00**
+  (sobe; pega a ponta do queixo e parte do pescoço); tórax **S60.00 → I500.00** (desce). O protocolo manda.
+- Cada imagem de topograma tem calibração (`src/data/gama/calibracaoTopogramas.js`): onde fica cada ponto de referência
+  nela e quantos mm ela mostra. ⬜ Conferir os provisórios (face, crCerv, crCervTx, politrauma, txAbdPlvMmii) quando as
+  imagens forem enviadas.
+- Start/End do exame contados do zero: crânio **I24.00 → S118.00** (base do crânio → 3 mm acima da calota); outras
+  regiões, metade do meio da parte do scout que aparece na imagem (ex.: tórax I87.00 → I317.00).
   ⬜ Pendente: limites anatômicos das outras regiões (o dono define).
-- Protocolo único: o Protocol Manager e o exame mostram os mesmos parâmetros (antes o Scout usava XY e Auto Store
-  desligado, o Protocol Manager OM e Auto Store ligado, e o Start/End era I400 → I200 no Protocol Manager e a
-  marcação no exame). Edição no exame é temporária e volta ao protocolo no End Exam.
+- ⬜ Mão (6.6): as imagens de mão e punho estão com os dedos para cima (braço acima da cabeça). Com o zero no processo
+  estiloide e o scout descendo, a mão cobre o punho e a palma, não os dedos. Decidir com o dono: scout da mão subindo,
+  ou outro ponto zero.
+- Protocolo único: o Protocol Manager e o exame mostram os mesmos parâmetros; edição no exame é temporária e volta ao
+  protocolo no End Exam (v0.31.0).
 
 ### 7.1 Tamanho do scout de cada protocolo (em `src/data/gama/protocolos.js`)
 

@@ -22,11 +22,22 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.31.0'
+export const APP_VERSION = 'v0.32.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.32.0', data: '2026-12-17', titulo: "Gama: ponto zero anatômico no scout",
+    itens: [
+      { tipo: 'Simulação', texto: "Ponto zero = referência anatômica onde a mesa é zerada, como no equipamento: linha OM no crânio, fúrcula esternal no tórax, apêndice xifoide no abdome, crista ilíaca na pelve, e assim por diante." },
+      { tipo: 'Simulação', texto: "O scout começa 60 mm antes do ponto zero e termina no tamanho do protocolo depois dele: crânio I60.00 → S300.00 (sobe e pega a ponta do queixo); tórax S60.00 → I500.00 (desce)." },
+      { tipo: 'Visual', texto: "O topograma mostra uma linha amarela no ponto zero, e só a parte que o scout varreu aparece; o resto fica preto." },
+      { tipo: 'Conteúdo', texto: "Crânio: o exame vai de logo abaixo da base do crânio a 3 mm acima da calota (I24.00 → S118.00), contado a partir da linha OM." },
+      { tipo: 'Simulação', texto: "S é sempre para a cabeça e I sempre para os pés; mudar o tamanho ou o sentido do scout não muda o Start/End do exame." },
+      { tipo: 'Novo', texto: "Scout e Protocol Manager mostram o ponto zero de cada protocolo." }
+    ]
+  },
   {
     versao: 'v0.31.0', data: '2026-12-17', titulo: "Gama: scout no sentido certo e protocolo único",
     itens: [

@@ -53,7 +53,8 @@
               <p><strong>kV:</strong> <span>{{ selectedProtocol.kv }}</span></p>
               <p><strong>mA:</strong> <span>{{ selectedProtocol.ma }}</span></p>
               <p><strong>Time(s):</strong> <span>{{ selectedProtocol.time }}</span></p>
-              <p v-if="currentTab === 'gama'" title="O scout (topograma) sempre começa em 0.0 mm e vai até o fim da estrutura estudada."><strong>Scout:</strong> <span>0.0 → {{ scoutDoProtocolo(selectedProtocol.name).scoutMm }} mm</span></p>
+              <p v-if="currentTab === 'gama'" title="Scout (topograma): começa 60 mm antes do ponto zero e vai até o tamanho do protocolo depois dele; crânio sobe, as outras regiões descem."><strong>Scout:</strong> <span>{{ textoScout(selectedProtocol) }}</span></p>
+              <p v-if="currentTab === 'gama'"><strong>Ponto zero:</strong> <span>{{ scoutDoProtocolo(selectedProtocol.name).nomeReferencia || '—' }}</span></p>
               <p v-if="currentTab === 'gama'"><strong>Comando de voz:</strong> <span>{{ textoVoz(scoutDoProtocolo(selectedProtocol.name).voz) }}</span></p>
             </template>
           </div>
@@ -136,6 +137,8 @@
           :topograma="topogramaExame"
           :imagens="imagensScout"
           :progresso="exame.scout?.progresso || []"
+          :faixas="exame.scout?.series || []"
+          :referencia="topogramaExame?.nomeReferencia || ''"
           v-model:vista="vistaTopo"
           :marcacao="imagensScout.length ? marcacao : null"
           :rotulos="rotulosMarcacao"
@@ -143,6 +146,7 @@
           :rotulo-linha="`Monitor ${smartPrepCfg.monitorLocation}`"
           @update:marcacao="moverMarcacao"
           @update:linha="moverLinhaBolus"
+          @calibracao="aoCalibrar"
         >
           <template #vazio>Nenhum topograma adquirido. Use Cancel para voltar à aquisição e fazer o scout.</template>
         </PainelTopograma>
@@ -277,7 +281,7 @@
                   @click="mudarScout({ sentido: scoutCfg.sentido === SOBE ? DESCE : SOBE })"
                 >{{ scoutCfg.sentido === SOBE ? '↑ Sobe' : '↓ Desce' }}</button>
               </div>
-              <small class="cine-detalhe">0.0 → {{ scoutCfg.sentido === SOBE ? 'S' : 'I' }}{{ scoutCfg.mm }}{{ exame ? ' (deste exame)' : '' }}</small>
+              <small class="cine-detalhe">{{ exame ? textoScoutExame : textoScoutCfg }}{{ exame ? ' (deste exame)' : '' }}</small>
             </div>
           </div>
           <!-- Recon -->
@@ -568,7 +572,7 @@ import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import PainelTopograma from '@/components/gama/PainelTopograma.vue'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
 import { lerLocal, formatarLocal, KV_SCOUT } from '@/data/gama/posicionamento.js'
-import { faixaDoScout, yDaPosicao, posicaoDoY, sentidoDaFaixa, topoDoScout, levarAoScout, SOBE, DESCE } from '@/data/gama/coordenadas.js'
+import { faixaDoScout, yDaPosicao, posicaoDoY, sentidoDaFaixa, scoutPadrao, SOBE, DESCE } from '@/data/gama/coordenadas.js'
 
 // Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
 const props = defineProps({ exame: { type: Object, default: null } })
@@ -858,9 +862,6 @@ onMounted(() => {
     kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31',
     ...POSICIONAMENTO_PADRAO(), ...RECON_PADRAO()
   })
-  // Scout do protocolo (antes de ver o deste exame): é a ele que o Start/End do protocolo se refere.
-  const topoProtocolo = topoDoScout(scoutCfg.mm, scoutCfg.sentido)
-  const sentidoProtocolo = scoutCfg.sentido
   // Herda do Scout: posicionamento, botões e comando de voz.
   if (props.exame.dir) dir.value = props.exame.dir
   if (props.exame.posIdx != null) posIdx.value = props.exame.posIdx
@@ -889,25 +890,10 @@ onMounted(() => {
   const f = faixaDaVista(0)
   if (f) { scoutCfg.mm = Math.round(f.topo - f.base); scoutCfg.sentido = f.sentido }
   if (!imagensScout.value.length) return
-  if (anterior?.series?.length) {
-    // Volta da aquisição: as séries já estão no scout deste exame.
-    marcacaoDaSerie()
-  } else if (props.exame.marcacao) {
-    // A marcação já foi mexida neste exame: ela manda no Start/End.
-    aplicarMarcacaoNaSerie()
-  } else {
-    // Start/End do protocolo, levados para o scout deste exame (maior, menor ou invertido = mesma anatomia).
-    // Se o scout foi invertido no exame, o exame também inverte (anda no sentido do scout).
-    const invertido = f && f.sentido !== sentidoProtocolo
-    if (f && (f.topo !== topoProtocolo || invertido)) {
-      seriesData.value.forEach(x => {
-        x.start = levarAoScout(x.start, topoProtocolo, f.topo)
-        x.end = levarAoScout(x.end, topoProtocolo, f.topo)
-        if (invertido) [x.start, x.end] = [x.end, x.start]
-      })
-    }
-    marcacaoDaSerie()
-  }
+  // O Start/End (do protocolo, ou como ficou neste exame) é contado a partir do ponto zero: a marcação é desenhada a
+  // partir dele, na anatomia da imagem. Se a marcação já foi mexida neste exame (e não voltamos da aquisição), ela manda.
+  if (props.exame.marcacao && !anterior?.series?.length) aplicarMarcacaoNaSerie()
+  else marcacaoDaSerie()
 })
 
 // ── Topograma do exame e marcação ──
@@ -943,7 +929,16 @@ function definirMarcacao(m) {
 // Faixa do scout da vista (AP = scout 1, Perfil = scout 2): o topo da imagem é sempre o ponto mais alto do scout
 // (crânio: o End, porque o scout sobe; outras regiões: o Start). Ver coordenadas.js.
 const faixaDaVista = (i) => faixaDoScout(props.exame?.scout?.series?.[i ?? 0])
-const faixaScout = computed(() => faixaDaVista(vistaTopo.value))
+// Calibração de cada vista ({ zero, alturaMm }): a da imagem que carregou (o painel avisa) ou a da preferida.
+const calibracoes = reactive({ AP: null, Perfil: null })
+const calibDaVista = (vista) => calibracoes[vista] || topogramaExame?.candidatos?.[vista]?.[0]?.calib || null
+const faixaScout = computed(() => calibDaVista(nomeVista(vistaTopo.value)))
+function aoCalibrar({ vista, calib }) {
+  if (!calib || JSON.stringify(calibracoes[vista]) === JSON.stringify(calib)) return
+  calibracoes[vista] = calib
+  // A imagem mostrada mudou (ex.: a maior ainda não foi enviada): redesenha a marcação a partir do Start/End.
+  marcacaoDaSerie()
+}
 const rotulosMarcacao = computed(() => {
   const f = faixaScout.value
   if (!f) return null
@@ -964,8 +959,8 @@ function marcacaoDaSerie() {
   const s = seriesData.value[0]
   if (!s) return
   const novas = {}
-  for (const [i, vista] of [[imagensScout.value.find(k => k % 2 === 0), 'AP'], [imagensScout.value.find(k => k % 2 === 1), 'Perfil']]) {
-    const f = faixaDaVista(i ?? (vista === 'AP' ? 0 : 1))
+  for (const vista of ['AP', 'Perfil']) {
+    const f = calibDaVista(vista)
     const atual = marcacoes.value[vista]
     let y1 = f ? yDaPosicao(lerLocal(s.start), f) : null, y2 = f ? yDaPosicao(lerLocal(s.end), f) : null
     if (y1 == null || y2 == null) { novas[vista] = atual; continue }
@@ -1115,19 +1110,13 @@ function alternarRecon(chave) {
 }
 
 // ── Scout do protocolo ──
-// Mudar o tamanho ou o sentido leva o Start/End das séries junto (mesma anatomia, contada do topo da imagem):
-// ex.: crânio que sobe, S114 → S291; invertido para descer, vira I9 → I186. O exame anda no sentido do scout.
-function mudarScout(novo) {
-  const antes = { ...scoutCfg }
-  Object.assign(scoutCfg, novo)
-  const de = topoDoScout(antes.mm, antes.sentido), para = topoDoScout(scoutCfg.mm, scoutCfg.sentido)
-  seriesData.value.forEach(x => {
-    x.start = levarAoScout(x.start, de, para)
-    x.end = levarAoScout(x.end, de, para)
-    if (antes.sentido !== scoutCfg.sentido) [x.start, x.end] = [x.end, x.start]
-  })
-}
-const dicaScout = 'Scout (topograma) do protocolo: começa no ponto zero (0.0) e vai até o tamanho em mm (mesa de até 1500 mm). Crânio sobe (de baixo para cima); as outras regiões descem. Mudar o tamanho ou o sentido leva o Start/End das séries junto.'
+// As posições (Start/End das séries) são contadas a partir do ponto zero (referência anatômica): mudar o tamanho ou o
+// sentido do scout não as muda — só muda o quanto do corpo o scout cobre.
+function mudarScout(novo) { Object.assign(scoutCfg, novo) }
+const textoScoutCfg = computed(() => { const sc = scoutPadrao(scoutCfg.mm, scoutCfg.sentido); return `${sc.startLoc} → ${sc.endLoc}` })
+const textoScoutExame = computed(() => { const s = props.exame?.scout?.series?.[0]; return s ? `${s.startLoc} → ${s.endLoc}` : '' })
+function textoScout(p) { const sc = scoutDoProtocolo(p.name); const x = scoutPadrao(p.scoutMm || sc.scoutMm, p.scoutSentido || sc.sentido); return `${x.startLoc} → ${x.endLoc} (${x.startLoc === 'S60.00' ? 'desce' : 'sobe'})` }
+const dicaScout = 'Scout (topograma) do protocolo: começa 60 mm antes do ponto zero (referência anatômica) e vai até o tamanho em mm depois dele (mesa de até 1500 mm). Crânio sobe (de baixo para cima); as outras regiões descem. O Start/End das séries não muda: ele é contado a partir do ponto zero.'
 
 // ── Prep Group por fase ──
 // Tempo do Start Scan (início da injeção) até o raio X da fase. A 1ª fase de cada Start tem um mínimo:
