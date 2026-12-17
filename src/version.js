@@ -22,11 +22,23 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.30.1'
+export const APP_VERSION = 'v0.31.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.31.0', data: '2026-12-17', titulo: "Gama: scout no sentido certo e protocolo único",
+    itens: [
+      { tipo: 'Simulação', texto: "Scout do crânio agora sobe: começa no ponto zero, embaixo, e vai até S300.00; a imagem aparece de baixo para cima. As outras regiões continuam descendo." },
+      { tipo: 'Simulação', texto: "O sentido do scout segue o protocolo: se o Start/End for invertido, o scout e a imagem seguem o que estiver lá." },
+      { tipo: 'Conteúdo', texto: "Crânio: a marcação inicial do exame começa logo abaixo da base do crânio e termina 3 mm acima da calota (S114.00 → S291.00)." },
+      { tipo: 'Correção', texto: "Protocol Manager e exame simulado agora mostram os mesmos parâmetros (antes diferiam em Anatomical Reference, Auto Store e Start/End)." },
+      { tipo: 'Correção', texto: "O que é editado no Protocol Manager é salvo e vale no exame, incluindo Recon Type, Kernel, Window, Auto Scan e Priority Recon, que não eram salvos." },
+      { tipo: 'Correção', texto: "O que é mudado durante o exame simulado vale só naquele exame: ao terminar (End Exam) ou cancelar, tudo volta ao protocolo, inclusive o comando de voz." },
+      { tipo: 'Novo', texto: "Protocol Manager, aba de preparo: tamanho e sentido do scout (↑ Sobe / ↓ Desce); mudar leva o Start/End junto, na mesma anatomia." }
+    ]
+  },
   {
     versao: 'v0.30.1', data: '2026-12-17', titulo: "Atualização de segurança das bibliotecas",
     itens: [

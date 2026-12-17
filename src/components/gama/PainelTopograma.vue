@@ -35,8 +35,9 @@
             <path d="M46 74 C40 84 40 98 46 108" fill="none" stroke="#bdbdbd" stroke-width="3"/>
             <path d="M52 168 L52 210" stroke="url(#osso)" stroke-width="6" stroke-linecap="round"/>
           </svg>
-          <!-- A cortina cobre a parte ainda não adquirida: a imagem "desce" conforme o scan avança. -->
-          <div v-if="revelado < 1" class="topo-cortina" :style="{ top: (revelado * 100) + '%' }"></div>
+          <!-- A cortina cobre a parte ainda não adquirida: a imagem aparece no sentido do scout
+               (desce = de cima para baixo; sobe, como no crânio = de baixo para cima). -->
+          <div v-if="revelado < 1" class="topo-cortina" :style="sobe ? { top: 0, bottom: (revelado * 100) + '%' } : { top: (revelado * 100) + '%', bottom: 0 }"></div>
 
           <!-- Marcação do exame: mesma posição e tamanho no AP e no Perfil. -->
           <div
@@ -97,6 +98,8 @@ const props = defineProps({
   imagens: { type: Array, default: () => [] },
   // Fração adquirida de cada scout (0 a 1): o que falta fica coberto.
   progresso: { type: Array, default: () => [] },
+  // Sentido de cada scout ('sobe' ou 'desce', ver coordenadas.js): por onde a imagem começa a aparecer.
+  sentidos: { type: Array, default: () => [] },
   vista: { type: Number, default: null },
   // Marcação editável { x, y, w, h } em frações da imagem; null = sem marcação.
   marcacao: { type: Object, default: null },
@@ -122,6 +125,7 @@ const real = computed(() => !!imagemAtual.value.url)
 function proximaImagem() { tentativa[vistaAtual.value]++ }
 watch(() => props.topograma?.chave, () => { tentativa.AP = 0; tentativa.Perfil = 0 })
 const revelado = computed(() => props.progresso[props.vista] ?? 1)
+const sobe = computed(() => props.sentidos[props.vista ?? 0] === 'sobe')
 const pct = (v) => `${(v * 100).toFixed(3)}%`
 
 // ── tamanho do quadro: a imagem inteira cabe na área, e a marcação fica sobre a imagem (não sobre as bordas pretas) ──
@@ -243,7 +247,7 @@ onUnmounted(pararLinha)
 .topo-quadro { position: absolute; }
 .topo-img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .topo-simulado { object-fit: cover; object-position: center; filter: grayscale(1) contrast(1.4) brightness(.95); }
-.topo-cortina { position: absolute; left: 0; right: 0; bottom: 0; background: #000; transition: top .1s linear; }
+.topo-cortina { position: absolute; left: 0; right: 0; background: #000; transition: top .1s linear, bottom .1s linear; }
 .topo-legenda { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; color: #aac4e6; font-size: 12px; pointer-events: none; }
 .topo-vazio { color: #6f87a8; text-align: center; margin: 0; padding: 0 8px; }
 

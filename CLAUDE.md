@@ -44,19 +44,42 @@ abas, setas e itens clicáveis com cara de botão):
 5. `npm run build` roda `scripts/checar-dicas.mjs` e **FALHA** se algum botão do console Gama ficar sem dica.
    Ao revisar outro console (ex.: Sigma), acrescente as pastas dele em `ALVOS` no script. Não desligue a checagem.
 
-## Regra permanente: scout (topograma)
+## Regra permanente: scout (topograma) e coordenadas da mesa
 
-Scout e topograma são o mesmo procedimento.
-1. **Todo scout começa em 0.0 mm** e termina no fim da estrutura estudada. O tamanho de cada protocolo fica na tabela
-   de `src/data/gama/protocolos.js` (coluna "tamanho do scout em mm"; tabela completa no `ORIENTACOES-SIMUSCAN.md`, seção 7).
-   **A mesa vai até 1500 mm** (`MESA_MAX_MM`): nenhum Start/End passa disso.
-2. **Comando de voz não é obrigatório** para fazer o scout (sem aviso, sem bloqueio). Os protocolos que precisam
+Scout e topograma são o mesmo procedimento. Código: `src/data/gama/coordenadas.js` (uma função para cada regra abaixo).
+1. **Ponto zero = onde o scout começa a ser adquirido.** O Start de todo scout é 0.0. Posições da mesa em mm a partir
+   dele: **S** = superior (para a cabeça), **I** = inferior (para os pés). A mesa vai até **1500 mm** (`MESA_MAX_MM`).
+2. **Sentido do scout pela região:**
+   - **crânio (todos os 1.x) sobe**, de baixo para cima: Start S0.00 → End S<tamanho>; a imagem aparece de baixo para cima;
+   - **as outras regiões descem**, de cima para baixo: Start S0.00 → End I<tamanho>; a imagem aparece de cima para baixo.
+3. **O que estiver no protocolo manda.** Se o sentido ou o tamanho do scout forem mudados ou invertidos (no Protocol Manager,
+   aba de preparo, "Scout"; ou na grade do Scout do exame), o scout segue: End acima do Start = sobe; abaixo = desce.
+4. **Na imagem do topograma o topo é sempre o lado da cabeça:** o ponto mais alto do scout fica no topo e o mais baixo na
+   base, qualquer que seja o sentido da aquisição.
+5. **Start/End do exame** (série 1) ficam no mesmo sentido do scout e são a marcação inicial no topograma:
+   - crânio: começa logo abaixo da base do crânio e termina 3 mm acima da calota (scout de 300 mm: **S114.00 → S291.00**);
+   - outras regiões: a metade do meio do scout, até o dono definir os limites anatômicos de cada uma.
+   Mudar o tamanho ou o sentido do scout leva o Start/End junto (mesma anatomia, contada a partir do topo da imagem).
+6. **Tamanho de cada protocolo:** tabela em `src/data/gama/protocolos.js` ("tamanho do scout em mm"; completa no
+   `ORIENTACOES-SIMUSCAN.md`, seção 7). Protocolo novo: definir o tamanho; se não souber, perguntar ao dono.
+7. **Scout maior que o do protocolo → topograma maior**: a imagem é escolhida pelo tamanho real do scout, na sequência
+   de imagens da região (`CADEIAS` e `REGIOES[].mm` em `src/data/gama/topogramas.js`). Vale só naquele exame. Se a
+   imagem maior ainda não estiver em `imagens/`, a tela usa a anterior da sequência.
+8. **Comando de voz não é obrigatório** para fazer o scout (sem aviso, sem bloqueio). Os protocolos que precisam
    (tronco: tórax, abdome, pelve, TX ABD PLV, colunas dorsal/lombar, cardíacos, angios, urografia, entero, colono,
    biópsia, corpo inteiro, densitometria) já vêm com Pre Inspiration / Post Breathe; os outros vêm sem voz.
-3. **Scout maior que o do protocolo → topograma maior**: a imagem é escolhida pelo tamanho real do scout, na sequência
-   de imagens da região (`CADEIAS` e `REGIOES[].mm` em `src/data/gama/topogramas.js`). Vale só naquele exame: o
-   protocolo não muda. Se a imagem maior ainda não estiver em `imagens/`, a tela usa a anterior da sequência.
-4. Protocolo novo: definir o tamanho do scout; se não souber, perguntar ao dono.
+
+## Regra permanente: protocolo único (Protocol Manager = exame)
+
+1. **O protocolo é um só.** O Protocol Manager, o Scout e o protocolo do exame mostram os MESMOS parâmetros: posição,
+   botões (Auto Store…), séries (Start/End, kV, mA…), voz, Prep Group, reconstrução, Recons e scout.
+   Os padrões ficam num lugar só (`src/data/gama/protocolos.js`: `POSICIONAMENTO_PADRAO`, `RECON_PADRAO`,
+   `faixaExamePadrao`, `sentidoDaRegiao`). Nenhuma tela tem padrão próprio.
+2. **Edição no Protocol Manager é salva** (por usuário, até ele sair do SimuScan ou restaurar o padrão) e vale em todos
+   os exames seguintes. Protocolo não editado vem sempre do padrão atual do SimuScan.
+3. **Edição durante o exame simulado é temporária**: vale só naquele exame e não muda o protocolo. Ao terminar
+   (End Exam) ou cancelar o exame, tudo volta ao protocolo.
+4. Campo novo no protocolo: padrão em `protocolos.js`, lido no `openEditor`, salvo no `acceptEdit` e usado no exame.
 
 ## Cuidados do projeto
 - Conteúdo técnico (valores de kV, mAs, pitch, protocolos, fluxos do console) deve ser plausível; na dúvida,

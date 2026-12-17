@@ -431,6 +431,17 @@ Ao subir um vídeo novo: incluir em `VIDEOS` e em `VIDEOS_POR_PROTOCOLO` (sobe a
 Regra do dono: scout = topograma; **todo scout começa em 0.0 mm** e vai até o fim da estrutura; mesa até **1500 mm**.
 O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm com **Inspiration / Breathe**.
 
+**Atualização de 17/12/2026 (v0.31.0), regras completas no `CLAUDE.md`:**
+- O ponto zero é onde o scout começa a ser adquirido. **Crânio (1.x) sobe** (S0.00 → S300.00, a imagem aparece de baixo
+  para cima); **as outras regiões descem** (S0.00 → I<tamanho>). O que estiver no protocolo manda (Protocol Manager,
+  aba de preparo, "Scout": tamanho e ↑ Sobe / ↓ Desce; ou a grade do Scout do exame).
+- Start/End do exame = marcação inicial no topograma, no sentido do scout. Crânio: logo abaixo da base do crânio até
+  3 mm acima da calota (S114.00 → S291.00). Outras regiões: metade do meio do scout (ex.: tórax I125.00 → I375.00).
+  ⬜ Pendente: limites anatômicos das outras regiões (o dono define).
+- Protocolo único: o Protocol Manager e o exame mostram os mesmos parâmetros (antes o Scout usava XY e Auto Store
+  desligado, o Protocol Manager OM e Auto Store ligado, e o Start/End era I400 → I200 no Protocol Manager e a
+  marcação no exame). Edição no exame é temporária e volta ao protocolo no End Exam.
+
 ### 7.1 Tamanho do scout de cada protocolo (em `src/data/gama/protocolos.js`)
 
 | Tamanho | Protocolos |

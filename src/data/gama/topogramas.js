@@ -37,7 +37,8 @@ export const REGIOES = {
   braco:        { nome: 'Braço',                        mm: 500,  ap: ['braco-ap.png'],                perfil: ['braco-perfil.png'] }
 }
 
-// Sequência de imagens cada vez maiores a partir da região do protocolo (o scout sempre desce a partir de 0.0).
+// Sequência de imagens cada vez maiores a partir da região do protocolo (scout mais longo a partir do ponto zero;
+// no crânio, que sobe, a cabeça fica no topo da imagem e o scout cresce para baixo, pelo pescoço).
 export const CADEIAS = {
   face: ['face', 'cranio', 'crCerv', 'crCervTx'],
   cranio: ['cranio', 'crCerv', 'crCervTx'],

@@ -252,6 +252,33 @@
               <div class="data-pair-value">{{ cineDuration.toFixed(2) }}</div>
               <small class="cine-detalhe">{{ detalheCine }}</small>
             </div>
+            <!-- Scout do protocolo: começa no ponto zero; crânio sobe, as outras regiões descem (coordenadas.js). -->
+            <div class="data-pair scout-prot" :title="dicaScout">
+              <div class="data-pair-label">Scout (mm)</div>
+              <div class="scout-linha">
+                <CampoEnter
+                  :model-value="String(scoutCfg.mm)"
+                  class="data-pair-value"
+                  rotulo="Tamanho do scout"
+                  :validar="validarNumero(50, MESA_MAX_MM, 0)"
+                  :disabled="!!exame"
+                  @update:model-value="v => mudarScout({ mm: Number(v) })"
+                  @erro="avisoCampo = $event"
+                />
+                <button
+                  class="sentido-btn"
+                  :disabled="!!exame"
+                  :aria-label="scoutCfg.sentido === SOBE ? 'Sentido do scout: sobe' : 'Sentido do scout: desce'"
+                  :title="exame
+                    ? 'Sentido do scout deste exame (já adquirido; para mudar, volte à tela do Scout).'
+                    : (scoutCfg.sentido === SOBE
+                      ? 'Sobe (de baixo para cima): o scout começa embaixo e sobe, como no crânio. Clique para inverter (descer).'
+                      : 'Desce (de cima para baixo): o scout começa em cima e desce. Clique para inverter (subir, como no crânio).')"
+                  @click="mudarScout({ sentido: scoutCfg.sentido === SOBE ? DESCE : SOBE })"
+                >{{ scoutCfg.sentido === SOBE ? '↑ Sobe' : '↓ Desce' }}</button>
+              </div>
+              <small class="cine-detalhe">0.0 → {{ scoutCfg.sentido === SOBE ? 'S' : 'I' }}{{ scoutCfg.mm }}{{ exame ? ' (deste exame)' : '' }}</small>
+            </div>
           </div>
           <!-- Recon -->
           <div class="icon-tab-pane" :class="{ active: activeIconTab === 'recon' }">
@@ -533,7 +560,7 @@ import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { SFOVS, RECON_TYPES, KERNELS } from '@/data/gama/reconstrucao.js'
 import { configVozPadrao, duracaoComando } from '@/data/gama/comandosVoz.js'
 import { rawdataDoProtocolo, reconsDoProtocolo, fasesDoProtocolo, infoVideo, tempoEstimado, FASE_SEM_CONTRASTE, prepPadraoDaFase } from '@/data/gama/videos.js'
-import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero, scoutDoProtocolo } from '@/data/gama/protocolos.js'
+import { useProtocolos, salvarProtocolos, restaurarPadrao, acharProtocolo, proximoNumero, compararNumero, scoutDoProtocolo, POSICIONAMENTO_PADRAO, RECON_PADRAO, sentidoDaRegiao, faixaExamePadrao, MESA_MAX_MM } from '@/data/gama/protocolos.js'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
 import { TOPOGRAMA_DA_AREA } from '@/data/gama/topogramas.js'
 import '@/assets/css/gama-tela.css'
@@ -541,6 +568,7 @@ import PainelPosicionamento from '@/components/gama/PainelPosicionamento.vue'
 import PainelTopograma from '@/components/gama/PainelTopograma.vue'
 import { topogramaDoProtocolo } from '@/data/gama/topogramas.js'
 import { lerLocal, formatarLocal, KV_SCOUT } from '@/data/gama/posicionamento.js'
+import { faixaDoScout, yDaPosicao, posicaoDoY, sentidoDaFaixa, topoDoScout, levarAoScout, SOBE, DESCE } from '@/data/gama/coordenadas.js'
 
 // Com `exame`, abre direto na edição do protocolo do exame (dentro do console Gama), sem a lista.
 const props = defineProps({ exame: { type: Object, default: null } })
@@ -619,6 +647,8 @@ const toggles = ref({ autoStore: true, autoPacs: false, doseReport: false, doseS
 const currentPrinter = ref('SimuPrint Dry 5500')
 const activeIconTab = ref('prep')
 const priorityRecon = ref(false)
+// Scout do protocolo: tamanho (mm) e sentido ('sobe' = de baixo para cima, crânio; 'desce' = de cima para baixo).
+const scoutCfg = reactive({ mm: 500, sentido: DESCE })
 const autoScan = ref(false)
 
 // Copy/Auto Store/PACS/Dose ficam no painel de posicionamento (iguais às telas do Scout e da aquisição).
@@ -670,18 +700,24 @@ function selectProtocol(i) {
 
 function createNewProtocol() {
   // Na aba Gama, o protocolo novo entra na região do protocolo selecionado, com o próximo número.
+  // O scout (tamanho e sentido) vem do protocolo selecionado ou do padrão da região; o Start/End, da faixa padrão.
   const extra = {}
+  const base = selectedProtocol.value
+  const area = base?.regiao || 'cranio'
   if (currentTab.value === 'gama') {
-    const area = selectedProtocol.value?.regiao || 'cranio'
     const numero = proximoNumero(area)
     Object.assign(extra, { numero, regiao: area, topograma: TOPOGRAMA_DA_AREA[area], name: `${numero} NOVO PROTOCOLO` })
   }
+  const scoutMm = base?.scoutMm || 500
+  const scoutSentido = base?.scoutSentido || sentidoDaRegiao(area)
   selectedIndex.value = -1
   openEditor({
     name: 'NOVO PROTOCOLO',
-    images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00',
+    images: '1-29', scanType: 'Helical Full',
     noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Head',
     kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31',
+    ...POSICIONAMENTO_PADRAO(), ...RECON_PADRAO(), scoutMm, scoutSentido,
+    ...faixaExamePadrao(extra.topograma || base?.topograma, scoutMm, scoutSentido),
     ...extra
   })
 }
@@ -705,10 +741,21 @@ function openEditor(protocol) {
   seriesData.value = protocol.series?.length
     ? protocol.series.map(x => ({ ...x }))
     : [Object.fromEntries(SERIE_CAMPOS.map(k => [k, protocol[k] || PADRAO_SERIE[k]]))]
-  dir.value = protocol.dir || 'HF'
-  posIdx.value = protocol.posIdx ?? 0
-  anatRef.value = protocol.anatRef || 'OM'
-  toggles.value = { autoStore: true, autoPacs: false, doseReport: false, doseSr: false, ...(protocol.toggles || {}) }
+  // Os mesmos padrões do Scout e do protocolo do exame (protocolos.js): nada de padrão próprio desta tela.
+  const pos = POSICIONAMENTO_PADRAO()
+  dir.value = protocol.dir || pos.dir
+  posIdx.value = protocol.posIdx ?? pos.posIdx
+  anatRef.value = protocol.anatRef || pos.anatRef
+  toggles.value = { ...pos.toggles, ...(protocol.toggles || {}) }
+  const rec = RECON_PADRAO()
+  reconTypeProt.value = protocol.reconType || rec.reconType
+  kernelProt.value = protocol.kernel || rec.kernel
+  janelaRecon.value = protocol.janela || rec.janela
+  autoScan.value = protocol.autoScan ?? rec.autoScan
+  priorityRecon.value = protocol.priorityRecon ?? rec.priorityRecon
+  const sc = protocol.numero ? scoutDoProtocolo(protocol.name) : {}
+  scoutCfg.mm = protocol.scoutMm || sc.scoutMm || 500
+  scoutCfg.sentido = protocol.scoutSentido || sc.sentido || sentidoDaRegiao(protocol.regiao)
   voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || (protocol.numero ? scoutDoProtocolo(protocol.name).voz : null) || {}) }
   functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
   Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
@@ -747,6 +794,13 @@ function acceptEdit() {
     bolus: { ...smartPrepCfg },
     recons: [...reconsSel.value],
     prepGroups: prepsParaSalvar(),
+    reconType: reconTypeProt.value,
+    kernel: kernelProt.value,
+    janela: janelaRecon.value,
+    autoScan: autoScan.value,
+    priorityRecon: priorityRecon.value,
+    scoutMm: scoutCfg.mm,
+    scoutSentido: scoutCfg.sentido,
     editado: true
   }
   if (idx >= 0 && idx < lista.length) {
@@ -799,10 +853,14 @@ onMounted(() => {
   selectedIndex.value = idx
   openEditor(achado || {
     name: alvo || 'PROTOCOLO DO EXAME',
-    images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00',
+    images: '1-29', scanType: 'Helical Full', start: 'I125.00', end: 'I375.00',
     noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', sfov: 'Large Body',
-    kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31'
+    kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31',
+    ...POSICIONAMENTO_PADRAO(), ...RECON_PADRAO()
   })
+  // Scout do protocolo (antes de ver o deste exame): é a ele que o Start/End do protocolo se refere.
+  const topoProtocolo = topoDoScout(scoutCfg.mm, scoutCfg.sentido)
+  const sentidoProtocolo = scoutCfg.sentido
   // Herda do Scout: posicionamento, botões e comando de voz.
   if (props.exame.dir) dir.value = props.exame.dir
   if (props.exame.posIdx != null) posIdx.value = props.exame.posIdx
@@ -822,13 +880,34 @@ onMounted(() => {
     anatRef.value = anterior.anatRef ?? anatRef.value
     toggles.value = { ...toggles.value, ...(anterior.toggles || {}) }
   }
-  // A marcação no topograma define o Start/End da série 1 desde o início.
   vistaTopo.value = imagensScout.value[0] ?? null
   if (props.exame.bolus) {
     Object.assign(smartPrepCfg, props.exame.bolus.cfg)
     if (props.exame.bolus.linha) linhaBolus.value = { ...props.exame.bolus.linha }
   }
-  if (imagensScout.value.length) aplicarMarcacaoNaSerie()
+  // Scout feito neste exame (mostrado no Prep, sem edição: ele já foi adquirido).
+  const f = faixaDaVista(0)
+  if (f) { scoutCfg.mm = Math.round(f.topo - f.base); scoutCfg.sentido = f.sentido }
+  if (!imagensScout.value.length) return
+  if (anterior?.series?.length) {
+    // Volta da aquisição: as séries já estão no scout deste exame.
+    marcacaoDaSerie()
+  } else if (props.exame.marcacao) {
+    // A marcação já foi mexida neste exame: ela manda no Start/End.
+    aplicarMarcacaoNaSerie()
+  } else {
+    // Start/End do protocolo, levados para o scout deste exame (maior, menor ou invertido = mesma anatomia).
+    // Se o scout foi invertido no exame, o exame também inverte (anda no sentido do scout).
+    const invertido = f && f.sentido !== sentidoProtocolo
+    if (f && (f.topo !== topoProtocolo || invertido)) {
+      seriesData.value.forEach(x => {
+        x.start = levarAoScout(x.start, topoProtocolo, f.topo)
+        x.end = levarAoScout(x.end, topoProtocolo, f.topo)
+        if (invertido) [x.start, x.end] = [x.end, x.start]
+      })
+    }
+    marcacaoDaSerie()
+  }
 })
 
 // ── Topograma do exame e marcação ──
@@ -861,35 +940,52 @@ function definirMarcacao(m) {
   }
   emit('marcacao', JSON.parse(JSON.stringify(marcacoes.value)))
 }
-const faixaScout = computed(() => {
-  const s = props.exame?.scout?.series?.[vistaTopo.value ?? 0]
-  return s ? { ini: lerLocal(s.startLoc), fim: lerLocal(s.endLoc) } : null
-})
+// Faixa do scout da vista (AP = scout 1, Perfil = scout 2): o topo da imagem é sempre o ponto mais alto do scout
+// (crânio: o End, porque o scout sobe; outras regiões: o Start). Ver coordenadas.js.
+const faixaDaVista = (i) => faixaDoScout(props.exame?.scout?.series?.[i ?? 0])
+const faixaScout = computed(() => faixaDaVista(vistaTopo.value))
 const rotulosMarcacao = computed(() => {
   const f = faixaScout.value
   if (!f) return null
-  const local = (y) => formatarLocal(f.ini + (f.fim - f.ini) * y)
+  const local = (y) => formatarLocal(posicaoDoY(y, f))
   return { topo: local(marcacao.value.y), base: local(marcacao.value.y + marcacao.value.h) }
 })
+// A marcação vira o Start/End da série 1 no sentido do exame: subindo, Start = borda de baixo; descendo, = borda de cima.
 function aplicarMarcacaoNaSerie() {
   const r = rotulosMarcacao.value
-  if (!r || !seriesData.value[0]) return
-  seriesData.value[0].start = r.topo
-  seriesData.value[0].end = r.base
+  const s = seriesData.value[0]
+  if (!r || !s) return
+  const sobe = sentidoDaFaixa(s.start, s.end) === SOBE
+  s.start = sobe ? r.base : r.topo
+  s.end = sobe ? r.topo : r.base
+}
+// Marcação de cada vista a partir do Start/End da série 1 (é o que o protocolo diz; ela só muda se o usuário mexer).
+function marcacaoDaSerie() {
+  const s = seriesData.value[0]
+  if (!s) return
+  const novas = {}
+  for (const [i, vista] of [[imagensScout.value.find(k => k % 2 === 0), 'AP'], [imagensScout.value.find(k => k % 2 === 1), 'Perfil']]) {
+    const f = faixaDaVista(i ?? (vista === 'AP' ? 0 : 1))
+    const atual = marcacoes.value[vista]
+    let y1 = f ? yDaPosicao(lerLocal(s.start), f) : null, y2 = f ? yDaPosicao(lerLocal(s.end), f) : null
+    if (y1 == null || y2 == null) { novas[vista] = atual; continue }
+    if (y1 > y2) [y1, y2] = [y2, y1]
+    y1 = Math.min(1, Math.max(0, y1)); y2 = Math.min(1, Math.max(0, y2))
+    novas[vista] = y2 - y1 < 0.05 ? atual : { ...atual, y: y1, h: y2 - y1 }
+  }
+  marcacoes.value = novas
+  emit('marcacao', JSON.parse(JSON.stringify(marcacoes.value)))
 }
 function moverMarcacao(m) {
   definirMarcacao(m)
   aplicarMarcacaoNaSerie()
 }
 // Start/End digitados (Enter) movem a marcação da vista atual; fora da faixa do scout, ela para na borda.
-const yDoLocal = (mm) => {
-  const f = faixaScout.value
-  return f && f.fim !== f.ini ? (mm - f.ini) / (f.fim - f.ini) : null
-}
+const yDoLocal = (mm) => yDaPosicao(mm, faixaScout.value)
 watch(() => [seriesData.value[0]?.start, seriesData.value[0]?.end], ([ini, fim]) => {
   if (!imagensScout.value.length || ini == null || fim == null) return
   const r = rotulosMarcacao.value
-  if (r && r.topo === ini && r.base === fim) return
+  if (r && [r.topo, r.base].sort().join() === [ini, fim].sort().join()) return
   let y1 = yDoLocal(lerLocal(ini)), y2 = yDoLocal(lerLocal(fim))
   if (y1 == null || y2 == null) return
   if (y1 > y2) [y1, y2] = [y2, y1]
@@ -953,7 +1049,7 @@ function aceitarBolus() {
 }
 function atualizarMonitor() {
   const f = faixaScout.value
-  if (f) smartPrepCfg.monitorLocation = formatarLocal(f.ini + (f.fim - f.ini) * linhaBolus.value.y)
+  if (f) smartPrepCfg.monitorLocation = formatarLocal(posicaoDoY(linhaBolus.value.y, f))
 }
 function moverLinhaBolus(l) {
   linhaBolus.value = l
@@ -1017,6 +1113,21 @@ function alternarRecon(chave) {
     reconsSel.value = opcoesRecon.value.map(o => o.chave).filter(c => c === chave || reconsSel.value.includes(c))
   }
 }
+
+// ── Scout do protocolo ──
+// Mudar o tamanho ou o sentido leva o Start/End das séries junto (mesma anatomia, contada do topo da imagem):
+// ex.: crânio que sobe, S114 → S291; invertido para descer, vira I9 → I186. O exame anda no sentido do scout.
+function mudarScout(novo) {
+  const antes = { ...scoutCfg }
+  Object.assign(scoutCfg, novo)
+  const de = topoDoScout(antes.mm, antes.sentido), para = topoDoScout(scoutCfg.mm, scoutCfg.sentido)
+  seriesData.value.forEach(x => {
+    x.start = levarAoScout(x.start, de, para)
+    x.end = levarAoScout(x.end, de, para)
+    if (antes.sentido !== scoutCfg.sentido) [x.start, x.end] = [x.end, x.start]
+  })
+}
+const dicaScout = 'Scout (topograma) do protocolo: começa no ponto zero (0.0) e vai até o tamanho em mm (mesa de até 1500 mm). Crânio sobe (de baixo para cima); as outras regiões descem. Mudar o tamanho ou o sentido leva o Start/End das séries junto.'
 
 // ── Prep Group por fase ──
 // Tempo do Start Scan (início da injeção) até o raio X da fase. A 1ª fase de cada Start tem um mínimo:
@@ -1207,6 +1318,10 @@ function applyThickness() {
 .recons-lista { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .recons-fase { color: #aac4e6; font-size: 11px; text-align: left; margin-top: 2px; }
 .prep-fases { min-width: 0; grid-column: span 2; }
+.scout-linha { display: flex; gap: 6px; justify-content: center; align-items: center; }
+.scout-linha .data-pair-value { width: 72px; }
+.sentido-btn { padding: 6px 10px; background: #1c4e8c; color: #fff; border: 1px solid #5c8ebc; border-radius: 4px; cursor: pointer; font-size: var(--gama-font, 13px); white-space: nowrap; }
+.sentido-btn:disabled { opacity: .6; cursor: not-allowed; }
 .prep-fase { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 4px; }
 .prep-fase .fase-nome { color: #cfe0f5; font-size: 12px; white-space: nowrap; width: 90px; text-align: right; }
 .prep-fase .data-pair-value { width: 72px; flex: 0 0 auto; }

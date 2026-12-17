@@ -25,7 +25,7 @@
           <div class="dado"><span>Sexo</span><strong>{{ patient.sex }}</strong></div>
           <div class="dado"><span>Médico</span><strong>{{ patient.physician }}</strong></div>
           <div class="dado"><span>Protocolo</span><strong>{{ patient.protocol }}</strong></div>
-          <div class="dado" title="Tamanho do scout no protocolo: começa em 0.0 mm e vai até o fim da estrutura estudada."><span>Scout do protocolo</span><strong>0.0 → {{ scoutMm }} mm</strong></div>
+          <div class="dado" :title="`Scout do protocolo: começa no ponto zero (0.0) e vai até o fim da estrutura estudada, ${sentido === SOBE ? 'de baixo para cima (sobe)' : 'de cima para baixo (desce)'}. Se você inverter Start/End, o scout segue o que estiver na grade.`"><span>Scout do protocolo</span><strong>0.0 → {{ sentido === SOBE ? 'S' : 'I' }}{{ scoutMm }} mm {{ sentido === SOBE ? '↑' : '↓' }}</strong></div>
         </div>
       </section>
 
@@ -111,6 +111,8 @@ import VoiceCommandModal from '@/components/gama/VoiceCommandModal.vue'
 import CampoEnter from '@/components/gama/CampoEnter.vue'
 import { nomeComando } from '@/data/gama/comandosVoz.js'
 import { KV_SCOUT, PLANOS_SCOUT, MA_MIN, MA_MAX, formatarLocal, lerLocal } from '@/data/gama/posicionamento.js'
+import { scoutPadrao, SOBE, DESCE } from '@/data/gama/coordenadas.js'
+import { POSICIONAMENTO_PADRAO } from '@/data/gama/protocolos.js'
 import { MESA_MAX_MM } from '@/data/gama/protocolos.js'
 
 const props = defineProps({
@@ -127,8 +129,9 @@ const emit = defineEmits(['cancel', 'accept', 'voz-alterada'])
 const ini = props.inicial
 const pp = props.padraoProtocolo || {}
 const seriesDesc = ref(ini?.seriesDesc ?? 'SCOUT')
-const toggles = ref({ autoStore: false, autoPacs: false, doseReport: false, doseSr: false, ...(ini ? ini.toggles : pp.toggles) })
-const anatRef = ref(ini?.anatRef ?? (ini ? (ini.toggles?.om ? 'OM' : 'XY') : (pp.anatRef || 'XY')))
+// Posição e botões: os do protocolo (iguais aos do Protocol Manager); na volta do scout, os deste exame.
+const toggles = ref({ ...POSICIONAMENTO_PADRAO().toggles, ...(ini ? ini.toggles : pp.toggles) })
+const anatRef = ref(ini?.anatRef ?? pp.anatRef ?? POSICIONAMENTO_PADRAO().anatRef)
 const patientDir = ref(ini?.dir ?? pp.dir ?? 'HF')
 const patientPosIdx = ref(ini?.posIdx ?? pp.posIdx ?? 0)
 
@@ -142,18 +145,20 @@ const cabecalho = computed(() => [
 
 let _rowId = 0
 const copiaVoz = (v) => (v ? { ...v } : null)
-// Todo scout começa em 0.0 mm e desce até o fim da estrutura do protocolo (scoutMm).
+// Todo scout começa no ponto zero (0.0) e vai até o fim da estrutura do protocolo (scoutMm), no sentido do protocolo:
+// crânio sobe (End S…), as outras regiões descem (End I…). Ver coordenadas.js.
 const scoutMm = pp.scoutMm || 500
-const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', startLoc: formatarLocal(0), endLoc: formatarLocal(-scoutMm), kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
+const sentido = pp.sentido || DESCE
+const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', ...scoutPadrao(scoutMm, sentido), kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
 
-// Caixas da grade (Enter aceita). Posição: S/I + mm (número sem letra = I), dentro da mesa de 0 a 1500 mm.
+// Caixas da grade (Enter aceita). Posição: S/I + mm (número sem letra = no sentido do protocolo), mesa de 0 a 1500 mm.
 const aviso = ref('')
 function validarLocal(t) {
   const m = /^([SI])?\s*(\d+(?:[.,]\d+)?)$/i.exec(String(t).trim())
   if (!m) return { erro: 'use S ou I seguido da posição em mm (ex.: I300); o scout começa em 0.0' }
   const mm = parseFloat(m[2].replace(',', '.'))
   if (mm > MESA_MAX_MM) return { erro: `a mesa vai até ${MESA_MAX_MM} mm` }
-  return { valor: formatarLocal((m[1] || 'I').toUpperCase() === 'S' ? mm : -mm) }
+  return { valor: formatarLocal((m[1] || (sentido === SOBE ? 'S' : 'I')).toUpperCase() === 'S' ? mm : -mm) }
 }
 function validarMa(t) {
   const n = Number(String(t).trim())
