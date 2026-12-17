@@ -520,3 +520,34 @@ Pendências desta tela:
 - ⬜ Bolus Tracking ligado: fazer os cortes de monitoramento antes da série (hoje a série começa direto).
 - ⬜ TX ABD PLV com 4 fases e recon de osso: precisa dos vídeos (arterial, portal, tardia, `torax-osso`) no catálogo.
 - ⬜ Dados brutos próprios de cada fase (hoje todas as fases usam o `rawdata` do exame).
+
+---
+
+## 9. Proteção legal (plano de 17/12/2026)
+
+(O pedido chamava esta seção de "7"; ficou como 9 porque as seções 7 e 8 já existiam.)
+
+- [x] Etapa 1: licença proprietária, aviso de copyright e auditoria de segurança (17/12/2026)
+- [ ] Etapa 2: conferir contrato de trabalho (exclusividade, conflito de interesse)
+- [ ] Etapa 3: busca de anterioridade do nome SimuScan (INPI, Registro.br, lojas de apps)
+- [ ] Etapa 4: registrar o domínio no Registro.br
+- [ ] Etapa 5: abrir a empresa (ME ou sociedade unipessoal; MEI não permite software)
+- [ ] Etapa 6: pedir a marca SimuScan no INPI (classes 42 e 41)
+- [ ] Etapa 7: registrar o software no INPI (e-Software, com ZIP exato da versão)
+- [ ] Etapa 8: regularizar o conteúdo (vídeos reais, material do CBR, imagens de IA, áudios)
+- [ ] Etapa 9: termos de uso, privacidade (LGPD) e contrato para escolas, com advogado
+- [ ] Etapa 10: análise de risco das interfaces que imitam consoles reais
+- [ ] Etapa 11: registrar novas versões grandes do software
+- [ ] Etapa 12: monitoramento (alerta do nome, RPI, notificação de remoção)
+
+### 9.1 Etapa 1: o que foi feito e o que a auditoria achou
+
+- `LICENSE` proprietária neste repositório e no `simuscan-assets`; `"license": "UNLICENSED"` no `package.json`;
+  seção "Direitos autorais" nos dois README; regra no `CLAUDE.md`.
+- Segredos no histórico: nenhum segredo de verdade. A configuração web do Firebase (chave `AIza…`) ficou escrita em
+  `src/firebase.js` de 14/08 a 18/08/2026 (commits f840856 → edbfeda). Ela não é segredo, mas fica pública para sempre.
+- `.gitignore` não cobria `.env.production`/`.env.*` (fora `.env.example`), `*.pem` e `*.key`: corrigido na v0.30.1.
+- `npm audit`: 2 críticas, 8 altas, 2 médias; nenhuma chegava ao app publicado (o app só usa Firebase Auth).
+  Na v0.30.1 (com ordem do dono) as bibliotecas foram atualizadas (Firebase 13, Vue, Vite...): 0 vulnerabilidades.
+- Firebase: só Auth; sem regras no repositório. Sourcemaps desligados. Workflow sem vazamento de secrets.
+

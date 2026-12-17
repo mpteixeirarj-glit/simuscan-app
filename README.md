@@ -26,3 +26,8 @@ npm run build          # roda a checagem antes e gera dist/
 - Cada item tem um tipo: **Simulação**, **Conteúdo**, **Novo**, **Correção** ou **Visual**.
 - `npm run build` **falha** se `APP_VERSION` não for a primeira entrada de `NOVIDADES`.
 - O histórico até a v0.10.0 (antiga v.0.0.1.0.0) foi reconstruído do `git log` em 01/12/2026 e convertido para o formato novo.
+
+## Direitos autorais
+Copyright (c) 2026 Marcos Paulo Rumbelsperger Teixeira.
+Todos os direitos reservados.
+Uso, cópia e distribuição só com autorização por escrito: veja [LICENSE](LICENSE).

@@ -83,5 +83,7 @@ Scout e topograma são o mesmo procedimento.
   Também dentro de quadros (modais): o Enter aceita só a caixa e NÃO fecha o quadro; OK/Accept aplica e fecha, Cancel descarta.
 - kV: sempre oferecer as opções 100, 120 e 140 (`KV_SCOUT` em `src/data/gama/posicionamento.js`).
 - Nada de nome de fabricante real (GE, Siemens, Canon…) em telas, textos ou nomes de arquivo: use Gama/Sigma/Kappa.
+- `LICENSE` proprietária e `"license": "UNLICENSED"` (package.json) não podem ser removidos nem trocados por licença
+  aberta sem decisão explícita do dono.
 - `localStorage`: chave `landingVersion` (tema da landing). Nunca usar `localStorage.clear()`: o site divide a
   origem `mpteixeirarj-glit.github.io` com os apps Vigia.
