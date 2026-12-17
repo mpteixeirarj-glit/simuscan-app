@@ -59,7 +59,7 @@
             :vozes-salvas="vozesDoProtocolo"
             :padrao-protocolo="ajustesDoProtocolo"
             @voz-alterada="guardarVozes"
-            @cancel="state.panel = 'initial'"
+            @cancel="encerrarExame"
             @accept="aceitarTopograma"
           />
           <ScanScoutPartial
@@ -67,7 +67,7 @@
             :patient="state.currentPatient"
             :plano="state.planoScout"
             @voz-alterada="guardarVozes"
-            @end-exam="state.panel = 'initial'"
+            @end-exam="encerrarExame"
             @voltar="voltarAoScout"
             @proxima="abrirProtocoloExame"
           />
@@ -84,7 +84,7 @@
             :patient="state.currentPatient"
             :plano="state.planoExame"
             @voltar="voltarAoProtocoloExame"
-            @end-exam="state.panel = 'initial'"
+            @end-exam="encerrarExame"
           />
           <DataScreenPartial v-else-if="state.panel === 'data_screen'" @back="state.panel = 'initial'" />
           <ReconManagerPartial v-else-if="state.panel === 'recon_manager'" @back="state.panel = 'initial'" />
@@ -158,7 +158,7 @@ import TopogramaPartial from '@/components/gama/partials/TopogramaPartial.vue'
 import ScanScoutPartial from '@/components/gama/partials/ScanScoutPartial.vue'
 import ProtocolManagerFull from '@/components/gama/ProtocolManagerFull.vue'
 import AquisicaoExamePartial from '@/components/gama/partials/AquisicaoExamePartial.vue'
-import { acharProtocolo, useProtocolos, scoutDoProtocolo } from '@/data/gama/protocolos.js'
+import { acharProtocolo, useProtocolos, scoutDoProtocolo, POSICIONAMENTO_PADRAO } from '@/data/gama/protocolos.js'
 import DataScreenPartial from '@/components/gama/partials/DataScreenPartial.vue'
 import ReconManagerPartial from '@/components/gama/partials/ReconManagerPartial.vue'
 import CalibracaoDiariaPartial from '@/components/gama/partials/CalibracaoDiariaPartial.vue'
@@ -182,7 +182,7 @@ const state = reactive({
   retomarTopo: false,
   retornando: false,
   viewerMode: false,
-  // Comando de voz escolhido no Scout: vale enquanto o mesmo protocolo estiver selecionado.
+  // Comando de voz escolhido no Scout: vale só durante este exame (o protocolo não muda).
   vozProtocolo: null,
   // Marcação do exame sobre o topograma (frações da imagem), feita no protocolo do exame.
   marcacao: null,
@@ -261,11 +261,12 @@ function onStartFromWorklist(patientData) {
 const topoRef = ref(null)
 // Ajustes salvos no Protocol Manager para o protocolo do exame (aparecem já no Scout).
 const ajustesDoProtocolo = computed(() => {
-  // Tamanho do scout e voz padrão do protocolo; se ele foi editado no Protocol Manager, também posição e botões.
+  // Tudo vem do protocolo (o mesmo do Protocol Manager, com as edições salvas): scout, voz, posição e botões.
   const nome = state.currentPatient?.protocol
   const p = acharProtocolo(nome)
-  const { scoutMm, voz } = scoutDoProtocolo(nome)
-  return { scoutMm, voz, ...(p?.editado ? { dir: p.dir, posIdx: p.posIdx, anatRef: p.anatRef, toggles: p.toggles } : {}) }
+  const { scoutMm, sentido, voz } = scoutDoProtocolo(nome)
+  const pos = { ...POSICIONAMENTO_PADRAO(), ...(p ? { dir: p.dir, posIdx: p.posIdx, anatRef: p.anatRef, toggles: p.toggles } : {}) }
+  return { scoutMm, sentido, voz, dir: pos.dir ?? 'HF', posIdx: pos.posIdx ?? 0, anatRef: pos.anatRef || 'OM', toggles: { ...POSICIONAMENTO_PADRAO().toggles, ...(pos.toggles || {}) } }
 })
 const vozesDoProtocolo = computed(() =>
   state.vozProtocolo?.protocolo === state.currentPatient?.protocol ? state.vozProtocolo.vozes : null)
@@ -290,6 +291,16 @@ const dadosExame = computed(() => {
     plano: state.planoExame
   }
 })
+// Fim (ou cancelamento) do exame simulado: tudo o que foi mudado só neste exame volta ao padrão do protocolo.
+function encerrarExame() {
+  state.vozProtocolo = null
+  state.planoScout = null
+  state.planoExame = null
+  state.marcacao = null
+  state.bolus = null
+  state.retomarTopo = false
+  state.panel = 'initial'
+}
 function aceitarTopograma() {
   const plano = topoRef.value?.estado()
   if (!plano) return

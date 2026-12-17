@@ -5,6 +5,8 @@
 import { reactive } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
+import { formatarLocal } from '@/data/gama/posicionamento.js'
+import { SOBE, DESCE } from '@/data/gama/coordenadas.js'
 
 export const REGIOES_PROTOCOLO = [
   { area: 'cranio',  numero: 1, nome: 'Crânio' },
@@ -16,8 +18,9 @@ export const REGIOES_PROTOCOLO = [
 ]
 
 // [número, nome, SFOV, região do topograma (ver topogramas.js), tamanho do scout em mm, comando de voz]
-// Scout (= topograma): sempre começa em 0.0 mm e vai até o fim da estrutura estudada (tamanhos do dono, 14/12/2026;
-// mesa de até 1500 mm). Comando de voz: os protocolos de tronco já vêm com Inspiration / Breathe; os outros, sem voz.
+// Scout (= topograma): começa no ponto zero (0.0 mm) e vai até o fim da estrutura estudada (tamanhos do dono, 14/12/2026;
+// mesa de até 1500 mm). Sentido: crânio (1.x) sobe; as outras regiões descem (coordenadas.js).
+// Comando de voz: os protocolos de tronco já vêm com Inspiration / Breathe; os outros, sem voz.
 const TABELA = [
   ['1.1', 'CRANIO ROTINA', 'Head', 'cranio', 300, false],
   ['1.2', 'SEIOS DA FACE', 'Head', 'face', 250, false],
@@ -76,6 +79,32 @@ const TABELA = [
 
 const MODELO = { images: '1-29', scanType: 'Helical Full', start: 'I400.00', end: 'I200.00', noImg: '29', thick: '1.25', interval: '1.25', tilt: '0', kv: '120', ma: '450', time: '0.6', ctdivol: '73.33', dlp: '1164.33', doseEff: '89.31' }
 
+// Padrões únicos de cada protocolo: os MESMOS no Protocol Manager, no Scout e no protocolo do exame.
+export const POSICIONAMENTO_PADRAO = () => ({
+  dir: 'HF', posIdx: 0, anatRef: 'OM',
+  toggles: { autoStore: true, autoPacs: false, doseReport: false, doseSr: false }
+})
+export const RECON_PADRAO = () => ({ reconType: 'Standard', kernel: 'Body Standard', janela: '400/50', autoScan: false, priorityRecon: false })
+
+/** Sentido padrão do scout pela região: crânio sobe (de baixo para cima); as outras descem. */
+export const sentidoDaRegiao = (regiao) => (regiao === 'cranio' ? SOBE : DESCE)
+
+// Start/End padrão do exame (série 1), no mesmo sentido do scout e dentro dele.
+// Crânio (imagem de crânio): começa logo abaixo da base do crânio e termina 3 mm acima da calota (posições tiradas das
+// imagens de topograma: base do crânio a 62% da altura, calota a 4%; 3 mm ≈ 1% num scout de 300 mm).
+// Outras regiões: a metade do meio do scout (25% a 75%), até o dono definir os limites anatômicos de cada uma.
+const FAIXA_CRANIO = { base: 0.62, topo: 0.03 }
+const FAIXA_GERAL = { base: 0.75, topo: 0.25 }
+export function faixaExamePadrao(topograma, scoutMm, sentido) {
+  const f = topograma === 'cranio' ? FAIXA_CRANIO : FAIXA_GERAL
+  // Posição (mm) de uma altura da imagem: topo do scout = End se sobe, Start (0) se desce.
+  const topo = sentido === SOBE ? scoutMm : 0
+  const pos = (y) => topo - scoutMm * y
+  const inferior = formatarLocal(pos(f.base)), superior = formatarLocal(pos(f.topo))
+  // O exame anda no mesmo sentido do scout: sobe = começa embaixo; desce = começa em cima.
+  return sentido === SOBE ? { start: inferior, end: superior } : { start: superior, end: inferior }
+}
+
 const regiaoDoNumero = (numero) => REGIOES_PROTOCOLO.find(r => String(r.numero) === String(numero).split('.')[0])?.area
 
 export const MESA_MAX_MM = 1500
@@ -83,10 +112,16 @@ export const MESA_MAX_MM = 1500
 export const vozPadraoTronco = () => ({ ...configVozPadrao(), pre: 'inspiration', pos: 'breathe' })
 
 function padraoGama() {
-  return TABELA.map(([numero, nome, sfov, topograma, scoutMm, comVoz]) => ({
-    ...MODELO, name: `${numero} ${nome}`, numero, regiao: regiaoDoNumero(numero), topograma, sfov,
-    scoutMm, ...(comVoz ? { voz: vozPadraoTronco() } : {})
-  }))
+  return TABELA.map(([numero, nome, sfov, topograma, scoutMm, comVoz]) => {
+    const regiao = regiaoDoNumero(numero)
+    const scoutSentido = sentidoDaRegiao(regiao)
+    return {
+      ...MODELO, ...POSICIONAMENTO_PADRAO(), ...RECON_PADRAO(),
+      name: `${numero} ${nome}`, numero, regiao, topograma, sfov, scoutMm, scoutSentido,
+      ...faixaExamePadrao(topograma, scoutMm, scoutSentido),
+      ...(comVoz ? { voz: vozPadraoTronco() } : {})
+    }
+  })
 }
 const PADRAO_POR_NUMERO = Object.fromEntries(TABELA.map(([numero, , , topograma, scoutMm, comVoz]) => [numero, { topograma, scoutMm, comVoz }]))
 
@@ -100,6 +135,7 @@ export function scoutDoProtocolo(nome) {
   const voz = p?.voz?.pre && p?.voz?.pos ? { ...p.voz } : (padrao.comVoz ? vozPadraoTronco() : null)
   return {
     scoutMm: p?.scoutMm || padrao.scoutMm || 500,
+    sentido: p?.scoutSentido || sentidoDaRegiao(p?.regiao),
     topograma: padrao.topograma || p?.topograma,
     voz
   }
@@ -134,7 +170,13 @@ export function useProtocolos() {
     let salvo = null
     try { salvo = JSON.parse(localStorage.getItem(chave()) || 'null') } catch { salvo = null }
     const ok = salvo && Array.isArray(salvo.gama) && Array.isArray(salvo.user)
-    estado.gama = ok ? salvo.gama : padraoGama()
+    // Só o que o usuário editou vem do que foi salvo; o resto vem sempre do padrão atual do SimuScan
+    // (assim uma correção nos padrões chega a quem já tinha salvo). Campos novos completam os editados.
+    const padrao = padraoGama()
+    const porNumero = Object.fromEntries(padrao.map(x => [x.numero, x]))
+    estado.gama = ok
+      ? salvo.gama.map(x => (!x.editado && porNumero[x.numero] ? porNumero[x.numero] : { ...(porNumero[x.numero] || {}), ...x }))
+      : padrao
     estado.user = ok ? salvo.user : padraoUser()
     estado.alterado = !!ok
   }
