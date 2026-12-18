@@ -22,11 +22,20 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.32.0'
+export const APP_VERSION = 'v0.33.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.33.0', data: '2026-12-18', titulo: "Gama: Prior Series e scout inteiro",
+    itens: [
+      { tipo: 'Novo', texto: "Prior Series agora funciona: volta para a janela anterior em todo o exame (Topograma → seleção de protocolos; aquisição do scout → Topograma; protocolo do exame → aquisição do scout; aquisição das imagens → protocolo do exame), mantendo o que já foi feito." },
+      { tipo: 'Correção', texto: "O scout aparece sempre inteiro depois de adquirido; nenhuma parte da imagem fica cortada." },
+      { tipo: 'Visual', texto: "Saiu a linha amarela do ponto zero do topograma." },
+      { tipo: 'Correção', texto: "Cancel do Topograma também desfaz o que foi mudado só naquele exame." }
+    ]
+  },
   {
     versao: 'v0.32.0', data: '2026-12-17', titulo: "Gama: ponto zero anatômico no scout",
     itens: [

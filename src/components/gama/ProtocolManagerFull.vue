@@ -138,7 +138,6 @@
           :imagens="imagensScout"
           :progresso="exame.scout?.progresso || []"
           :faixas="exame.scout?.series || []"
-          :referencia="topogramaExame?.nomeReferencia || ''"
           v-model:vista="vistaTopo"
           :marcacao="imagensScout.length ? marcacao : null"
           :rotulos="rotulosMarcacao"
@@ -348,7 +347,7 @@
           <button class="cancel" :title="exame ? 'Cancel (cancelar): volta para a aquisição do scout (pede confirmação).' : 'Cancel (cancelar): sai do editor sem salvar (pede confirmação).'" @click="cancelEdit">Cancel</button>
         </div>
         <div class="action-buttons-center">
-          <button disabled title="Prior Series (série anterior): volta para a série anterior do protocolo. Desativado no simulador.">Prior Series</button>
+          <button :title="exame ? 'Prior Series (série anterior): volta para a janela anterior, a aquisição do scout; as edições deste exame ficam guardadas.' : 'Prior Series (série anterior): volta para a janela anterior, a lista de protocolos (pede confirmação; o que não foi aceito é descartado).'" @click="voltarJanela">Prior Series</button>
           <button title="Next Series (próxima série): passa para a próxima série do protocolo. Ainda sem função no simulador.">Next Series</button>
           <button title="Create New Series (criar série nova): acrescenta uma série igual à última (até 4)." @click="createNewSeries" :disabled="seriesData.length >= 4">Create New Series</button>
           <button title="Delete Series (excluir série): remove a última série (sempre fica pelo menos uma)." @click="deleteLastSeries" :disabled="seriesData.length <= 1">Delete Series</button>
@@ -768,6 +767,12 @@ function openEditor(protocol) {
   currentSeriesNum.value = 1
   activeIconTab.value = 'prep'
   showEditor.value = true
+}
+
+// Prior Series: volta para a janela anterior. No exame, guarda as edições deste exame (voltam ao reabrir o protocolo).
+function voltarJanela() {
+  if (props.exame) { emit('voltar', planoDoExame()); return }
+  showConfirm('Voltar para a lista de protocolos? O que não foi aceito será descartado.', () => { showEditor.value = false })
 }
 
 function cancelEdit() {

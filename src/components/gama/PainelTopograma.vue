@@ -35,16 +35,9 @@
             <path d="M46 74 C40 84 40 98 46 108" fill="none" stroke="#bdbdbd" stroke-width="3"/>
             <path d="M52 168 L52 210" stroke="url(#osso)" stroke-width="6" stroke-linecap="round"/>
           </svg>
-          <!-- Só aparece o que o scout já varreu: do Start até a posição atual, no sentido do scout (desce = de cima
-               para baixo; sobe, como no crânio = de baixo para cima). O resto da imagem fica preto. -->
-          <template v-if="faixaVisivel">
-            <div v-if="faixaVisivel.topo > 0" class="topo-cortina" :style="{ top: 0, height: pct(faixaVisivel.topo) }"></div>
-            <div v-if="faixaVisivel.base < 1" class="topo-cortina" :style="{ top: pct(faixaVisivel.base), bottom: 0 }"></div>
-          </template>
-          <!-- Ponto zero (referência anatômica onde a mesa foi zerada). -->
-          <div v-if="yZero !== null" class="linha-zero" :style="{ top: pct(yZero) }" aria-hidden="true">
-            <span>0.0 · {{ referencia || 'ponto zero' }}</span>
-          </div>
+          <!-- Durante a aquisição, a cortina cobre o que ainda não foi varrido: a imagem aparece no sentido do scout
+               (desce = de cima para baixo; sobe, como no crânio = de baixo para cima). No fim, o scout aparece inteiro. -->
+          <div v-if="revelado < 1" class="topo-cortina" :style="sobe ? { top: 0, height: pct(1 - revelado) } : { top: pct(revelado), bottom: 0 }"></div>
 
           <!-- Marcação do exame: mesma posição e tamanho no AP e no Perfil. -->
           <div
@@ -96,7 +89,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
-import { faixaDoScout, yDaPosicao } from '@/data/gama/coordenadas.js'
+import { faixaDoScout } from '@/data/gama/coordenadas.js'
 
 const props = defineProps({
   // Resultado de topogramaDoProtocolo(): { nome, AP, Perfil, candidatos } ou null (usa a imagem simulada).
@@ -106,10 +99,8 @@ const props = defineProps({
   imagens: { type: Array, default: () => [] },
   // Fração adquirida de cada scout (0 a 1): o que falta fica coberto.
   progresso: { type: Array, default: () => [] },
-  // Start/End de cada scout ({ startLoc, endLoc }): a imagem mostra só o que já foi varrido (coordenadas.js).
+  // Start/End de cada scout ({ startLoc, endLoc }): dá o sentido em que a imagem aparece (coordenadas.js).
   faixas: { type: Array, default: () => [] },
-  // Nome do ponto zero (ex.: 'Linha orbitomeatal (OM)'), mostrado na linha do zero.
-  referencia: { type: String, default: '' },
   vista: { type: Number, default: null },
   // Marcação editável { x, y, w, h } em frações da imagem; null = sem marcação.
   marcacao: { type: Object, default: null },
@@ -138,19 +129,8 @@ const revelado = computed(() => props.progresso[props.vista] ?? 1)
 // Calibração da imagem mostrada ({ zero, alturaMm }): liga a posição da mesa (mm) à altura na imagem.
 const calib = computed(() => (real.value ? imagemAtual.value.calib || null : null))
 watch(calib, (c) => emit('calibracao', { vista: vistaAtual.value, calib: c }), { immediate: true })
-const limitar01 = (v) => Math.min(1, Math.max(0, v))
-const yZero = computed(() => {
-  const y = calib.value ? yDaPosicao(0, calib.value) : null
-  return y !== null && y >= 0 && y <= 1 ? y : null
-})
-// Parte da imagem já varrida pelo scout da vista: do Start até o ponto atual (fração revelada).
-const faixaVisivel = computed(() => {
-  const f = faixaDoScout(props.faixas[props.vista ?? 0])
-  if (!f || !calib.value) return revelado.value < 1 ? { topo: 0, base: revelado.value } : null
-  const atual = f.inicio + (f.fim - f.inicio) * revelado.value
-  const y1 = yDaPosicao(f.inicio, calib.value), y2 = yDaPosicao(atual, calib.value)
-  return { topo: limitar01(Math.min(y1, y2)), base: limitar01(Math.max(y1, y2)) }
-})
+// Sentido do scout da vista (sobe ou desce): por onde a imagem começa a aparecer.
+const sobe = computed(() => faixaDoScout(props.faixas[props.vista ?? 0])?.sentido === 'sobe')
 const pct = (v) => `${(v * 100).toFixed(3)}%`
 
 // ── tamanho do quadro: a imagem inteira cabe na área, e a marcação fica sobre a imagem (não sobre as bordas pretas) ──
@@ -273,8 +253,6 @@ onUnmounted(pararLinha)
 .topo-img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .topo-simulado { object-fit: cover; object-position: center; filter: grayscale(1) contrast(1.4) brightness(.95); }
 .topo-cortina { position: absolute; left: 0; right: 0; background: #000; transition: top .1s linear, height .1s linear; }
-.linha-zero { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255, 214, 0, .75); pointer-events: none; }
-.linha-zero span { position: absolute; right: 4px; top: 1px; padding: 0 4px; background: rgba(0,0,0,.65); color: #ffd600; font-size: 10px; font-family: monospace; white-space: nowrap; }
 .topo-legenda { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; color: #aac4e6; font-size: 12px; pointer-events: none; }
 .topo-vazio { color: #6f87a8; text-align: center; margin: 0; padding: 0 8px; }
 

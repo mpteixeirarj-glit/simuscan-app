@@ -76,7 +76,7 @@
             :exame="dadosExame"
             @marcacao="m => { state.marcacao = m }"
             @bolus="v => { state.bolus = v }"
-            @voltar="state.panel = 'scan_scout'"
+            @voltar="voltarDoProtocoloExame"
             @aceitar="abrirAquisicaoExame"
           />
           <AquisicaoExamePartial
@@ -109,11 +109,11 @@
         <!-- BARRA TOPOGRAMA -->
         <div class="bottom-bar" id="bottom-bar-topogram" v-else-if="state.panel === 'topograma'" role="toolbar">
           <div class="group-left">
-            <button class="btn-cancel" @click="state.panel = 'initial'" data-tooltip="Cancel (cancelar): cancela o exame e volta à tela inicial.">Cancel</button>
+            <button class="btn-cancel" @click="encerrarExame" data-tooltip="Cancel (cancelar): cancela o exame e volta à tela inicial.">Cancel</button>
           </div>
           <div class="group-center">
             <button @click="voltarSelecao" data-tooltip="Return (voltar): volta à seleção de protocolos, mantendo os dados do paciente.">Return</button>
-            <button class="btn-disabled" data-tooltip="Prior Series (série anterior): desativado no simulador.">Prior Series</button>
+            <button @click="voltarSelecao" data-tooltip="Prior Series (série anterior): volta para a janela anterior, a seleção de protocolos, mantendo os dados do paciente.">Prior Series</button>
             <button data-tooltip="Next Series (próxima série): ainda sem função no simulador.">Next Series</button>
             <button @click="topoNewSeries" data-tooltip="Create New Series (criar série): acrescenta um scout igual ao último (até 4).">Create New Series</button>
             <button @click="topoRepeatSeries" data-tooltip="Repeat Series (repetir série): copia os dados do Scout 1 para os outros.">Repeat Series</button>
@@ -319,6 +319,12 @@ function abrirProtocoloExame(plano) {
 function abrirAquisicaoExame(plano) {
   state.planoExame = { ...plano, inicioExame: state.planoScout?.inicioExame }
   state.panel = 'aquisicao_exame'
+}
+// Prior Series / Cancel no protocolo do exame: volta à aquisição do scout. Com o plano (Prior Series), as edições
+// deste exame ficam guardadas e voltam quando o protocolo do exame for aberto de novo.
+function voltarDoProtocoloExame(plano) {
+  if (plano) state.planoExame = { ...plano, inicioExame: state.planoScout?.inicioExame }
+  state.panel = 'scan_scout'
 }
 function voltarAoProtocoloExame(plano) {
   state.planoExame = plano
