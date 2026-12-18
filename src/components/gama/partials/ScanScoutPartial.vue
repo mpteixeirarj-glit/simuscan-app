@@ -101,7 +101,7 @@
       <button class="acao" disabled title="One More (mais um): acrescenta mais um scout ao grupo. Desativado no simulador.">One More</button>
       <button class="acao" :disabled="emAndamento || !algumFeito" title="Repeat Last Group (repetir último grupo): faz de novo todos os scouts." @click="repetirGrupo">Repeat Last Group</button>
       <button class="acao" :disabled="emAndamento" title="Prior Series (série anterior): volta para a janela anterior, a tela do Scout, mantendo o que já foi feito." @click="voltar">Prior Series</button>
-      <button class="acao" :disabled="emAndamento" title="Return (voltar): volta para a tela do Scout, mantendo o que já foi feito." @click="voltar">Return</button>
+      <button class="acao" :disabled="emAndamento" title="Next Series (próxima série): pula para o protocolo do exame, mesmo sem terminar o scout." @click="proxima">Next Series</button>
       <div class="disparo-wrap">
         <button
           class="disparo"
@@ -120,7 +120,6 @@
         </button>
         <span class="disparo-rotulo">{{ rotuloDisparo }}</span>
       </div>
-      <button class="acao acao-next" :disabled="emAndamento" title="Next Series (próxima série): pula para o protocolo do exame, mesmo sem terminar o scout." @click="proxima">Next Series</button>
     </div>
 
     <div class="status">
@@ -608,7 +607,6 @@ h3 { margin: 0; color: #f39c12; font-size: 15px; }
 .disparo.pausado { border-color: #f39c12; }
 @keyframes pisca { to { opacity: .35; } }
 .disparo-rotulo { font-weight: bold; }
-.acao-next { align-self: flex-start; margin-top: 2px; }
 
 .status { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; background: rgba(0,0,0,.25); border: 1px solid #3c6eac; border-radius: 4px; padding: 3px 6px; }
 .relogio { background: #f5d000; color: #000; font-weight: bold; padding: 1px 14px; border-radius: 2px; font-family: monospace; font-size: 14px; }

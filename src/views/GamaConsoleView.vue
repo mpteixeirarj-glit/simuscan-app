@@ -112,9 +112,8 @@
             <button class="btn-cancel" @click="encerrarExame" data-tooltip="Cancel (cancelar): cancela o exame e volta à tela inicial.">Cancel</button>
           </div>
           <div class="group-center">
-            <button @click="voltarSelecao" data-tooltip="Return (voltar): volta à seleção de protocolos, mantendo os dados do paciente.">Return</button>
             <button @click="voltarSelecao" data-tooltip="Prior Series (série anterior): volta para a janela anterior, a seleção de protocolos, mantendo os dados do paciente.">Prior Series</button>
-            <button data-tooltip="Next Series (próxima série): ainda sem função no simulador.">Next Series</button>
+            <button @click="aceitarTopograma" data-tooltip="Next Series (próxima série): vai para a próxima janela, a aquisição do scout, com os scouts como estão.">Next Series</button>
             <button @click="topoNewSeries" data-tooltip="Create New Series (criar série): acrescenta um scout igual ao último (até 4).">Create New Series</button>
             <button @click="topoRepeatSeries" data-tooltip="Repeat Series (repetir série): copia os dados do Scout 1 para os outros.">Repeat Series</button>
             <button @click="topoDeleteSeries" data-tooltip="Delete Series (excluir série): remove o último scout.">Delete Series</button>

@@ -97,12 +97,21 @@ Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogr
     (tronco: tórax, abdome, pelve, TX ABD PLV, colunas dorsal/lombar, cardíacos, angios, urografia, entero, colono,
     biópsia, corpo inteiro, densitometria) já vêm com Pre Inspiration / Post Breathe; os outros vêm sem voz.
 
-## Regra permanente: Prior Series (voltar à janela anterior)
+## Regra permanente: Prior Series e Next Series (janela anterior e seguinte)
 
-Toda janela do exame a partir do Topograma (Scout) tem o botão **Prior Series**, que volta para a janela anterior
-mantendo o que já foi feito: Topograma → seleção de protocolos; aquisição do scout → Topograma; protocolo do exame →
-aquisição do scout (as edições do exame ficam guardadas); aquisição das imagens → protocolo do exame. No Protocol Manager
-fora do exame, volta para a lista (pede confirmação). Janela nova no fluxo do exame: incluir o Prior Series.
+Toda janela do exame a partir do Topograma (Scout) tem **Prior Series** (volta para a janela anterior) e, quando há janela
+seguinte, **Next Series** (vai para ela), sempre mantendo o que já foi feito:
+
+| Janela | Prior Series | Next Series |
+|---|---|---|
+| Topograma (Scout) | seleção de protocolos | aquisição do scout |
+| Aquisição do scout | Topograma | protocolo do exame |
+| Protocolo do exame | aquisição do scout (edições guardadas) | aquisição das imagens |
+| Aquisição das imagens | protocolo do exame | — (fim: End Exam) |
+| Protocol Manager fora do exame | lista de protocolos (pede confirmação) | desativado (use Accept) |
+
+Onde existe Prior Series **não existe botão Return** com a mesma função (um botão só para cada função).
+Janela nova no fluxo do exame: incluir Prior Series e Next Series.
 
 ## Regra permanente: protocolo único (Protocol Manager = exame)
 

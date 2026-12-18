@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.34.0'
+export const APP_VERSION = 'v0.34.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.34.1', data: '2026-12-18', titulo: "Next Series funcionando e sem Return repetido",
+    itens: [
+      { tipo: 'Correção', texto: "Next Series agora funciona: vai para a próxima janela do exame (Topograma → aquisição do scout; protocolo do exame → aquisição das imagens)." },
+      { tipo: 'Correção', texto: "Saiu o botão Return onde já existe o Prior Series (Topograma, aquisição do scout e aquisição das imagens): um botão só para voltar." },
+      { tipo: 'Visual', texto: "Prior Series e Next Series ficam lado a lado, Prior à esquerda e Next à direita, em todas as telas." }
+    ]
+  },
   {
     versao: 'v0.34.0', data: '2026-12-18', titulo: "Gama: limites anatômicos de cada exame",
     itens: [
