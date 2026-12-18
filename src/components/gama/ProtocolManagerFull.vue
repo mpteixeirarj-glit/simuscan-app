@@ -651,7 +651,7 @@ const currentPrinter = ref('SimuPrint Dry 5500')
 const activeIconTab = ref('prep')
 const priorityRecon = ref(false)
 // Scout do protocolo: tamanho (mm) e sentido ('sobe' = de baixo para cima, crânio; 'desce' = de cima para baixo).
-const scoutCfg = reactive({ mm: 500, sentido: DESCE })
+const scoutCfg = reactive({ mm: 500, sentido: DESCE, margem: 60 })
 const autoScan = ref(false)
 
 // Copy/Auto Store/PACS/Dose ficam no painel de posicionamento (iguais às telas do Scout e da aquisição).
@@ -759,6 +759,7 @@ function openEditor(protocol) {
   const sc = protocol.numero ? scoutDoProtocolo(protocol.name) : {}
   scoutCfg.mm = protocol.scoutMm || sc.scoutMm || 500
   scoutCfg.sentido = protocol.scoutSentido || sc.sentido || sentidoDaRegiao(protocol.regiao, protocol.topograma)
+  scoutCfg.margem = sc.margem ?? 60
   voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || (protocol.numero ? scoutDoProtocolo(protocol.name).voz : null) || {}) }
   functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
   Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
@@ -1120,10 +1121,10 @@ function alternarRecon(chave) {
 // As posições (Start/End das séries) são contadas a partir do ponto zero (referência anatômica): mudar o tamanho ou o
 // sentido do scout não as muda — só muda o quanto do corpo o scout cobre.
 function mudarScout(novo) { Object.assign(scoutCfg, novo) }
-const textoScoutCfg = computed(() => { const sc = scoutPadrao(scoutCfg.mm, scoutCfg.sentido); return `${sc.startLoc} → ${sc.endLoc}` })
+const textoScoutCfg = computed(() => { const sc = scoutPadrao(scoutCfg.mm, scoutCfg.sentido, scoutCfg.margem); return `${sc.startLoc} → ${sc.endLoc}` })
 const textoScoutExame = computed(() => { const s = props.exame?.scout?.series?.[0]; return s ? `${s.startLoc} → ${s.endLoc}` : '' })
-function textoScout(p) { const sc = scoutDoProtocolo(p.name); const x = scoutPadrao(p.scoutMm || sc.scoutMm, p.scoutSentido || sc.sentido); return `${x.startLoc} → ${x.endLoc} (${x.startLoc === 'S60.00' ? 'desce' : 'sobe'})` }
-const dicaScout = 'Scout (topograma) do protocolo: começa 60 mm antes do ponto zero (referência anatômica) e vai até o tamanho em mm depois dele (mesa de até 1500 mm). Crânio sobe (de baixo para cima); as outras regiões descem. O Start/End das séries não muda: ele é contado a partir do ponto zero.'
+function textoScout(p) { const sc = scoutDoProtocolo(p.name); const sentido = p.scoutSentido || sc.sentido; const x = scoutPadrao(p.scoutMm || sc.scoutMm, sentido, sc.margem); return `${x.startLoc} → ${x.endLoc} (${sentido})` }
+const dicaScout = 'Scout (topograma) do protocolo: começa um pouco antes do ponto zero, a referência anatômica (60 mm; joelho 100, tornozelo 120), e vai até o tamanho em mm depois dele (mesa de até 1500 mm). Crânio, punho e mão sobem (de baixo para cima); as outras regiões descem. O Start/End das séries não muda: ele é contado a partir do ponto zero.'
 
 // ── Prep Group por fase ──
 // Tempo do Start Scan (início da injeção) até o raio X da fase. A 1ª fase de cada Start tem um mínimo:

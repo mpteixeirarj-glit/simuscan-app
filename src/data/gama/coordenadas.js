@@ -12,7 +12,7 @@ import { lerLocal, formatarLocal } from '@/data/gama/posicionamento.js'
 
 export const SOBE = 'sobe'
 export const DESCE = 'desce'
-// Quanto o scout começa antes do ponto zero (dono: 60 mm em todas as regiões).
+// Quanto o scout começa antes do ponto zero (dono: 60 mm; joelho 100 e tornozelo 120, MARGEM_POR_PROTOCOLO).
 export const MARGEM_SCOUT = 60
 const MESA_MAX = 1500
 
@@ -32,10 +32,10 @@ export const yDaPosicao = (mm, calib) => (calib ? calib.zero - mm / calib.altura
 /** Posição da mesa (mm) de uma altura da imagem. */
 export const posicaoDoY = (y, calib) => (calib.zero - y) * calib.alturaMm
 
-/** Scout padrão: começa 60 mm antes do zero e termina no tamanho do protocolo depois dele (mesa de até 1500 mm). */
-export function scoutPadrao(mm, sentido) {
-  const fim = Math.min(mm, MESA_MAX - MARGEM_SCOUT)
+/** Scout padrão: começa a margem (60 mm) antes do zero e termina no tamanho do protocolo depois dele (mesa de até 1500 mm). */
+export function scoutPadrao(mm, sentido, margem = MARGEM_SCOUT) {
+  const fim = Math.min(mm, MESA_MAX - margem)
   return sentido === SOBE
-    ? { startLoc: formatarLocal(-MARGEM_SCOUT), endLoc: formatarLocal(fim) }
-    : { startLoc: formatarLocal(MARGEM_SCOUT), endLoc: formatarLocal(-fim) }
+    ? { startLoc: formatarLocal(-margem), endLoc: formatarLocal(fim) }
+    : { startLoc: formatarLocal(margem), endLoc: formatarLocal(-fim) }
 }

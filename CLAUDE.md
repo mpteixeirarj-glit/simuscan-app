@@ -70,7 +70,9 @@ Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogr
    | Punho e mão | processo estiloide do rádio |
 
 4. **O scout começa um pouco antes do zero e termina no tamanho do protocolo depois dele.** A margem antes do zero é
-   **60 mm em todas as regiões** (`MARGEM_SCOUT`); o tamanho de cada protocolo está na tabela de `protocolos.js`
+   **60 mm** (`MARGEM_SCOUT`), exceto **joelho e TAGT: 100 mm** (S100.00 → I350.00) e **tornozelo: 120 mm**
+   (S120.00 → I350.00), para pegar 5 cm acima da patela e 10 cm acima da articulação (`MARGEM_POR_PROTOCOLO` em
+   `protocolos.js`; dono, 18/12/2026); o tamanho de cada protocolo está na tabela de `protocolos.js`
    ("tamanho do scout em mm"; completa no `ORIENTACOES-SIMUSCAN.md`, seção 7). Protocolo novo: definir o tamanho; se não
    souber, perguntar ao dono.
 5. **Sentido padrão:** crânio (1.x) **sobe**, de baixo para cima: **I60.00 → S300.00** (começa na ponta do queixo e pega

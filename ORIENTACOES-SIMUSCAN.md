@@ -442,6 +442,7 @@ O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm co
 - Start/End do exame contados do zero: crânio **I24.00 → S118.00** (base do crânio → 3 mm acima da calota); outras
   regiões, metade do meio da parte do scout que aparece na imagem (ex.: tórax I87.00 → I317.00).
   ✅ Limites anatômicos de todas as regiões definidos com o dono em 18/12/2026 (seção 7.3).
+- ✅ Margem do scout: 60 mm; joelho/TAGT 100 mm e tornozelo 120 mm (dono, 18/12/2026; v0.34.2).
 - ✅ Punho (6.5) e mão (6.6) sobem, do antebraço até os dedos: I60.00 → S350.00 (dono, 18/12/2026; v0.33.1).
 - Protocolo único: o Protocol Manager e o exame mostram os mesmos parâmetros; edição no exame é temporária e volta ao
   protocolo no End Exam (v0.31.0).
@@ -514,11 +515,11 @@ Código: `ANATOMIA_EXAME` em `src/data/gama/protocolos.js`.
 | 3.5 TX ABD pelve | ápices | abaixo da sínfise púbica | S15.00 → I607.00 |
 | 3.13 Biópsia | igual ao abdome (o aluno ajusta para a lesão) | | I195.00 → I413.00 |
 | 3.14 Corpo inteiro | vértice | pés | S0.00 → I1425.00 ² |
-| 4.1 Joelhos, 4.2 TAGT | 5 cm acima da patela | abaixo da tuberosidade da tíbia | S60.00 → I91.00 ¹ |
+| 4.1 Joelhos, 4.2 TAGT | 5 cm acima da patela | abaixo da tuberosidade da tíbia | S87.00 → I91.00 ³ |
 | 4.3 Coxa | acima da cabeça do fêmur | abaixo do planalto tibial | I60.00 → I558.00 |
 | 4.4 Pernas | acima do planalto tibial | abaixo dos maléolos | I10.00 → I415.00 |
 | 4.5, 4.6 MMII | crista ilíaca | pés | S0.00 → I928.00 |
-| 5.1 Tornozelo | 10 cm acima da articulação | abaixo do calcâneo | S60.00 → I42.00 ¹ |
+| 5.1 Tornozelo | 10 cm acima da articulação | abaixo do calcâneo | S108.00 → I42.00 ³ |
 | 5.2 Pé | maléolos | ponta dos dedos | S0.00 → I162.00 |
 | 6.1 Ombros | acima da acromioclavicular | abaixo da ponta da escápula | S16.00 → I173.00 |
 | 6.2 Braço, 6.7 Extremidades sup | acima do acrômio | abaixo do cotovelo | S13.00 → I356.00 |
@@ -528,8 +529,9 @@ Código: `ANATOMIA_EXAME` em `src/data/gama/protocolos.js`.
 | 6.6 Mãos (sobe) | rádio distal | ponta dos dedos | I2.00 → S191.00 |
 
 ¹ O limite anatômico passa do início do scout padrão (60 mm antes do zero) e ficou no início do scout:
-mento ≈ I79, 5 cm acima da patela ≈ S87, 10 cm acima do tornozelo ≈ S108. ⬜ Decidir com o dono: aumentar a margem do
-scout nessas regiões ou manter assim.
+mento ≈ I79 (face e seios mantêm a margem de 60 mm).
+³ ✅ Margem do scout aumentada (dono, 18/12/2026; v0.34.2): joelho e TAGT 100 mm (scout S100.00 → I350.00), tornozelo
+120 mm (scout S120.00 → I350.00). O limite anatômico agora cabe no scout.
 ² Imagem de corpo inteiro ainda não enviada: valores com calibração provisória.
 
 ## 8. Aquisição das imagens do exame (15/12/2026; refeita na v0.29.0)

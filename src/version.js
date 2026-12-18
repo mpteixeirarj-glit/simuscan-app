@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.34.1'
+export const APP_VERSION = 'v0.34.2'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.34.2', data: '2026-12-18', titulo: "Scout maior no joelho e no tornozelo",
+    itens: [
+      { tipo: 'Simulação', texto: "O scout do joelho e do TAGT começa 100 mm antes do ponto zero (S100.00 → I350.00) e pega 5 cm acima da patela; o exame vai de S87.00 a I91.00." },
+      { tipo: 'Simulação', texto: "O scout do tornozelo começa 120 mm antes do ponto zero (S120.00 → I350.00) e pega 10 cm acima da articulação; o exame vai de S108.00 a I42.00." },
+      { tipo: 'Correção', texto: "A dica do scout no Protocol Manager agora diz que punho e mão também sobem, como o crânio." }
+    ]
+  },
   {
     versao: 'v0.34.1', data: '2026-12-18', titulo: "Next Series funcionando e sem Return repetido",
     itens: [

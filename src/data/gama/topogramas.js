@@ -109,8 +109,10 @@ export function topogramaDoProtocolo(protocolo, comprimentoMm) {
   if (!base || !REGIOES[base]) return null
   const cadeia = CADEIAS[base] || [base]
   const mm = Number(comprimentoMm) || 0
-  // O scout padrão mede o tamanho do protocolo + a margem antes do zero (60 mm): isso ainda é a imagem da região.
-  let idx = mm > 0 ? cadeia.findIndex(k => REGIOES[k].mm + MARGEM_SCOUT >= mm) : 0
+  // O scout padrão mede o tamanho do protocolo + a margem antes do zero (60 mm; joelho 100, tornozelo 120): ainda é a
+  // imagem da região.
+  const margem = acharProtocolo(protocolo) ? scoutDoProtocolo(protocolo).margem : MARGEM_SCOUT
+  let idx = mm > 0 ? cadeia.findIndex(k => REGIOES[k].mm + margem >= mm) : 0
   if (idx < 0) idx = cadeia.length - 1
   // Do escolhido para trás na sequência, depois as reservas: a primeira imagem que carregar é a usada.
   const ordem = []
