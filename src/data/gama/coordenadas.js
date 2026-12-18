@@ -4,7 +4,8 @@
 //   na pelve…), onde o técnico alinha o laser e zera a mesa. Tabela em calibracaoTopogramas.js.
 // - S = superior ao zero (sempre para a cabeça), I = inferior ao zero (sempre para os pés).
 // - O scout começa um pouco ANTES do zero (60 mm) e termina no tamanho do protocolo DEPOIS do zero:
-//   crânio sobe, I60.00 → S300.00 (pega a ponta do queixo e parte do pescoço); as outras regiões descem,
+//   crânio sobe, I60.00 → S300.00 (pega a ponta do queixo e parte do pescoço); punho e mão também sobem, do
+//   antebraço até os dedos (I60.00 → S350.00); as outras regiões descem,
 //   ex.: tórax S60.00 → I500.00. O que estiver no protocolo manda: End acima do Start = sobe; abaixo = desce.
 // - Na imagem do topograma o topo é sempre o lado da cabeça; a posição de cada mm vem da calibração da imagem.
 import { lerLocal, formatarLocal } from '@/data/gama/posicionamento.js'

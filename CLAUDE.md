@@ -74,7 +74,8 @@ Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogr
    ("tamanho do scout em mm"; completa no `ORIENTACOES-SIMUSCAN.md`, seção 7). Protocolo novo: definir o tamanho; se não
    souber, perguntar ao dono.
 5. **Sentido padrão:** crânio (1.x) **sobe**, de baixo para cima: **I60.00 → S300.00** (começa na ponta do queixo e pega
-   parte do pescoço); as outras regiões **descem**, de cima para baixo (ex.: tórax **S60.00 → I500.00**).
+   parte do pescoço); **punho e mão também sobem**, do antebraço até os dedos (**I60.00 → S350.00**); as outras regiões
+   **descem**, de cima para baixo (ex.: tórax **S60.00 → I500.00**).
    Corpo inteiro: o fim é limitado para caber na mesa (S60.00 → I1440.00).
 6. **O que estiver no protocolo manda.** Se o sentido ou o tamanho do scout forem mudados ou invertidos (Protocol Manager,
    aba de preparo, "Scout"; ou a grade do Scout do exame), o scout segue: End acima do Start = sobe; abaixo = desce.

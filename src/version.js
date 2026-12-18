@@ -22,11 +22,18 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.33.0'
+export const APP_VERSION = 'v0.33.1'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.33.1', data: '2026-12-18', titulo: "Scout de punho e mão sobe",
+    itens: [
+      { tipo: 'Simulação', texto: "Punho e mão: o scout agora sobe, do antebraço até os dedos (I60.00 → S350.00), e a imagem aparece de baixo para cima." },
+      { tipo: 'Conteúdo', texto: "Mão: a marcação inicial do exame vai da palma em direção aos dedos (S23.00 → S138.00), contada a partir do processo estiloide do rádio." }
+    ]
+  },
   {
     versao: 'v0.33.0', data: '2026-12-18', titulo: "Gama: Prior Series e scout inteiro",
     itens: [
