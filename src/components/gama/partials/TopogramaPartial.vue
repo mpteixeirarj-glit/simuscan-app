@@ -25,7 +25,7 @@
           <div class="dado"><span>Sexo</span><strong>{{ patient.sex }}</strong></div>
           <div class="dado"><span>Médico</span><strong>{{ patient.physician }}</strong></div>
           <div class="dado"><span>Protocolo</span><strong>{{ patient.protocol }}</strong></div>
-          <div class="dado" :title="`Scout do protocolo: começa 60 mm antes do ponto zero e vai até ${scoutMm} mm depois dele, ${sentido === SOBE ? 'de baixo para cima (sobe)' : 'de cima para baixo (desce)'}. Se você mudar ou inverter Start/End, o scout segue o que estiver na grade.`"><span>Scout do protocolo</span><strong>{{ padraoTxt }} {{ sentido === SOBE ? '↑' : '↓' }}</strong></div>
+          <div class="dado" :title="`Scout do protocolo: começa ${margem} mm antes do ponto zero e vai até ${scoutMm} mm depois dele, ${sentido === SOBE ? 'de baixo para cima (sobe)' : 'de cima para baixo (desce)'}. Se você mudar ou inverter Start/End, o scout segue o que estiver na grade.`"><span>Scout do protocolo</span><strong>{{ padraoTxt }} {{ sentido === SOBE ? '↑' : '↓' }}</strong></div>
           <div v-if="pp.nomeReferencia" class="dado" title="Ponto zero: referência anatômica onde o laser é alinhado e a mesa é zerada. S = acima dele (para a cabeça); I = abaixo (para os pés)."><span>Ponto zero</span><strong>{{ pp.nomeReferencia }}</strong></div>
         </div>
       </section>
@@ -151,8 +151,9 @@ const copiaVoz = (v) => (v ? { ...v } : null)
 // descem (ex.: S60 → I500). Ver coordenadas.js.
 const scoutMm = pp.scoutMm || 500
 const sentido = pp.sentido || DESCE
-const padraoTxt = (() => { const sc = scoutPadrao(scoutMm, sentido); return `${sc.startLoc} → ${sc.endLoc}` })()
-const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', ...scoutPadrao(scoutMm, sentido), kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
+const margem = pp.margem ?? 60
+const padraoTxt = (() => { const sc = scoutPadrao(scoutMm, sentido, margem); return `${sc.startLoc} → ${sc.endLoc}` })()
+const defaultRow = () => ({ id: ++_rowId, scanType: 'Scout', ...scoutPadrao(scoutMm, sentido, margem), kv: '120', ma: '10', scoutPlane: '90', voz: null, lights: 'N', wwwl: '400/50' })
 
 // Caixas da grade (Enter aceita). Posição: S/I + mm (número sem letra = no sentido do protocolo), mesa de 0 a 1500 mm.
 const aviso = ref('')

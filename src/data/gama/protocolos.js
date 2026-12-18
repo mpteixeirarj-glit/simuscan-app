@@ -6,7 +6,7 @@ import { reactive } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { configVozPadrao } from '@/data/gama/comandosVoz.js'
 import { formatarLocal, lerLocal } from '@/data/gama/posicionamento.js'
-import { SOBE, DESCE, scoutPadrao, posicaoDoY } from '@/data/gama/coordenadas.js'
+import { SOBE, DESCE, scoutPadrao, posicaoDoY, MARGEM_SCOUT } from '@/data/gama/coordenadas.js'
 import { REFERENCIA_DA_REGIAO, REFERENCIAS, calibracaoDe } from '@/data/gama/calibracaoTopogramas.js'
 
 export const REGIOES_PROTOCOLO = [
@@ -152,13 +152,18 @@ const ANATOMIA_EXAME = {
   '6.6': ['mao', 0.86, 0.02]            // mãos (sobe): rádio distal → ponta dos dedos
 }
 const redondo = (mm) => formatarLocal(Math.round(mm))
+// Margem do scout antes do zero maior que a padrão (60 mm), para o scout cobrir o início anatômico do exame
+// (dono, 18/12/2026): joelho/TAGT 5 cm acima da patela (≈ S87) e tornozelo 10 cm acima da articulação (≈ S108).
+const MARGEM_POR_PROTOCOLO = { '4.1': 100, '4.2': 100, '5.1': 120 }
+export const margemDoProtocolo = (numero) => MARGEM_POR_PROTOCOLO[numero] ?? MARGEM_SCOUT
+
 /**
  * Start/End padrão do exame em mm a partir do ponto zero, no sentido do scout e dentro do scout padrão.
  * Protocolo sem limite na tabela (ex.: criado pelo usuário): a metade do meio da parte do scout que a imagem mostra.
  */
 export function faixaExamePadrao(topograma, scoutMm, sentido, regiao, numero) {
   const ref = REFERENCIA_DA_REGIAO[topograma] || (regiao === 'cranio' ? 'om' : null)
-  const sc = scoutPadrao(scoutMm, sentido)
+  const sc = scoutPadrao(scoutMm, sentido, margemDoProtocolo(numero))
   const ini = lerLocal(sc.startLoc), fim = lerLocal(sc.endLoc)
   const topoScout = Math.max(ini, fim), baseScout = Math.min(ini, fim)
   const dentro = (mm) => Math.min(topoScout, Math.max(baseScout, mm))
@@ -216,6 +221,8 @@ export function scoutDoProtocolo(nome) {
   return {
     scoutMm: p?.scoutMm || padrao.scoutMm || 500,
     sentido: p?.scoutSentido || sentidoDaRegiao(p?.regiao, p?.topograma),
+    // Quanto o scout começa antes do ponto zero (mm).
+    margem: margemDoProtocolo(p?.numero),
     topograma,
     // Ponto zero do protocolo: chave (calibracaoTopogramas.js) e nome para mostrar.
     referencia,
