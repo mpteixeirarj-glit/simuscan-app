@@ -22,11 +22,19 @@
 //   Visual    → aparência, layout, responsividade
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const APP_VERSION = 'v0.33.1'
+export const APP_VERSION = 'v0.34.0'
 
 export const TIPOS = ['Simulação', 'Conteúdo', 'Novo', 'Correção', 'Visual']
 
 export const NOVIDADES = [
+  {
+    versao: 'v0.34.0', data: '2026-12-18', titulo: "Gama: limites anatômicos de cada exame",
+    itens: [
+      { tipo: 'Conteúdo', texto: "Cada protocolo agora começa e termina na anatomia certa: ex.: tórax dos ápices até abaixo das adrenais (S18.00 → I276.00), abdome e pelve das cúpulas diafragmáticas até abaixo da sínfise púbica, coluna cervical da base do crânio até T1." },
+      { tipo: 'Conteúdo', texto: "Face, órbitas, mastoides, ATM, hipófise, angio de crânio, colunas, angio TEP, coronárias, aorta, pelve, membros e corpo inteiro com limites próprios; o TAGT segue o joelho." },
+      { tipo: 'Simulação', texto: "A marcação inicial no topograma do protocolo do exame mostra esses limites, contados a partir do ponto zero de cada região." }
+    ]
+  },
   {
     versao: 'v0.33.1', data: '2026-12-18', titulo: "Scout de punho e mão sobe",
     itens: [

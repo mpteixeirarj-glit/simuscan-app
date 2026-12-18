@@ -85,8 +85,11 @@ Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogr
    imagem). Imagem nova: medir esses valores nela e conferir (os provisórios estão marcados no arquivo).
 8. **Start/End do exame** (série 1) são contados a partir do zero e são a marcação inicial no topograma, no sentido do
    scout. Mudar o tamanho ou o sentido do scout NÃO muda o Start/End (o zero é o mesmo; muda só o quanto o scout cobre).
-   - crânio: logo abaixo da base do crânio até 3 mm acima da calota: **I24.00 → S118.00**;
-   - outras regiões: a metade do meio da parte do scout que a imagem mostra, até o dono definir os limites de cada uma.
+   - **limites anatômicos de cada protocolo** (definidos com o dono em 18/12/2026): tabela `ANATOMIA_EXAME` em
+     `protocolos.js` (altura da estrutura na imagem → mm pela calibração) e lista completa no `ORIENTACOES-SIMUSCAN.md`,
+     seção 7.3. Ex.: crânio I24.00 → S118.00 (base do crânio → 3 mm acima da calota); tórax S18.00 → I276.00 (ápices →
+     abaixo das adrenais). Limite que passe do scout padrão fica no início do scout;
+   - protocolo fora da tabela (ex.: criado pelo usuário): a metade do meio da parte do scout que a imagem mostra.
 9. **Scout maior que o do protocolo → topograma maior**: a imagem é escolhida pelo tamanho real do scout (tamanho do
    protocolo + 60 mm ainda é a imagem da região), na sequência `CADEIAS`/`REGIOES[].mm` de `topogramas.js`. Vale só
    naquele exame. Se a imagem maior ainda não estiver em `imagens/`, a tela usa a anterior da sequência.
