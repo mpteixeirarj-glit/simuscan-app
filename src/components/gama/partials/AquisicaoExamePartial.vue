@@ -122,7 +122,7 @@
             </tr>
           </tbody>
         </table>
-        <p class="nota-param">Parâmetros do protocolo do exame. Para mudar, use <strong>Return</strong> e edite no protocolo.</p>
+        <p class="nota-param">Parâmetros do protocolo do exame. Para mudar, use <strong>Prior Series</strong> e edite no protocolo.</p>
       </div>
     </section>
 
@@ -133,7 +133,6 @@
       <button class="acao" disabled title="One More (mais uma): acrescenta mais uma série ao grupo. Desativado no simulador.">One More</button>
       <button class="acao" :disabled="emAndamento || ultimaFeita < 0" title="Repeat Last Group (repetir último grupo): faz de novo todas as séries do exame." @click="repetirGrupo">Repeat Last Group</button>
       <button class="acao" :disabled="emAndamento" title="Prior Series (série anterior): volta para a janela anterior, o protocolo do exame, com as séries como estão." @click="voltar">Prior Series</button>
-      <button class="acao" :disabled="emAndamento" title="Return (voltar): volta para o protocolo do exame, com as séries como estão, para mudar parâmetros." @click="voltar">Return</button>
       <div class="disparo-wrap">
         <button
           class="disparo"

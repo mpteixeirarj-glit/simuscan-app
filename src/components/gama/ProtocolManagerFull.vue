@@ -348,7 +348,7 @@
         </div>
         <div class="action-buttons-center">
           <button :title="exame ? 'Prior Series (série anterior): volta para a janela anterior, a aquisição do scout; as edições deste exame ficam guardadas.' : 'Prior Series (série anterior): volta para a janela anterior, a lista de protocolos (pede confirmação; o que não foi aceito é descartado).'" @click="voltarJanela">Prior Series</button>
-          <button title="Next Series (próxima série): passa para a próxima série do protocolo. Ainda sem função no simulador.">Next Series</button>
+          <button :disabled="!exame" :title="exame ? 'Next Series (próxima série): vai para a próxima janela, a aquisição das imagens, com as séries como estão (o protocolo salvo não muda).' : 'Next Series (próxima série): fora do exame não há janela seguinte; use Accept para salvar o protocolo. Desativado aqui.'" @click="irAdiante">Next Series</button>
           <button title="Create New Series (criar série nova): acrescenta uma série igual à última (até 4)." @click="createNewSeries" :disabled="seriesData.length >= 4">Create New Series</button>
           <button title="Delete Series (excluir série): remove a última série (sempre fica pelo menos uma)." @click="deleteLastSeries" :disabled="seriesData.length <= 1">Delete Series</button>
         </div>
@@ -769,6 +769,8 @@ function openEditor(protocol) {
   showEditor.value = true
 }
 
+// Next Series: no exame, vai para a próxima janela (aquisição das imagens), como o Accept do exame.
+function irAdiante() { if (props.exame) emit('aceitar', planoDoExame()) }
 // Prior Series: volta para a janela anterior. No exame, guarda as edições deste exame (voltam ao reabrir o protocolo).
 function voltarJanela() {
   if (props.exame) { emit('voltar', planoDoExame()); return }
