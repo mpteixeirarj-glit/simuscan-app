@@ -437,7 +437,7 @@ O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm co
 - O scout começa **60 mm antes do zero** e termina no tamanho do protocolo depois dele: crânio **I60.00 → S300.00**
   (sobe; pega a ponta do queixo e parte do pescoço); tórax **S60.00 → I500.00** (desce). O protocolo manda.
 - Cada imagem de topograma tem calibração (`src/data/gama/calibracaoTopogramas.js`): onde fica cada ponto de referência
-  nela e quantos mm ela mostra. ⬜ Conferir os provisórios (face, crCerv, crCervTx, politrauma, txAbdPlvMmii) quando as
+  nela e quantos mm ela mostra. (v0.33.0: sem linha do zero na imagem, e o scout aparece sempre inteiro no fim.) ⬜ Conferir os provisórios (face, crCerv, crCervTx, politrauma, txAbdPlvMmii) quando as
   imagens forem enviadas.
 - Start/End do exame contados do zero: crânio **I24.00 → S118.00** (base do crânio → 3 mm acima da calota); outras
   regiões, metade do meio da parte do scout que aparece na imagem (ex.: tórax I87.00 → I317.00).

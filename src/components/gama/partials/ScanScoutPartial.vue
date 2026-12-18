@@ -40,7 +40,6 @@
         :imagens="imagensProntas"
         :progresso="progresso"
         :faixas="series"
-        :referencia="topograma?.nomeReferencia"
         v-model:vista="imagemVista"
       />
     </div>
@@ -101,6 +100,7 @@
       <button class="acao" :disabled="emAndamento || !algumFeito" title="Repeat Series (repetir série): faz de novo o último scout." @click="repetirUltima">Repeat Series</button>
       <button class="acao" disabled title="One More (mais um): acrescenta mais um scout ao grupo. Desativado no simulador.">One More</button>
       <button class="acao" :disabled="emAndamento || !algumFeito" title="Repeat Last Group (repetir último grupo): faz de novo todos os scouts." @click="repetirGrupo">Repeat Last Group</button>
+      <button class="acao" :disabled="emAndamento" title="Prior Series (série anterior): volta para a janela anterior, a tela do Scout, mantendo o que já foi feito." @click="voltar">Prior Series</button>
       <button class="acao" :disabled="emAndamento" title="Return (voltar): volta para a tela do Scout, mantendo o que já foi feito." @click="voltar">Return</button>
       <div class="disparo-wrap">
         <button

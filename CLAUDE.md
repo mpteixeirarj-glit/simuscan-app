@@ -78,10 +78,10 @@ Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogr
    Corpo inteiro: o fim é limitado para caber na mesa (S60.00 → I1440.00).
 6. **O que estiver no protocolo manda.** Se o sentido ou o tamanho do scout forem mudados ou invertidos (Protocol Manager,
    aba de preparo, "Scout"; ou a grade do Scout do exame), o scout segue: End acima do Start = sobe; abaixo = desce.
-   A imagem aparece no mesmo sentido, a partir do Start; o que o scout não varreu fica preto.
+   Durante a aquisição a imagem aparece no mesmo sentido; **no fim, o scout aparece sempre inteiro** (nenhum corte).
 7. **Imagem do topograma:** o topo é sempre o lado da cabeça. Cada imagem tem uma calibração (`calibracaoTopogramas.js`):
-   a altura de cada ponto de referência na imagem e quantos mm do corpo ela mostra. Uma linha amarela tracejada marca o
-   ponto zero. Imagem nova: medir esses valores nela e conferir (os provisórios estão marcados no arquivo).
+   a altura de cada ponto de referência na imagem e quantos mm do corpo ela mostra (não se desenha linha do zero na
+   imagem). Imagem nova: medir esses valores nela e conferir (os provisórios estão marcados no arquivo).
 8. **Start/End do exame** (série 1) são contados a partir do zero e são a marcação inicial no topograma, no sentido do
    scout. Mudar o tamanho ou o sentido do scout NÃO muda o Start/End (o zero é o mesmo; muda só o quanto o scout cobre).
    - crânio: logo abaixo da base do crânio até 3 mm acima da calota: **I24.00 → S118.00**;
@@ -92,6 +92,13 @@ Código do Gama: `src/data/gama/coordenadas.js`, `src/data/gama/calibracaoTopogr
 10. **Comando de voz não é obrigatório** para fazer o scout (sem aviso, sem bloqueio). Os protocolos que precisam
     (tronco: tórax, abdome, pelve, TX ABD PLV, colunas dorsal/lombar, cardíacos, angios, urografia, entero, colono,
     biópsia, corpo inteiro, densitometria) já vêm com Pre Inspiration / Post Breathe; os outros vêm sem voz.
+
+## Regra permanente: Prior Series (voltar à janela anterior)
+
+Toda janela do exame a partir do Topograma (Scout) tem o botão **Prior Series**, que volta para a janela anterior
+mantendo o que já foi feito: Topograma → seleção de protocolos; aquisição do scout → Topograma; protocolo do exame →
+aquisição do scout (as edições do exame ficam guardadas); aquisição das imagens → protocolo do exame. No Protocol Manager
+fora do exame, volta para a lista (pede confirmação). Janela nova no fluxo do exame: incluir o Prior Series.
 
 ## Regra permanente: protocolo único (Protocol Manager = exame)
 
