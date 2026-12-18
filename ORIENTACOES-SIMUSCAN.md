@@ -441,7 +441,7 @@ O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm co
   imagens forem enviadas.
 - Start/End do exame contados do zero: crânio **I24.00 → S118.00** (base do crânio → 3 mm acima da calota); outras
   regiões, metade do meio da parte do scout que aparece na imagem (ex.: tórax I87.00 → I317.00).
-  ⬜ Pendente: limites anatômicos das outras regiões (o dono define).
+  ✅ Limites anatômicos de todas as regiões definidos com o dono em 18/12/2026 (seção 7.3).
 - ✅ Punho (6.5) e mão (6.6) sobem, do antebraço até os dedos: I60.00 → S350.00 (dono, 18/12/2026; v0.33.1).
 - Protocolo único: o Protocol Manager e o exame mostram os mesmos parâmetros; edição no exame é temporária e volta ao
   protocolo no End Exam (v0.31.0).
@@ -484,6 +484,53 @@ Imagens novas que o dono vai subir em `imagens/` (o código já procura; até l�
 Os nomes têm que ser exatamente esses (minúsculas, `.jpg`). Ao subir, marcar ✅ aqui.
 
 ---
+
+### 7.3 Limites anatômicos do exame (Start → End padrão, v0.34.0)
+
+Definidos com o dono em 18/12/2026. Medidos nas imagens de topograma e contados a partir do ponto zero de cada região.
+Código: `ANATOMIA_EXAME` em `src/data/gama/protocolos.js`.
+
+| Protocolos | Começa | Termina | Start → End |
+|---|---|---|---|
+| 1.1 Crânio, 1.9 Perfusão, 1.11 Pediátrico | logo abaixo da base do crânio | 3 mm acima da calota | I24.00 → S118.00 |
+| 1.8 Crânio angio | forame magno (C1) | 3 mm acima da calota | I22.00 → S118.00 |
+| 1.2 Seios da face, 1.7 Face | mento (ponta do queixo) | acima do seio frontal | I60.00 → S58.00 ¹ |
+| 1.3 Órbitas | abaixo do assoalho da órbita | acima do teto da órbita | I7.00 → S38.00 |
+| 1.4 Mastoides, 1.10 Ouvido | abaixo da ponta da mastoide | acima do rochedo | I24.00 → S22.00 |
+| 1.5 ATM | abaixo do côndilo | acima da ATM | I14.00 → S12.00 |
+| 1.6 Hipófise | abaixo do assoalho da sela | acima do dorso da sela | S12.00 → S34.00 |
+| 2.1 Coluna cervical | base do crânio (clivus) | T1 | I35.00 → I195.00 |
+| 2.7 Pescoço | base do crânio | arco aórtico | I35.00 → I262.00 |
+| 2.2, 2.3, 2.8, 2.9, 2.12 Tórax | ápices pulmonares | abaixo das adrenais | S18.00 → I276.00 |
+| 2.5 Angio TEP | ápices | bases pulmonares (seios costofrênicos) | S18.00 → I235.00 |
+| 2.10 Coronária, 2.11 Score de cálcio | carina | abaixo do ápice do coração | I69.00 → I216.00 |
+| 2.4 Coluna torácica | C7 | L1 | S30.00 → I262.00 |
+| 2.6 Angio aorta total | acima do arco aórtico | femorais comuns | I10.00 → I607.00 |
+| 3.1, 3.2, 3.9, 3.10, 3.11, 3.12 Abdome e pelve | cúpulas diafragmáticas | abaixo da sínfise púbica | S25.00 → I410.00 |
+| 3.6, 3.7 Abdome | cúpulas diafragmáticas | crista ilíaca | S25.00 → I200.00 |
+| 3.3 Coluna lombar | T12 | S1 | I25.00 → I240.00 |
+| 3.15 Densidade óssea | L1 | L4 | I50.00 → I160.00 |
+| 3.4, 3.8 Pelve | crista ilíaca | abaixo do trocanter menor | S7.00 → I203.00 |
+| 3.5 TX ABD pelve | ápices | abaixo da sínfise púbica | S15.00 → I607.00 |
+| 3.13 Biópsia | igual ao abdome (o aluno ajusta para a lesão) | | I195.00 → I413.00 |
+| 3.14 Corpo inteiro | vértice | pés | S0.00 → I1425.00 ² |
+| 4.1 Joelhos, 4.2 TAGT | 5 cm acima da patela | abaixo da tuberosidade da tíbia | S60.00 → I91.00 ¹ |
+| 4.3 Coxa | acima da cabeça do fêmur | abaixo do planalto tibial | I60.00 → I558.00 |
+| 4.4 Pernas | acima do planalto tibial | abaixo dos maléolos | I10.00 → I415.00 |
+| 4.5, 4.6 MMII | crista ilíaca | pés | S0.00 → I928.00 |
+| 5.1 Tornozelo | 10 cm acima da articulação | abaixo do calcâneo | S60.00 → I42.00 ¹ |
+| 5.2 Pé | maléolos | ponta dos dedos | S0.00 → I162.00 |
+| 6.1 Ombros | acima da acromioclavicular | abaixo da ponta da escápula | S16.00 → I173.00 |
+| 6.2 Braço, 6.7 Extremidades sup | acima do acrômio | abaixo do cotovelo | S13.00 → I356.00 |
+| 6.3 Cotovelos | 5 cm acima dos epicôndilos | abaixo da tuberosidade do rádio | S47.00 → I54.00 |
+| 6.4 Antebraço | acima do cotovelo | abaixo do punho | S18.00 → I284.00 |
+| 6.5 Punhos (sobe) | 5 cm abaixo do rádio distal | base dos metacarpos | I44.00 → S31.00 |
+| 6.6 Mãos (sobe) | rádio distal | ponta dos dedos | I2.00 → S191.00 |
+
+¹ O limite anatômico passa do início do scout padrão (60 mm antes do zero) e ficou no início do scout:
+mento ≈ I79, 5 cm acima da patela ≈ S87, 10 cm acima do tornozelo ≈ S108. ⬜ Decidir com o dono: aumentar a margem do
+scout nessas regiões ou manter assim.
+² Imagem de corpo inteiro ainda não enviada: valores com calibração provisória.
 
 ## 8. Aquisição das imagens do exame (15/12/2026; refeita na v0.29.0)
 
