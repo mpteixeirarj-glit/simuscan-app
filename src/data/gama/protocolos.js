@@ -20,7 +20,7 @@ export const REGIOES_PROTOCOLO = [
 
 // [número, nome, SFOV, região do topograma (ver topogramas.js), tamanho do scout em mm, comando de voz]
 // Scout (= topograma): começa 60 mm antes do ponto zero (referência anatômica da região) e termina no tamanho abaixo
-// depois dele (tamanhos do dono, 14/12/2026; mesa de até 1500 mm). Sentido: crânio (1.x) sobe; as outras descem.
+// depois dele (tamanhos do dono, 14/12/2026; mesa de até 1500 mm). Sentido: crânio (1.x), punho e mão sobem; as outras descem.
 // Comando de voz: os protocolos de tronco já vêm com Inspiration / Breathe; os outros, sem voz.
 const TABELA = [
   ['1.1', 'CRANIO ROTINA', 'Head', 'cranio', 300, false],
@@ -87,8 +87,10 @@ export const POSICIONAMENTO_PADRAO = () => ({
 })
 export const RECON_PADRAO = () => ({ reconType: 'Standard', kernel: 'Body Standard', janela: '400/50', autoScan: false, priorityRecon: false })
 
-/** Sentido padrão do scout pela região: crânio sobe (de baixo para cima); as outras descem. */
-export const sentidoDaRegiao = (regiao) => (regiao === 'cranio' ? SOBE : DESCE)
+// Topogramas que sobem fora do crânio: punho e mão, do antebraço até os dedos (dono, 18/12/2026).
+const TOPOGRAMAS_QUE_SOBEM = ['punho', 'mao']
+/** Sentido padrão do scout: crânio, punho e mão sobem (de baixo para cima); as outras regiões descem. */
+export const sentidoDaRegiao = (regiao, topograma) => (regiao === 'cranio' || TOPOGRAMAS_QUE_SOBEM.includes(topograma) ? SOBE : DESCE)
 
 // Start/End padrão do exame (série 1), em mm a partir do ponto zero (referência anatômica), no sentido do scout.
 // Crânio (1.x): começa logo abaixo da base do crânio e termina 3 mm acima da calota. As alturas vêm da imagem de
@@ -130,7 +132,7 @@ export const vozPadraoTronco = () => ({ ...configVozPadrao(), pre: 'inspiration'
 function padraoGama() {
   return TABELA.map(([numero, nome, sfov, topograma, scoutMm, comVoz]) => {
     const regiao = regiaoDoNumero(numero)
-    const scoutSentido = sentidoDaRegiao(regiao)
+    const scoutSentido = sentidoDaRegiao(regiao, topograma)
     return {
       ...MODELO, ...POSICIONAMENTO_PADRAO(), ...RECON_PADRAO(),
       name: `${numero} ${nome}`, numero, regiao, topograma, sfov, scoutMm, scoutSentido,
@@ -153,7 +155,7 @@ export function scoutDoProtocolo(nome) {
   const referencia = REFERENCIA_DA_REGIAO[topograma] || (p?.regiao === 'cranio' ? 'om' : null)
   return {
     scoutMm: p?.scoutMm || padrao.scoutMm || 500,
-    sentido: p?.scoutSentido || sentidoDaRegiao(p?.regiao),
+    sentido: p?.scoutSentido || sentidoDaRegiao(p?.regiao, p?.topograma),
     topograma,
     // Ponto zero do protocolo: chave (calibracaoTopogramas.js) e nome para mostrar.
     referencia,

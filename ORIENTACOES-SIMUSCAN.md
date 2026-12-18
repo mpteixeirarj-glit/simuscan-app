@@ -442,9 +442,7 @@ O comando de voz deixou de ser obrigatório; os protocolos de tronco já vêm co
 - Start/End do exame contados do zero: crânio **I24.00 → S118.00** (base do crânio → 3 mm acima da calota); outras
   regiões, metade do meio da parte do scout que aparece na imagem (ex.: tórax I87.00 → I317.00).
   ⬜ Pendente: limites anatômicos das outras regiões (o dono define).
-- ⬜ Mão (6.6): as imagens de mão e punho estão com os dedos para cima (braço acima da cabeça). Com o zero no processo
-  estiloide e o scout descendo, a mão cobre o punho e a palma, não os dedos. Decidir com o dono: scout da mão subindo,
-  ou outro ponto zero.
+- ✅ Punho (6.5) e mão (6.6) sobem, do antebraço até os dedos: I60.00 → S350.00 (dono, 18/12/2026; v0.33.1).
 - Protocolo único: o Protocol Manager e o exame mostram os mesmos parâmetros; edição no exame é temporária e volta ao
   protocolo no End Exam (v0.31.0).
 

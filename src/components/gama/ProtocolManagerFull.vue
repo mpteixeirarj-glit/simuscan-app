@@ -712,7 +712,7 @@ function createNewProtocol() {
     Object.assign(extra, { numero, regiao: area, topograma: TOPOGRAMA_DA_AREA[area], name: `${numero} NOVO PROTOCOLO` })
   }
   const scoutMm = base?.scoutMm || 500
-  const scoutSentido = base?.scoutSentido || sentidoDaRegiao(area)
+  const scoutSentido = base?.scoutSentido || sentidoDaRegiao(area, extra.topograma || base?.topograma)
   selectedIndex.value = -1
   openEditor({
     name: 'NOVO PROTOCOLO',
@@ -758,7 +758,7 @@ function openEditor(protocol) {
   priorityRecon.value = protocol.priorityRecon ?? rec.priorityRecon
   const sc = protocol.numero ? scoutDoProtocolo(protocol.name) : {}
   scoutCfg.mm = protocol.scoutMm || sc.scoutMm || 500
-  scoutCfg.sentido = protocol.scoutSentido || sc.sentido || sentidoDaRegiao(protocol.regiao)
+  scoutCfg.sentido = protocol.scoutSentido || sc.sentido || sentidoDaRegiao(protocol.regiao, protocol.topograma)
   voiceCfg.value = { ...configVozPadrao(), ...(protocol.voz || (protocol.numero ? scoutDoProtocolo(protocol.name).voz : null) || {}) }
   functionButtons.forEach(fb => { fb.active = protocol.botoes?.[fb.key] ?? (fb.key === 'showLoc') })
   Object.assign(smartPrepCfg, BOLUS_PADRAO, protocol.bolus || {})
